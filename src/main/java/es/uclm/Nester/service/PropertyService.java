@@ -34,4 +34,8 @@ public class PropertyService {
     public List<Property> obtenerTodos() {
         return propertyRepository.findAll();
     }
+        public List<Property> buscarAlojamiento(String destino, Property.PropertyType type) {
+        String searchDestino = (destino != null && !destino.trim().isEmpty()) ? destino.trim() : null;
+        return propertyRepository.buscarAlojamiento(searchDestino, type);
+    }
 }

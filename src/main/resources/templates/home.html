@@ -29,6 +29,34 @@
              th:if="${error}"
              th:text="${error}">
         </div>
+        
+        <div class="buscador-wrapper">
+            <form th:action="@{/}" method="get" class="form-busqueda">
+                
+                <div class="campo-busqueda">
+                    <label for="destino">Destino</label>
+                    <input type="text" id="destino" name="destino" placeholder="¿A dónde vas?" th:value="${destinoBuscado}">
+                </div>
+
+                <div class="separador-busqueda"></div>
+
+                <div class="campo-busqueda">
+                    <label for="type">Tipo de inmueble</label>
+                    <select id="type" name="type">
+                        <option value="">Cualquier tipo</option>
+                        <option th:each="tipo : ${tipos}" 
+                                th:value="${tipo}" 
+                                th:text="${tipo}"
+                                th:selected="${tipo == tipoBuscado}">
+                        </option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="boton-buscar">
+                    Buscar
+                </button>
+            </form>
+        </div> 
 
         <section class="inmuebles">
             <h2>Inmuebles disponibles</h2>

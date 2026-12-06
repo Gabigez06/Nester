@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mis reservas - Nester</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css">
+</head>
+<body>
+    <header th:replace="~{fragments/cabecera :: cabecera}"></header>
+
+    <main>
+        <h1>Mis reservas</h1>
+
+        <p class="mensaje-exito" th:if="${success}" th:text="${success}"></p>
+        <p class="error" th:if="${error}" th:text="${error}"></p>
+
+        <p th:if="${#lists.isEmpty(reservas)}">
+            No tienes reservas futuras aprobadas.
+        </p>
+
+        <article class="tarjeta-solicitud" th:each="reserva : ${reservas}">
+            <h2 th:text="${reserva.property.title}">Inmueble</h2>
+
+            <p>
+                Entrada:
+                <span th:text="${reserva.checkIn}">fecha</span>
+            </p>
+
+            <p>
+                Salida:
+                <span th:text="${reserva.checkOut}">fecha</span>
+            </p>
+
+            <p>
+                Total:
+                <span th:text="|${reserva.totalPrice} €|">0 €</span>
+            </p>
+
+            <form th:action="@{/inquilino/reservas/{requestId}/cancelar(requestId=${reserva.id})}"
+                  method="post">
+                <button class="boton-rechazar" type="submit">
+                    Cancelar reserva
+                </button>
+            </form>
+        </article>
+    </main>
+</body>
+</html>

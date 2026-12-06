@@ -32,10 +32,14 @@ public class NotificationModelAdvice {
             model.addAttribute(
                     "esPropietario",
                     user.getRole() == UserRole.PROPIETARIO);
+            model.addAttribute(
+                    "esInquilino",
+                    user.getRole() == UserRole.INQUILINO);
         } else {
             model.addAttribute("hayUsuarioLogueado", false);
             model.addAttribute("notificacionesNoLeidas", 0);
             model.addAttribute("esPropietario", false);
+            model.addAttribute("esInquilino", false);
         }
     }
 }

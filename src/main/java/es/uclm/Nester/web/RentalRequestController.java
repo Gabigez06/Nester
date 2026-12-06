@@ -4,6 +4,9 @@ import java.time.LocalDate;
 
 import jakarta.servlet.http.HttpSession;
 
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -70,4 +73,51 @@ public class RentalRequestController {
 
         return destino;
     }
+    @GetMapping("/inquilino/reservas")
+public String showReservations(HttpSession session, Model model) {
+    Object usuarioSesion = session.getAttribute("usuarioLogueado");
+
+    if (!(usuarioSesion instanceof User tenant)) {
+        return "redirect:/login";
+    }
+
+    if (tenant.getRole() != UserRole.INQUILINO) {
+        return "redirect:/";
+    }
+
+    model.addAttribute(
+            "reservas",
+            rentalRequestService.getUpcomingReservationsForTenant(tenant));
+
+    return "mis-reservas";
+}
+
+@PostMapping("/inquilino/reservas/{requestId}/cancelar")
+public String cancelReservation(
+        @PathVariable Long requestId,
+        HttpSession session,
+        RedirectAttributes redirectAttributes) {
+    Object usuarioSesion = session.getAttribute("usuarioLogueado");
+
+    if (!(usuarioSesion instanceof User tenant)) {
+        return "redirect:/login";
+    }
+
+    if (tenant.getRole() != UserRole.INQUILINO) {
+        return "redirect:/";
+    }
+
+    try {
+        rentalRequestService.cancelRental(requestId, tenant);
+        redirectAttributes.addFlashAttribute(
+                "success",
+                "Reserva cancelada correctamente.");
+    } catch (IllegalArgumentException exception) {
+        redirectAttributes.addFlashAttribute(
+                "error",
+                exception.getMessage());
+    }
+
+    return "redirect:/inquilino/reservas";
+}
 }

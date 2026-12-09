@@ -63,6 +63,21 @@ public class UserNotificationService {
                 message));
     }
 
+    public void notifyOwnerOfCancellation(RentalRequest request) {
+    User owner = request.getProperty().getOwner();
+
+    String message = request.getTenant().getName()
+            + " ha cancelado la reserva de "
+            + request.getProperty().getTitle()
+            + ".";
+
+    notificationRepository.save(new UserNotification(
+            owner,
+            request,
+            Type.RESERVA_CANCELADA,
+            message));
+}
+
     public List<UserNotification> getNotificationsFor(User recipient) {
         return notificationRepository
                 .findByRecipientIdOrderByCreatedAtDesc(recipient.getId());

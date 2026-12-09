@@ -20,7 +20,8 @@ public class UserNotification {
     public enum Type {
         SOLICITUD_RECIBIDA,
         SOLICITUD_APROBADA,
-        SOLICITUD_RECHAZADA
+        SOLICITUD_RECHAZADA,
+        RESERVA_CANCELADA
     }
 
     @Id

@@ -44,6 +44,11 @@
                 Registro
             </a>
         </nav>
+        <a class="boton"
+            th:if="${esInquilino}"
+            th:href="@{/inquilino/reservas}">
+            Mis reservas
+        </a>
     </header>
 </body>
 </html>

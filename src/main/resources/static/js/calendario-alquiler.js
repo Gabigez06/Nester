@@ -12,10 +12,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const checkOutInput = panel.querySelector("[data-fecha-salida]");
         const guestsInput = panel.querySelector("[data-numero-huespedes]");
         const totalLabel = panel.querySelector("[data-precio-total]");
+        const roomSelect = panel.querySelector("[data-room-selector]");
+        const roomIdInput = panel.querySelector("[data-room-id]");
 
         const propertyId = panel.dataset.propertyId;
-        const pricePerNight = Number(panel.dataset.pricePerNight);
-        const maxGuests = Number(panel.dataset.guestCapacity);
+        let pricePerNight = Number(panel.dataset.pricePerNight);
+        let maxGuests = Number(panel.dataset.guestCapacity);
 
         let currentMonth = new Date();
         currentMonth.setDate(1);
@@ -26,6 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
         let availabilityLoaded = false;
 
         guestsInput.max = maxGuests;
+        roomIdInput.value = roomSelect ? roomSelect.value : "";
 
         function toDateKey(year, month, day) {
             return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
@@ -111,7 +114,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 dayButton.className = "dia-calendario";
                 dayButton.textContent = day;
 
-                if (isOccupied(dateKey)) {
+                if (!availabilityLoaded) {
+                    dayButton.disabled = true;
+                    dayButton.title = "Cargando disponibilidad";
+                } else if (isOccupied(dateKey)) {
                     dayButton.classList.add("fecha-ocupada");
                     dayButton.disabled = true;
                     dayButton.title = "Fecha ocupada";
@@ -134,6 +140,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         function selectDate(dateKey) {
+            if (!availabilityLoaded) {
+                return;
+            }
+
             if (!checkIn || checkOut) {
                 checkIn = dateKey;
                 checkOut = null;
@@ -174,8 +184,11 @@ document.addEventListener("DOMContentLoaded", () => {
             message.textContent = "Cargando disponibilidad…";
 
             try {
+                const roomQuery = roomSelect && roomSelect.value
+                    ? `?roomId=${encodeURIComponent(roomSelect.value)}`
+                    : "";
                 const response = await fetch(
-                    `/api/propiedades/${propertyId}/fechas-ocupadas`
+                    `/api/propiedades/${propertyId}/fechas-ocupadas${roomQuery}`
                 );
 
                 if (!response.ok) {
@@ -190,6 +203,33 @@ document.addEventListener("DOMContentLoaded", () => {
                 message.textContent =
                     "No se pudo cargar el calendario. Inténtalo de nuevo.";
             }
+        }
+
+        if (roomSelect) {
+            roomSelect.addEventListener("change", async () => {
+                const selectedRoom = roomSelect.selectedOptions[0];
+                pricePerNight = Number(selectedRoom.dataset.pricePerNight);
+                maxGuests = Number(selectedRoom.dataset.guestCapacity);
+                roomIdInput.value = roomSelect.value;
+                guestsInput.max = maxGuests;
+
+                if (Number(guestsInput.value) > maxGuests) {
+                    guestsInput.value = maxGuests;
+                }
+
+                checkIn = null;
+                checkOut = null;
+                checkInInput.value = "";
+                checkOutInput.value = "";
+                form.hidden = true;
+                occupiedPeriods = [];
+                availabilityLoaded = false;
+                totalLabel.textContent = "0 €";
+                message.textContent = "Elige primero el día de entrada.";
+                renderCalendar();
+                updateTotal();
+                await loadAvailability();
+            });
         }
 
         toggleButton.addEventListener("click", async () => {

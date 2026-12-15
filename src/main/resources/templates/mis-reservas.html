@@ -23,6 +23,15 @@
             <h2 th:text="${reserva.property.title}">Inmueble</h2>
 
             <p>
+                Unidad:
+                <span th:text="${reserva.room == null
+                    ? 'Vivienda completa'
+                    : reserva.room.name}">
+                    Vivienda completa
+                </span>
+            </p>
+
+            <p>
                 Entrada:
                 <span th:text="${reserva.checkIn}">fecha</span>
             </p>

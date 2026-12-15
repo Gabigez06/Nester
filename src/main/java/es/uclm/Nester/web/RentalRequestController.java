@@ -30,6 +30,7 @@ public class RentalRequestController {
     @PostMapping("/alquileres/solicitar")
     public String requestRental(
             @RequestParam Long propertyId,
+            @RequestParam(required = false) Long roomId,
             @RequestParam
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate checkIn,
@@ -58,6 +59,7 @@ public class RentalRequestController {
         try {
             rentalRequestService.requestRental(
                     propertyId,
+                    roomId,
                     tenant,
                     checkIn,
                     checkOut,

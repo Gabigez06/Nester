@@ -1,6 +1,7 @@
 package es.uclm.Nester.web;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Set;
 
 import jakarta.servlet.http.HttpSession;
@@ -62,6 +63,9 @@ public class PropertyController {
                     Set<Property.Complement> complements,
             @RequestParam String description,
             @RequestParam BigDecimal pricePerNight,
+            @RequestParam(required = false) List<String> roomNames,
+            @RequestParam(required = false) List<Integer> roomCapacities,
+            @RequestParam(required = false) List<BigDecimal> roomPrices,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
@@ -75,23 +79,45 @@ public class PropertyController {
             return "redirect:/";
         }
 
-        Property property = new Property(
-                title,
-                country,
-                city,
-                postalCode,
-                address,
-                type,
-                bedrooms,
-                beds,
-                bathrooms,
-                guestCapacity,
-                complements,
-                description,
-                pricePerNight,
-                usuario);
-
         try {
+            boolean noRooms = roomNames == null
+                    && roomCapacities == null
+                    && roomPrices == null;
+            if (!noRooms
+                    && (roomNames == null
+                            || roomCapacities == null
+                            || roomPrices == null
+                            || roomNames.size() != roomCapacities.size()
+                            || roomNames.size() != roomPrices.size())) {
+                throw new IllegalArgumentException(
+                        "Completa nombre, capacidad y precio para cada habitación.");
+            }
+
+            Property property = new Property(
+                    title,
+                    country,
+                    city,
+                    postalCode,
+                    address,
+                    type,
+                    bedrooms,
+                    beds,
+                    bathrooms,
+                    guestCapacity,
+                    complements,
+                    description,
+                    pricePerNight,
+                    usuario);
+
+            if (!noRooms) {
+                for (int i = 0; i < roomNames.size(); i++) {
+                    property.addRoom(
+                            roomNames.get(i),
+                            roomCapacities.get(i),
+                            roomPrices.get(i));
+                }
+            }
+
             propertyService.publish(property);
             return "redirect:/lista";
         } catch (IllegalArgumentException exception) {

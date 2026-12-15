@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Publicar inmueble - Nester</title>
+    <script th:src="@{/js/habitaciones-publicacion.js}" defer></script>
 
     <style>
         * {
@@ -223,6 +224,26 @@
                        step="0.01"
                        required>
             </label>
+
+            <fieldset>
+                <legend>Oferta por habitaciones</legend>
+                <label>
+                    <input type="checkbox" id="ofertarHabitaciones">
+                    Ofertar también habitaciones por separado
+                </label>
+
+                <div id="configuracionHabitaciones" hidden>
+                    <label>
+                        Número de habitaciones ofertadas
+                        <input type="number"
+                               id="numeroHabitaciones"
+                               min="1"
+                               value="1"
+                               disabled>
+                    </label>
+                    <div id="camposHabitaciones"></div>
+                </div>
+            </fieldset>
 
             <button type="submit">Publicar inmueble</button>
         </form>

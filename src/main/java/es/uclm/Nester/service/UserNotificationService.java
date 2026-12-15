@@ -27,6 +27,8 @@ public class UserNotificationService {
 
         String message = request.getTenant().getName()
                 + " ha solicitado alquilar "
+                + getRequestedUnit(request)
+                + " de "
                 + request.getProperty().getTitle()
                 + ".";
 
@@ -44,11 +46,15 @@ public class UserNotificationService {
         if (request.getStatus() == Status.APROBADA) {
             type = Type.SOLICITUD_APROBADA;
             message = "El propietario ha aprobado tu solicitud para "
+                    + getRequestedUnit(request)
+                    + " de "
                     + request.getProperty().getTitle()
                     + ".";
         } else if (request.getStatus() == Status.RECHAZADA) {
             type = Type.SOLICITUD_RECHAZADA;
             message = "El propietario ha rechazado tu solicitud para "
+                    + getRequestedUnit(request)
+                    + " de "
                     + request.getProperty().getTitle()
                     + ".";
         } else {
@@ -68,6 +74,8 @@ public class UserNotificationService {
 
     String message = request.getTenant().getName()
             + " ha cancelado la reserva de "
+            + getRequestedUnit(request)
+            + " de "
             + request.getProperty().getTitle()
             + ".";
 
@@ -77,6 +85,12 @@ public class UserNotificationService {
             Type.RESERVA_CANCELADA,
             message));
 }
+
+    private String getRequestedUnit(RentalRequest request) {
+        return request.getRoom() == null
+                ? "la vivienda completa"
+                : "la habitación " + request.getRoom().getName();
+    }
 
     public List<UserNotification> getNotificationsFor(User recipient) {
         return notificationRepository

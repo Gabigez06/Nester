@@ -1,29 +1,147 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Inmuebles registrados</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inmuebles registrados - Nester</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css">
+    <script th:src="@{/js/calendario-alquiler.js}" defer></script>
 </head>
 <body>
-    <h2>Inmuebles registrados</h2>
-    
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Descripción</th>
-                <th>Ubicación</th>
-                <th>Tipo</th>
-                <th>Propietario</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr th:each="inmueble : ${inmuebles}">
-                <td th:text="${inmueble.description}">Descripción</td>
-                <td th:text="${inmueble.city}">Ciudad</td>
-                <td th:text="${inmueble.type}">Tipo</td>
-                <td th:text="${inmueble.owner.name}">Propietario</td>
-            </tr>
-        </tbody>
-    </table>
+    <header th:replace="~{fragments/cabecera :: cabecera}"></header>
+
+    <main>
+        <h1>Inmuebles registrados</h1>
+
+        <p class="mensaje-exito"
+           th:if="${success}"
+           th:text="${success}">
+        </p>
+
+        <p class="error"
+           th:if="${error}"
+           th:text="${error}">
+        </p>
+
+        <p th:if="${#lists.isEmpty(inmuebles)}">
+            Todavía no hay inmuebles publicados.
+        </p>
+
+        <table border="1" th:unless="${#lists.isEmpty(inmuebles)}">
+            <thead>
+                <tr>
+                    <th>Descripción</th>
+                    <th>Ubicación</th>
+                    <th>Tipo</th>
+                    <th>Propietario</th>
+                    <th>Solicitud</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="inmueble : ${inmuebles}">
+                    <td th:text="${inmueble.description}">Descripción</td>
+                    <td th:text="${inmueble.city}">Ciudad</td>
+                    <td th:text="${inmueble.type}">Tipo</td>
+                    <td th:text="${inmueble.owner.name}">Propietario</td>
+                    <td>
+                        <div class="acciones-alquiler">
+                            <button class="boton boton-alquilar"
+                                    type="button"
+                                    data-alquilar
+                                    aria-expanded="false">
+                                Solicitar alquiler
+                            </button>
+                        </div>
+
+                        <section class="panel-alquiler"
+                                 hidden
+                                 th:attr="data-property-id=${inmueble.id},
+                                          data-price-per-night=${inmueble.pricePerNight},
+                                          data-guest-capacity=${inmueble.guestCapacity}">
+                            <h2>Selecciona las fechas de tu estancia</h2>
+
+                            <div class="calendario">
+                                <div class="calendario-navegacion">
+                                    <button type="button"
+                                            data-mes-anterior
+                                            aria-label="Mes anterior">
+                                        ‹
+                                    </button>
+
+                                    <h3 data-mes-actual></h3>
+
+                                    <button type="button"
+                                            data-mes-siguiente
+                                            aria-label="Mes siguiente">
+                                        ›
+                                    </button>
+                                </div>
+
+                                <div class="calendario-dias-semana">
+                                    <span>L</span>
+                                    <span>M</span>
+                                    <span>X</span>
+                                    <span>J</span>
+                                    <span>V</span>
+                                    <span>S</span>
+                                    <span>D</span>
+                                </div>
+
+                                <div class="calendario-dias"
+                                     data-calendario-dias>
+                                </div>
+                            </div>
+
+                            <p data-mensaje-fechas aria-live="polite">
+                                Elige primero el día de entrada.
+                            </p>
+
+                            <form th:action="@{/alquileres/solicitar}"
+                                  method="post"
+                                  hidden
+                                  data-formulario-alquiler>
+                                <input type="hidden"
+                                       name="propertyId"
+                                       th:value="${inmueble.id}">
+
+                                <input type="hidden"
+                                       name="checkIn"
+                                       data-fecha-entrada>
+
+                                <input type="hidden"
+                                       name="checkOut"
+                                       data-fecha-salida>
+
+                                <input type="hidden"
+                                       name="origen"
+                                       value="lista">
+
+                                <label>
+                                    Número de huéspedes
+                                    <input type="number"
+                                           name="guests"
+                                           min="1"
+                                           th:attr="max=${inmueble.guestCapacity}"
+                                           value="1"
+                                           required
+                                           data-numero-huespedes>
+                                </label>
+
+                                <p>
+                                    Precio total:
+                                    <strong data-precio-total>0 €</strong>
+                                </p>
+
+                                <button class="boton boton-solicitar"
+                                        type="submit">
+                                    Enviar solicitud
+                                </button>
+                            </form>
+                        </section>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </main>
 </body>
 </html>

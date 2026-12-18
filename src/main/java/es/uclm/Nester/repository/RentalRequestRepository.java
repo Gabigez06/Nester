@@ -24,4 +24,9 @@ public interface RentalRequestRepository
     List<RentalRequest> findByProperty_Owner_IdAndStatusOrderByRequestedAtDesc(
             Long ownerId,
             Status status);
+
+    List<RentalRequest> findByTenant_IdAndStatusAndCheckInAfterOrderByCheckInAsc(
+        Long tenantId,
+        Status status,
+        LocalDate checkIn);
 }

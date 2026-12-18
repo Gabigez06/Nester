@@ -22,7 +22,8 @@ public class RentalRequest {
     public enum Status {
         PENDIENTE,
         APROBADA,
-        RECHAZADA
+        RECHAZADA,
+        CANCELADA
     }
 
     @Id

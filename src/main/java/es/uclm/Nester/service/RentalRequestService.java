@@ -184,4 +184,51 @@ public class RentalRequestService {
 
         return request;
     }
+
+        public List<RentalRequest> getUpcomingReservationsForTenant(User tenant) {
+    if (tenant == null || tenant.getRole() != UserRole.INQUILINO) {
+        throw new IllegalArgumentException(
+                "Solo un inquilino puede consultar sus reservas.");
+    }
+
+    return rentalRequestRepository
+            .findByTenant_IdAndStatusAndCheckInAfterOrderByCheckInAsc(
+                    tenant.getId(),
+                    Status.APROBADA,
+                    LocalDate.now());
+}
+
+@Transactional
+public RentalRequest cancelRental(Long requestId, User tenant) {
+    if (tenant == null || tenant.getRole() != UserRole.INQUILINO) {
+        throw new IllegalArgumentException(
+                "Solo un inquilino puede cancelar una reserva.");
+    }
+
+    RentalRequest request = rentalRequestRepository.findById(requestId)
+            .orElseThrow(() -> new IllegalArgumentException(
+                    "No se ha encontrado la reserva."));
+
+    if (!Objects.equals(request.getTenant().getId(), tenant.getId())) {
+        throw new IllegalArgumentException(
+                "Esta reserva no pertenece a tu cuenta.");
+    }
+
+    if (request.getStatus() != Status.APROBADA) {
+        throw new IllegalArgumentException(
+                "Solo se pueden cancelar reservas aprobadas.");
+    }
+
+    if (!request.getCheckIn().isAfter(LocalDate.now())) {
+        throw new IllegalArgumentException(
+                "Solo se puede cancelar antes del día de entrada.");
+    }
+
+    request.setStatus(Status.CANCELADA);
+    RentalRequest savedRequest = rentalRequestRepository.save(request);
+    userNotificationService.notifyOwnerOfCancellation(savedRequest);
+
+    return savedRequest;
+
+}
 }

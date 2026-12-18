@@ -2,12 +2,14 @@ package es.uclm.Nester.service;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.time.LocalDateTime;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.uclm.Nester.domain.Payment;
 import es.uclm.Nester.domain.Payment.Method;
+import es.uclm.Nester.domain.Payment.SimulatedResult;
 import es.uclm.Nester.domain.Payment.Status;
 import es.uclm.Nester.domain.RentalRequest;
 import es.uclm.Nester.domain.User;
@@ -29,10 +31,16 @@ public class PaymentService {
     }
 
     @Transactional(readOnly = true)
-    public RentalRequest getApprovedRequestForTenant(
+    public RentalRequest getRequestForPaymentPage(
             Long requestId,
             User tenant) {
-        return findApprovedRequestForTenant(requestId, tenant);
+        RentalRequest request = findRequestForTenant(requestId, tenant, false);
+        if (!isAwaitingPayment(request.getStatus())
+                && request.getStatus() != RentalRequest.Status.CONFIRMADA) {
+            throw new IllegalArgumentException(
+                    "El propietario todavía no ha aprobado esta solicitud.");
+        }
+        return request;
     }
 
     @Transactional(readOnly = true)
@@ -41,12 +49,34 @@ public class PaymentService {
     }
 
     @Transactional
-    public Payment pay(Long requestId, User tenant, Method method) {
+    public Payment pay(
+            Long requestId,
+            User tenant,
+            Method method,
+            SimulatedResult result) {
         if (method == null) {
             throw new IllegalArgumentException("Selecciona un método de pago.");
         }
+        if (result == null) {
+            throw new IllegalArgumentException(
+                    "Selecciona el resultado de la simulación.");
+        }
 
-        RentalRequest request = findApprovedRequestForTenant(requestId, tenant);
+        RentalRequest request = findRequestForTenant(requestId, tenant, true);
+        if (request.getStatus() == RentalRequest.Status.CONFIRMADA) {
+            throw new IllegalArgumentException("Esta solicitud ya está pagada.");
+        }
+        if (!isAwaitingPayment(request.getStatus())) {
+            throw new IllegalArgumentException(
+                    "El propietario todavía no ha aprobado esta solicitud.");
+        }
+        if (request.getStatus() == RentalRequest.Status.PENDIENTE_PAGO
+                && (request.getPaymentDeadline() == null
+                        || !request.getPaymentDeadline().isAfter(LocalDateTime.now()))) {
+            throw new IllegalArgumentException(
+                    "El plazo de tres días para pagar esta solicitud ha vencido.");
+        }
+
         Payment payment = paymentRepository
                 .findByRentalRequestId(requestId)
                 .orElseGet(() -> new Payment(request, method));
@@ -62,20 +92,31 @@ public class PaymentService {
 
         paymentRepository.save(payment);
 
+        if (result == SimulatedResult.FALLIDO) {
+            payment.fail();
+            return paymentRepository.save(payment);
+        }
+
         // Pago simulado: la integración real con una pasarela queda fuera del alcance.
         payment.complete();
+        request.confirm();
+        rentalRequestRepository.save(request);
         return paymentRepository.save(payment);
     }
 
-    private RentalRequest findApprovedRequestForTenant(
+    private RentalRequest findRequestForTenant(
             Long requestId,
-            User tenant) {
+            User tenant,
+            boolean lockForUpdate) {
         if (tenant == null || tenant.getRole() != UserRole.INQUILINO) {
             throw new IllegalArgumentException(
                     "Solo un inquilino puede realizar este pago.");
         }
 
-        RentalRequest request = rentalRequestRepository.findById(requestId)
+        Optional<RentalRequest> requestResult = lockForUpdate
+                ? rentalRequestRepository.findByIdForUpdate(requestId)
+                : rentalRequestRepository.findById(requestId);
+        RentalRequest request = requestResult
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No se ha encontrado la solicitud."));
 
@@ -84,11 +125,11 @@ public class PaymentService {
                     "Esta solicitud no pertenece a tu cuenta.");
         }
 
-        if (request.getStatus() != RentalRequest.Status.APROBADA) {
-            throw new IllegalArgumentException(
-                    "El propietario todavía no ha aprobado esta solicitud.");
-        }
-
         return request;
+    }
+
+    private boolean isAwaitingPayment(RentalRequest.Status status) {
+        return status == RentalRequest.Status.PENDIENTE_PAGO
+                || status == RentalRequest.Status.APROBADA;
     }
 }

@@ -1,5 +1,7 @@
 package es.uclm.Nester.web;
 
+import java.time.LocalDateTime;
+
 import jakarta.servlet.http.HttpSession;
 
 import org.springframework.stereotype.Controller;
@@ -11,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import es.uclm.Nester.domain.Payment;
+import es.uclm.Nester.domain.RentalRequest;
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.User.UserRole;
 import es.uclm.Nester.service.PaymentService;
@@ -36,13 +39,19 @@ public class PaymentController {
         }
 
         try {
+            var request = paymentService.getRequestForPaymentPage(requestId, tenant);
             model.addAttribute(
                     "solicitud",
-                    paymentService.getApprovedRequestForTenant(requestId, tenant));
+                    request);
             model.addAttribute("metodosPago", Payment.Method.values());
             model.addAttribute(
                     "pago",
                     paymentService.getPaymentForRequest(requestId).orElse(null));
+            model.addAttribute(
+                    "plazoPagoVencido",
+                    request.getStatus() == RentalRequest.Status.PENDIENTE_PAGO
+                            && (request.getPaymentDeadline() == null
+                                    || !request.getPaymentDeadline().isAfter(LocalDateTime.now())));
             return "pago";
         } catch (IllegalArgumentException exception) {
             redirectAttributes.addFlashAttribute("error", exception.getMessage());
@@ -54,6 +63,7 @@ public class PaymentController {
     public String pay(
             @PathVariable Long requestId,
             @RequestParam Payment.Method method,
+            @RequestParam Payment.SimulatedResult result,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
         User tenant = getTenantFromSession(session);
@@ -62,7 +72,15 @@ public class PaymentController {
         }
 
         try {
-            paymentService.pay(requestId, tenant, method);
+            Payment payment = paymentService.pay(
+                    requestId,
+                    tenant,
+                    method,
+                    result);
+            if (payment.getStatus() == Payment.Status.FALLIDO) {
+                return "redirect:/pagos/" + requestId;
+            }
+
             redirectAttributes.addFlashAttribute(
                     "success",
                     "Pago completado. Tu reserva está confirmada.");

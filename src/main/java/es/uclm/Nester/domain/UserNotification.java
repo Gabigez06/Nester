@@ -21,7 +21,8 @@ public class UserNotification {
         SOLICITUD_RECIBIDA,
         SOLICITUD_APROBADA,
         SOLICITUD_RECHAZADA,
-        RESERVA_CANCELADA
+        RESERVA_CANCELADA,
+        PAGO_CADUCADO
     }
 
     @Id

@@ -30,6 +30,11 @@ public class Payment {
         FALLIDO
     }
 
+    public enum SimulatedResult {
+        APROBADO,
+        FALLIDO
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

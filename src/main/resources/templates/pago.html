@@ -26,6 +26,10 @@
                 <strong>Total:</strong>
                 <span th:text="|${solicitud.totalPrice} €|">0 €</span>
             </p>
+            <p th:if="${solicitud.status.name() == 'PENDIENTE_PAGO'}">
+                <strong>Fecha límite para pagar:</strong>
+                <span th:text="${solicitud.paymentDeadline}">fecha límite</span>
+            </p>
         </section>
 
         <p class="error"
@@ -33,11 +37,15 @@
             El último intento de pago no se completó. Puedes volver a intentarlo.
         </p>
 
+        <p class="error" th:if="${plazoPagoVencido}">
+            El plazo para pagar ha vencido. La solicitud se cancelará automáticamente.
+        </p>
+
         <p th:if="${pago != null and pago.status.name() == 'COMPLETADO'}">
             Esta solicitud ya está pagada y la reserva está confirmada.
         </p>
 
-        <form th:if="${pago == null or pago.status.name() != 'COMPLETADO'}"
+        <form th:if="${(pago == null or pago.status.name() != 'COMPLETADO') and !plazoPagoVencido}"
               th:action="@{/pagos/{requestId}(requestId=${solicitud.id})}"
               method="post">
             <label for="method">Método de pago</label>
@@ -52,7 +60,12 @@
 
             <p>Este pago es una simulación. No introduzcas datos de tarjeta ni credenciales.</p>
 
-            <button class="boton" type="submit">Pagar</button>
+            <button class="boton" type="submit" name="result" value="APROBADO">
+                Simular pago aprobado
+            </button>
+            <button class="boton" type="submit" name="result" value="FALLIDO">
+                Simular pago fallido
+            </button>
         </form>
     </main>
 </body>

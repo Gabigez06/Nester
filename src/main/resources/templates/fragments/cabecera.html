@@ -24,6 +24,12 @@
                 </span>
             </a>
 
+            <a class="boton"
+               th:if="${hayUsuarioLogueado}"
+               th:href="@{/lista-deseos}">
+                Lista de deseos
+            </a>
+
             <form th:if="${hayUsuarioLogueado}"
                   th:action="@{/logout}"
                   method="post">

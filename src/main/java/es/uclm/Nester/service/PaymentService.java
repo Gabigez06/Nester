@@ -1,8 +1,8 @@
 package es.uclm.Nester.service;
 
+import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.Optional;
-import java.time.LocalDateTime;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,12 +22,15 @@ public class PaymentService {
 
     private final PaymentRepository paymentRepository;
     private final RentalRequestRepository rentalRequestRepository;
+    private final SimulatedPaymentGateway simulatedPaymentGateway;
 
     public PaymentService(
             PaymentRepository paymentRepository,
-            RentalRequestRepository rentalRequestRepository) {
+            RentalRequestRepository rentalRequestRepository,
+            SimulatedPaymentGateway simulatedPaymentGateway) {
         this.paymentRepository = paymentRepository;
         this.rentalRequestRepository = rentalRequestRepository;
+        this.simulatedPaymentGateway = simulatedPaymentGateway;
     }
 
     @Transactional(readOnly = true)
@@ -53,13 +56,13 @@ public class PaymentService {
             Long requestId,
             User tenant,
             Method method,
-            SimulatedResult result) {
+            String cardholder,
+            String cardNumber,
+            String cardExpiry,
+            String cardSecurityCode,
+            String paypalEmail) {
         if (method == null) {
             throw new IllegalArgumentException("Selecciona un método de pago.");
-        }
-        if (result == null) {
-            throw new IllegalArgumentException(
-                    "Selecciona el resultado de la simulación.");
         }
 
         RentalRequest request = findRequestForTenant(requestId, tenant, true);
@@ -85,6 +88,14 @@ public class PaymentService {
             throw new IllegalArgumentException(
                     "Esta solicitud ya está pagada.");
         }
+
+        SimulatedResult result = simulatedPaymentGateway.process(
+                method,
+                cardholder,
+                cardNumber,
+                cardExpiry,
+                cardSecurityCode,
+                paypalEmail);
 
         if (payment.getId() != null) {
             payment.startRetry(method);

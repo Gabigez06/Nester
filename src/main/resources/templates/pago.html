@@ -6,10 +6,10 @@
     <title>Completar pago - Nester</title>
     <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css">
 </head>
-<body>
+<body class="pagina-formulario">
     <header th:replace="~{fragments/cabecera :: cabecera}"></header>
 
-    <main class="pagina-formulario">
+    <main>
         <h1>Completar pago</h1>
 
         <p class="error" th:if="${error}" th:text="${error}"></p>
@@ -28,12 +28,12 @@
             </p>
             <p th:if="${solicitud.status.name() == 'PENDIENTE_PAGO'}">
                 <strong>Fecha límite para pagar:</strong>
-                <span th:text="${solicitud.paymentDeadline}">fecha límite</span>
+                <span th:text="${fechaLimitePago}">fecha límite</span>
             </p>
         </section>
 
         <p class="error"
-           th:if="${pago != null and pago.status.name() == 'FALLIDO'}">
+           th:if="${error == null and pago != null and pago.status.name() == 'FALLIDO'}">
             El último intento de pago no se completó. Puedes volver a intentarlo.
         </p>
 
@@ -47,10 +47,10 @@
 
         <form th:if="${(pago == null or pago.status.name() != 'COMPLETADO') and !plazoPagoVencido}"
               th:action="@{/pagos/{requestId}(requestId=${solicitud.id})}"
-              method="post">
+              method="post" th:object="${form}">
             <label for="method">Método de pago</label>
-            <select id="method" name="method" required>
-                <option value="" disabled selected>Selecciona un método</option>
+            <select id="method" th:field="*{method}" required data-payment-method>
+                <option value="" disabled>Selecciona un método</option>
                 <option th:each="metodo : ${metodosPago}"
                         th:value="${metodo.name()}"
                         th:text="${metodo.name() == 'TARJETA_CREDITO' ? 'Tarjeta de crédito' : (metodo.name() == 'TARJETA_DEBITO' ? 'Tarjeta de débito' : 'PayPal')}">
@@ -58,15 +58,56 @@
                 </option>
             </select>
 
-            <p>Este pago es una simulación. No introduzcas datos de tarjeta ni credenciales.</p>
+            <label for="cardholder" data-method-fields="card" style="display: none">
+                Titular ficticio de la tarjeta
+                <input id="cardholder" th:field="*{cardholder}" type="text"
+                       maxlength="80" autocomplete="off" disabled>
+            </label>
 
-            <button class="boton" type="submit" name="result" value="APROBADO">
-                Simular pago aprobado
-            </button>
-            <button class="boton" type="submit" name="result" value="FALLIDO">
-                Simular pago fallido
-            </button>
+            <label for="cardNumber" data-method-fields="card" style="display: none">
+                Número de tarjeta de prueba
+                <input id="cardNumber" th:field="*{cardNumber}" type="text"
+                       inputmode="numeric" pattern="[0-9]{16}" maxlength="16"
+                       autocomplete="off" disabled>
+            </label>
+
+            <p data-method-fields="card" style="display: none">
+                Para aprobar usa <code>0000000000000001</code>; para simular un rechazo usa
+                <code>0000000000000002</code>. Son números ficticios.
+            </p>
+
+            <label for="cardExpiry" data-method-fields="card" style="display: none">
+                Caducidad
+                <input id="cardExpiry" th:field="*{cardExpiry}" type="text"
+                       inputmode="numeric" placeholder="MM/AA"
+                       maxlength="5" autocomplete="off"
+                       aria-describedby="cardExpiryHint" disabled>
+                <small id="cardExpiryHint">Formato: mes/año, por ejemplo 08/28.</small>
+            </label>
+
+            <label for="cardSecurityCode" data-method-fields="card" style="display: none">
+                Código de seguridad ficticio
+                <input id="cardSecurityCode" th:field="*{cardSecurityCode}" type="text"
+                       inputmode="numeric" pattern="[0-9]{3}" maxlength="3"
+                       autocomplete="off" disabled>
+            </label>
+
+            <label for="paypalEmail" data-method-fields="paypal" style="display: none">
+                Correo PayPal de prueba
+                <input id="paypalEmail" th:field="*{paypalEmail}" type="email"
+                       autocomplete="off" disabled>
+            </label>
+
+            <p data-method-fields="paypal" style="display: none">
+                Usa <code>aprobado@nester.test</code> para aprobar o
+                <code>rechazado@nester.test</code> para simular un rechazo.
+            </p>
+
+            <p>Pasarela simulada: introduce únicamente los datos ficticios indicados.</p>
+
+            <button class="boton" type="submit">Pagar</button>
         </form>
     </main>
+    <script th:src="@{/js/payment-method-fields.js}" defer></script>
 </body>
 </html>

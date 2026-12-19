@@ -50,6 +50,14 @@
                 </strong>
             </p>
 
+            <p th:if="${reserva.status.name() == 'PENDIENTE_PAGO' and reserva.paymentDeadline != null}">
+                <strong>Tiempo para pagar:</strong>
+                <span data-seconds-remaining="0"
+                      th:attr="data-seconds-remaining=${tiempoRestantePorSolicitud[reserva.id]}">
+                    Calculando tiempo restante…
+                </span>
+            </p>
+
             <a class="boton boton-pago"
                th:if="${reserva.status.name() == 'PENDIENTE_PAGO' or reserva.status.name() == 'APROBADA'}"
                th:href="@{/pagos/{requestId}(requestId=${reserva.id})}">
@@ -65,5 +73,6 @@
             </form>
         </article>
     </main>
+    <script th:src="@{/js/payment-countdown.js}" defer></script>
 </body>
 </html>

@@ -85,9 +85,11 @@ public String showReservations(HttpSession session, Model model) {
         return "redirect:/";
     }
 
+    var reservas = rentalRequestService.getUpcomingReservationsForTenant(tenant);
+    model.addAttribute("reservas", reservas);
     model.addAttribute(
-            "reservas",
-            rentalRequestService.getUpcomingReservationsForTenant(tenant));
+            "tiempoRestantePorSolicitud",
+            PaymentDeadlineCountdown.secondsRemaining(reservas));
 
     return "mis-reservas";
 }

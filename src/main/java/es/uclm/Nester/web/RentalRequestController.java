@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import es.uclm.Nester.domain.RentalRequest;
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.User.UserRole;
 import es.uclm.Nester.service.RentalRequestService;
@@ -56,12 +57,15 @@ public class RentalRequestController {
                 : "redirect:/";
 
         try {
-            rentalRequestService.requestRental(
+            RentalRequest request = rentalRequestService.requestRental(
                     propertyId,
                     tenant,
                     checkIn,
                     checkOut,
                     guests);
+            if (request.getStatus() == RentalRequest.Status.PENDIENTE_PAGO) {
+                return "redirect:/pagos/" + request.getId();
+            }
             redirectAttributes.addFlashAttribute(
                     "success",
                     "Solicitud de alquiler enviada al propietario.");

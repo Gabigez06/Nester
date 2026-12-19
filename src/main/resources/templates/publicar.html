@@ -224,6 +224,17 @@
                        required>
             </label>
 
+            <label>
+                Modalidad de reserva
+                <select name="bookingMode" required>
+                    <option value="" disabled selected>Selecciona una modalidad</option>
+                    <option th:each="modo : ${modosReserva}"
+                            th:value="${modo}"
+                            th:text="${modo.name() == 'DIRECT' ? 'Reserva directa (con pago)' : 'Por solicitud (requiere aprobación)'}">
+                    </option>
+                </select>
+            </label>
+
             <button type="submit">Publicar inmueble</button>
         </form>
 

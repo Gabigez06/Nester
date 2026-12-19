@@ -98,8 +98,14 @@ public class RentalRequestService {
                 guests,
                 totalPrice);
 
+        if (property.getBookingMode() == Property.BookingMode.DIRECT) {
+            request.startDirectBookingPayment();
+        }
+
         RentalRequest savedRequest = rentalRequestRepository.save(request);
-        userNotificationService.notifyOwnerOfRequest(savedRequest);
+        if (savedRequest.getStatus() == Status.SOLICITADA) {
+            userNotificationService.notifyOwnerOfRequest(savedRequest);
+        }
         return savedRequest;
     }
 

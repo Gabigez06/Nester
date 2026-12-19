@@ -114,6 +114,38 @@ La entidad `Property` contiene los datos del inmueble y una relación con el pro
 - `templates/publicar.html`: formulario de publicación.
 - `templates/lista.html`: listado de inmuebles.
 
+# Búsqueda de alojamiento
+
+## Estado actual
+
+Está implementada la búsqueda de alojamientos desde la página de inicio. Cualquier usuario, registrado o no, puede filtrar los inmuebles publicados por destino y tipo de inmueble. Los filtros avanzados (comodidades, política de cancelación, reserva inmediata) y la búsqueda por fechas quedan pendientes y se abordan en issues posteriores.
+
+## Modelo
+
+Se reutiliza la entidad `Property`, que contiene título, país, ciudad, código postal, dirección, tipo (`PISO`, `CASA`, `HABITACION`), habitaciones, camas, baños, capacidad de huéspedes, complementos, descripción, precio por noche y propietario.
+
+La búsqueda por destino se aplica sobre `city`, `country` y `title`, sin distinguir mayúsculas de minúsculas y con coincidencia parcial. El filtro por tipo se aplica sobre `PropertyType` cuando se selecciona un tipo concreto.
+
+## Flujo de búsqueda
+
+- `GET /`: muestra el formulario de búsqueda y el listado de resultados.
+  - Parámetros opcionales: `destino` y `type`.
+  - Si `destino` está vacío o solo tiene espacios, se trata como `null`.
+  - Si `type` no se selecciona, no se filtra por tipo.
+  - Si ambos están vacíos, se devuelven todos los inmuebles publicados.
+- La búsqueda es accesible sin iniciar sesión. Las acciones de reserva que se muestran en cada resultado redirigen a `/login` si el usuario no ha iniciado sesión.
+
+## Capas
+
+- `domain/Property.java`: entidad del inmueble y enumerados `PropertyType` y `Complement`.
+- `repository/PropertyRepository.java`: consulta `buscarAlojamiento(destino, type)` con filtros opcionales.
+- `service/PropertyService.java`: normaliza `destino` y delega en el repositorio.
+- `web/HomeController.java`: rutas `GET /` (búsqueda) y `GET /lista` (listado completo).
+- `templates/home.html`: formulario de búsqueda y tarjetas de resultados.
+- `templates/lista.html`: listado en tabla de todos los inmuebles.
+- `static/css/styles.css`: estilos del buscador y de las tarjetas.
+- `static/js/calendario-alquiler.js`: selección de fechas y cálculo de precio en el panel de alquiler de cada resultado.
+
 ## Sesion 7
 Hemos añadido JaCoCo al pom.xml
 Hemos añadido en el AGENTS.md la skill para que el asistente de IA entienda que hacer con el JaCoCo.

@@ -48,6 +48,7 @@ Sprint 3: 9/12  - Mantenimiento y finalización del proyecto
 
 - Añadimos funcionalidad para que las propiedades registradas por los propietarios sean visibles para todos en el Home de la web.
 - En el home se podrá hacer click en una propiedad para poder ver sus detalles y te dará la opción de reservar.
+- Añadimos funcionalidad de búsqueda de alojamiento por destino y tipo de inmueble en el Home.
 - Añadimos funcionalidad de alquilar una propiedad.
 - añadimos sistema de notificaciones.
 - añadimos botón de cerrar sesión.

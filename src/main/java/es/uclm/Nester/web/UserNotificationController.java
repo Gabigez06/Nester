@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import es.uclm.Nester.domain.User;
+import es.uclm.Nester.domain.UserNotification;
 import es.uclm.Nester.service.UserNotificationService;
 
 @Controller
@@ -32,9 +33,14 @@ public class UserNotificationController {
             return "redirect:/login";
         }
 
+        var notificaciones = notificationService.getNotificationsFor(user);
+        model.addAttribute("notificaciones", notificaciones);
         model.addAttribute(
-                "notificaciones",
-                notificationService.getNotificationsFor(user));
+                "tiempoRestantePorSolicitud",
+                PaymentDeadlineCountdown.secondsRemaining(
+                        notificaciones.stream()
+                                .map(UserNotification::getRentalRequest)
+                                .toList()));
 
         return "notificaciones";
     }

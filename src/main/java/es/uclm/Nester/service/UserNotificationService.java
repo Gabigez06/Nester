@@ -41,11 +41,12 @@ public class UserNotificationService {
         Type type;
         String message;
 
-        if (request.getStatus() == Status.APROBADA) {
+        if (request.getStatus() == Status.PENDIENTE_PAGO
+                || request.getStatus() == Status.APROBADA) {
             type = Type.SOLICITUD_APROBADA;
             message = "El propietario ha aprobado tu solicitud para "
                     + request.getProperty().getTitle()
-                    + ".";
+                    + ". Completa el pago para confirmar la reserva.";
         } else if (request.getStatus() == Status.RECHAZADA) {
             type = Type.SOLICITUD_RECHAZADA;
             message = "El propietario ha rechazado tu solicitud para "
@@ -77,6 +78,18 @@ public class UserNotificationService {
             Type.RESERVA_CANCELADA,
             message));
 }
+
+    public void notifyTenantOfPaymentExpiration(RentalRequest request) {
+        String message = "La solicitud para "
+                + request.getProperty().getTitle()
+                + " se ha cancelado automáticamente porque el plazo de tres días para pagar ha vencido.";
+
+        notificationRepository.save(new UserNotification(
+                request.getTenant(),
+                request,
+                Type.PAGO_CADUCADO,
+                message));
+    }
 
     public List<UserNotification> getNotificationsFor(User recipient) {
         return notificationRepository

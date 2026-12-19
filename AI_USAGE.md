@@ -36,3 +36,10 @@ Este documento recoge los usos relevantes de inteligencia artificial realizados 
 - **Herramienta utilizada:** Asistente de IA (Codex).
 - **Qué se revisó y adaptó:** Se adaptaron el modelo `Property`, la asociación con el propietario, la comprobación de su rol y el formulario de publicación integrado con el listado.
 - **Verificación:** Revisión del código y prueba manual local del formulario y la publicación.
+
+## Implementación de Función Pago (Issue #24)
+
+- **Tarea delegada:** Implementación del flujo de pago de las solicitudes de alquiler (aprobación del propietario y confirmación o fallo del pago)
+- **Herramienta utilizada:** Asistente de IA (Codex).
+- **Qué se revisó y adaptó:** Se incorporaron los estados de pago y reserva, el plazo de tres días para pagar y la caducidad automática de solicitudes vencidas. Se añadió una pasarela simulada unificada para tarjeta y PayPal, con resultados aprobados y fallidos.
+- **Verificación:** Revisión del código generado y prueba manual en local.

@@ -16,6 +16,10 @@
            th:if="${error}"
            th:text="${error}">
         </p>
+        <p class="mensaje-exito"
+           th:if="${success}"
+           th:text="${success}">
+        </p>
 
         <p th:if="${#lists.isEmpty(notificaciones)}">
             No tienes notificaciones.
@@ -26,6 +30,26 @@
             <div class="contenido-notificacion">
                 <p th:text="${notificacion.message}">
                     Mensaje de notificación
+                </p>
+
+                <p>
+                    <strong>Estado de la solicitud:</strong>
+                    <span th:switch="${notificacion.rentalRequest.status.name()}">
+                        <span th:case="'SOLICITADA'">Solicitada</span>
+                        <span th:case="'PENDIENTE_PAGO'">Pendiente de pago</span>
+                        <span th:case="'CONFIRMADA'">Confirmada</span>
+                        <span th:case="'APROBADA'">Aprobada</span>
+                        <span th:case="'RECHAZADA'">Rechazada</span>
+                        <span th:case="'CANCELADA'">Cancelada</span>
+                    </span>
+                </p>
+
+                <p th:if="${notificacion.rentalRequest.status.name() == 'PENDIENTE_PAGO' and notificacion.rentalRequest.paymentDeadline != null}">
+                    <strong>Tiempo para pagar:</strong>
+                    <span data-seconds-remaining="0"
+                          th:attr="data-seconds-remaining=${tiempoRestantePorSolicitud[notificacion.rentalRequest.id]}">
+                        Calculando tiempo restante…
+                    </span>
                 </p>
 
                 <small th:text="${notificacion.createdAt}">
@@ -49,11 +73,11 @@
                     Ver solicitudes
                 </a>
 
-                <button class="boton boton-pago"
-                        type="button"
-                        th:if="${notificacion.type.name() == 'SOLICITUD_APROBADA'}">
+                <a class="boton boton-pago"
+                   th:if="${notificacion.type.name() == 'SOLICITUD_APROBADA' and (notificacion.rentalRequest.status.name() == 'PENDIENTE_PAGO' or notificacion.rentalRequest.status.name() == 'APROBADA')}"
+                   th:href="@{/pagos/{requestId}(requestId=${notificacion.rentalRequest.id})}">
                     Proceder al pago
-                </button>
+                </a>
 
                 <form th:if="${!notificacion.read}"
                       th:action="@{/notificaciones/{notificationId}/leer(notificationId=${notificacion.id})}"
@@ -65,5 +89,6 @@
             </div>
         </article>
     </main>
+    <script th:src="@{/js/payment-countdown.js}" defer></script>
 </body>
 </html>

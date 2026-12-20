@@ -273,6 +273,22 @@ public class Property {
                 name.trim(),
                 roomGuestCapacity,
                 roomPricePerNight));
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof Property other)) {
+            return false;
+        }
+        return id != null && id.equals(other.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
+  
     public boolean isImmediateReservationAllowed() {
         return bookingMode == BookingMode.DIRECT
                 || bookingMode == BookingMode.BOTH;

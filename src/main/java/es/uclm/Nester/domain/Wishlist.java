@@ -50,4 +50,18 @@ public class Wishlist {
     public Set<Property> getProperties() {
         return properties;
     }
+
+    public void addProperty(Property property) {
+        if (property == null) {
+            throw new IllegalArgumentException("El inmueble es obligatorio.");
+        }
+        this.properties.add(property);
+    }
+
+    public void removeProperty(Property property) {
+        if (property == null) {
+            throw new IllegalArgumentException("El inmueble es obligatorio.");
+        }
+        this.properties.remove(property);
+    }
 }

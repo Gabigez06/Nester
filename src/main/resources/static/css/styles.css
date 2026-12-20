@@ -718,3 +718,69 @@ body { margin: 0; min-height: 100vh; font-family: Arial, sans-serif; background:
     font: inherit;
     cursor: pointer;
 }
+
+.form-busqueda {
+    flex-wrap: wrap;
+}
+
+.filtros-avanzados {
+    flex: 1 0 100%;
+    padding: 1rem 0.5rem 0.25rem;
+    border-top: 1px solid #e0e6e8;
+    text-align: left;
+}
+
+.filtros-avanzados > summary {
+    color: #176b5b;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.filtros-avanzados[open] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    align-items: start;
+    gap: 1rem;
+}
+
+.filtros-avanzados[open] > summary,
+.filtros-avanzados fieldset {
+    grid-column: 1 / -1;
+}
+
+.filtros-avanzados label,
+.filtros-avanzados fieldset label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #202830;
+}
+
+.filtros-avanzados select {
+    min-width: 0;
+    padding: 0.55rem;
+    border: 1px solid #cbd2d9;
+    border-radius: 6px;
+    background: white;
+    font: inherit;
+}
+
+.filtros-avanzados fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin: 0;
+    padding: 0.75rem;
+    border: 1px solid #e0e6e8;
+    border-radius: 8px;
+}
+
+.filtros-avanzados fieldset legend {
+    padding: 0 0.35rem;
+    color: #176b5b;
+    font-weight: 700;
+}
+
+.form-busqueda > .boton-buscar {
+    margin-left: auto;
+}

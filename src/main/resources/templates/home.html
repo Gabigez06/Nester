@@ -56,6 +56,46 @@
                     </select>
                 </div>
 
+                <details class="filtros-avanzados">
+                    <summary>Filtros avanzados</summary>
+
+                    <label class="filtro-reserva-inmediata">
+                        <input type="checkbox"
+                               name="bookingMode"
+                               value="DIRECT"
+                               th:checked="${bookingModeBuscado != null
+                                   and bookingModeBuscado.name() == 'DIRECT'}">
+                        Solo reserva inmediata
+                    </label>
+
+                    <label>
+                        Política de cancelación
+                        <select name="politicaCancelacion">
+                            <option value="">Cualquier política</option>
+                            <option th:each="politica : ${politicasCancelacion}"
+                                    th:value="${politica}"
+                                    th:selected="${politica == politicaCancelacionBuscada}"
+                                    th:text="${politica.name() == 'NO_REEMBOLSABLE'
+                                        ? 'No reembolsable'
+                                        : (politica.name() == 'REEMBOLSABLE_90_PER'
+                                            ? 'Reembolsable al 90%'
+                                            : 'Reembolsable')}">
+                            </option>
+                        </select>
+                    </label>
+
+                    <fieldset>
+                        <legend>Comodidades</legend>
+                        <label th:each="complemento : ${complementosDisponibles}">
+                            <input type="checkbox"
+                                   name="complements"
+                                   th:value="${complemento}"
+                                   th:checked="${complementosBuscados.contains(complemento)}">
+                            <span th:text="${complemento}"></span>
+                        </label>
+                    </fieldset>
+                </details>
+
                 <button type="submit" class="boton-buscar">
                     Buscar
                 </button>

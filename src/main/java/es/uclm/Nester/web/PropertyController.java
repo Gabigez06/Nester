@@ -44,6 +44,9 @@ public class PropertyController {
                 "complementosDisponibles",
                 Property.Complement.values());
         model.addAttribute("modosReserva", Property.BookingMode.values());
+        model.addAttribute(
+                "politicasCancelacion",
+                Property.PoliticaCancelacion.values());
 
         return "publicar";
     }
@@ -68,6 +71,7 @@ public class PropertyController {
             @RequestParam(required = false) List<Integer> roomCapacities,
             @RequestParam(required = false) List<BigDecimal> roomPrices,
             @RequestParam Property.BookingMode bookingMode,
+            @RequestParam Property.PoliticaCancelacion politicaCancelacion,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
@@ -110,7 +114,8 @@ public class PropertyController {
                     description,
                     pricePerNight,
                     usuario,
-                    bookingMode);
+                    bookingMode,
+                    politicaCancelacion);
 
             if (!noRooms) {
                 for (int i = 0; i < roomNames.size(); i++) {

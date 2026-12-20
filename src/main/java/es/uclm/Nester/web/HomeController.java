@@ -38,13 +38,41 @@ public class HomeController {
     public String home(
             @RequestParam(required = false) String destino,
             @RequestParam(required = false) Property.PropertyType type,
+            @RequestParam(required = false) Property.BookingMode bookingMode,
+            @RequestParam(required = false)
+                    Property.PoliticaCancelacion politicaCancelacion,
+            @RequestParam(required = false)
+                    Set<Property.Complement> complements,
             HttpSession session,
             Model model) {
 
-        model.addAttribute("inmuebles", propertyService.buscarAlojamiento(destino, type));
+        Set<Property.Complement> selectedComplements = complements == null
+                ? Set.of()
+                : Set.copyOf(complements);
+
+        model.addAttribute(
+                "inmuebles",
+                propertyService.buscarAlojamiento(
+                        destino,
+                        type,
+                        bookingMode,
+                        politicaCancelacion,
+                        selectedComplements));
         model.addAttribute("tipos", Property.PropertyType.values());
         model.addAttribute("destinoBuscado", destino);
         model.addAttribute("tipoBuscado", type);
+        model.addAttribute("bookingModes", Property.BookingMode.values());
+        model.addAttribute("bookingModeBuscado", bookingMode);
+        model.addAttribute(
+                "politicasCancelacion",
+                Property.PoliticaCancelacion.values());
+        model.addAttribute(
+                "politicaCancelacionBuscada",
+                politicaCancelacion);
+        model.addAttribute(
+                "complementosDisponibles",
+                Property.Complement.values());
+        model.addAttribute("complementosBuscados", selectedComplements);
         model.addAttribute("idsEnListaDeseos", getWishedIdsFromSession(session));
 
         return "home";

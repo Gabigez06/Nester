@@ -149,6 +149,12 @@ public class RentalRequest {
         this.status = Status.PENDIENTE_PAGO;
     }
 
+    public void startDirectBookingPayment() {
+        requireStatus(Status.SOLICITADA);
+        this.paymentDeadline = LocalDateTime.now().plusDays(PAYMENT_DEADLINE_DAYS);
+        this.status = Status.PENDIENTE_PAGO;
+    }
+
     public void confirm() {
         if (status != Status.PENDIENTE_PAGO && status != Status.APROBADA) {
             throw new IllegalStateException(

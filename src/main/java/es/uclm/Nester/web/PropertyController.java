@@ -42,6 +42,7 @@ public class PropertyController {
         model.addAttribute(
                 "complementosDisponibles",
                 Property.Complement.values());
+        model.addAttribute("modosReserva", Property.BookingMode.values());
 
         return "publicar";
     }
@@ -62,7 +63,7 @@ public class PropertyController {
                     Set<Property.Complement> complements,
             @RequestParam String description,
             @RequestParam BigDecimal pricePerNight,
-            @RequestParam(defaultValue = "false") boolean immediateReservationAllowed,
+            @RequestParam Property.BookingMode bookingMode,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
@@ -90,8 +91,8 @@ public class PropertyController {
                 complements,
                 description,
                 pricePerNight,
-                immediateReservationAllowed,
-                usuario);
+                usuario,
+                bookingMode);
 
         try {
             propertyService.publish(property);

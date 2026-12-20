@@ -2,6 +2,7 @@ package es.uclm.Nester.domain;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.Set;
 
 import jakarta.persistence.CollectionTable;
@@ -31,6 +32,12 @@ public class Property {
         WIFI,
         LAVADORA,
         AIRE_ACONDICIONADO
+    }
+
+    public enum BookingMode {
+        DIRECT,
+        REQUEST,
+        BOTH
     }
 
     @Id
@@ -68,9 +75,6 @@ public class Property {
     @Column(nullable = false)
     private int guestCapacity;
 
-    @Column(nullable = false)
-    private boolean immediateReservationAllowed;
-
     @ElementCollection
     @CollectionTable(
             name = "property_complements",
@@ -85,6 +89,10 @@ public class Property {
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal pricePerNight;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "booking_mode", nullable = false)
+    private BookingMode bookingMode;
 
     @ManyToOne
     @JoinColumn(name = "owner_id", nullable = false)
@@ -107,8 +115,8 @@ public class Property {
             Set<Complement> complements,
             String description,
             BigDecimal pricePerNight,
-            boolean immediateReservationAllowed,
-            User owner) {
+            User owner,
+            BookingMode bookingMode) {
         this.title = title;
         this.country = country;
         this.city = city;
@@ -124,8 +132,48 @@ public class Property {
                 : new LinkedHashSet<>(complements);
         this.description = description;
         this.pricePerNight = pricePerNight;
-        this.immediateReservationAllowed = immediateReservationAllowed;
         this.owner = owner;
+        this.bookingMode = Objects.requireNonNull(
+                bookingMode,
+                "El modo de reserva es obligatorio.");
+    }
+
+    /**
+     * Constructor compatible con el booleano anterior:
+     * true permite solicitud y reserva directa; false solo solicitud.
+     */
+    public Property(
+            String title,
+            String country,
+            String city,
+            String postalCode,
+            String address,
+            PropertyType type,
+            int bedrooms,
+            int beds,
+            int bathrooms,
+            int guestCapacity,
+            Set<Complement> complements,
+            String description,
+            BigDecimal pricePerNight,
+            boolean immediateReservationAllowed,
+            User owner) {
+        this(
+                title,
+                country,
+                city,
+                postalCode,
+                address,
+                type,
+                bedrooms,
+                beds,
+                bathrooms,
+                guestCapacity,
+                complements,
+                description,
+                pricePerNight,
+                owner,
+                immediateReservationAllowed ? BookingMode.BOTH : BookingMode.REQUEST);
     }
 
     public Long getId() {
@@ -184,11 +232,16 @@ public class Property {
         return pricePerNight;
     }
 
-    public boolean isImmediateReservationAllowed() {
-        return immediateReservationAllowed;
+    public BookingMode getBookingMode() {
+        return bookingMode;
     }
 
     public User getOwner() {
         return owner;
+    }
+
+    public boolean isImmediateReservationAllowed() {
+        return bookingMode == BookingMode.DIRECT
+                || bookingMode == BookingMode.BOTH;
     }
 }

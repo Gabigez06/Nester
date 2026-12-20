@@ -22,6 +22,7 @@ El servidor calcula el total a partir del precio por noche del inmueble y las fe
 - `PENDIENTE`: el intento de pago se ha iniciado.
 - `COMPLETADO`: el pago simulado ha terminado correctamente.
 - `FALLIDO`: el pago simulado no se ha completado.
+- `REEMBOLSADO`: el pago completado se ha devuelto al cancelar la reserva.
 
 ## Datos de prueba y resultado
 
@@ -43,6 +44,5 @@ El servidor calcula el total a partir del precio por noche del inmueble y las fe
 ## Fuera de alcance por ahora
 
 - Integración con una pasarela real.
-- Reembolsos y cancelaciones.
 - Reservas inmediatas que no requieren aprobación del propietario.
 - Almacenamiento de datos de tarjetas o cuentas de PayPal.

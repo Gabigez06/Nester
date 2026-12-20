@@ -81,23 +81,6 @@ public class PropertyController {
             return "redirect:/";
         }
 
-        Property property = new Property(
-                title,
-                country,
-                city,
-                postalCode,
-                address,
-                type,
-                bedrooms,
-                beds,
-                bathrooms,
-                guestCapacity,
-                complements,
-                description,
-                pricePerNight,
-                usuario,
-                bookingMode);
-
         try {
             boolean noRooms = roomNames == null
                     && roomCapacities == null
@@ -126,7 +109,8 @@ public class PropertyController {
                     complements,
                     description,
                     pricePerNight,
-                    usuario);
+                    usuario,
+                    bookingMode);
 
             if (!noRooms) {
                 for (int i = 0; i < roomNames.size(); i++) {

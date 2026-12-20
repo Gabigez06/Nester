@@ -27,7 +27,8 @@ public class Payment {
     public enum Status {
         PENDIENTE,
         COMPLETADO,
-        FALLIDO
+        FALLIDO,
+        REEMBOLSADO
     }
 
     public enum SimulatedResult {
@@ -89,6 +90,15 @@ public class Payment {
 
     public void fail() {
         this.status = Status.FALLIDO;
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public void refund() {
+        if (status != Status.COMPLETADO) {
+            throw new IllegalStateException(
+                    "Solo se puede reembolsar un pago completado.");
+        }
+        this.status = Status.REEMBOLSADO;
         this.updatedAt = LocalDateTime.now();
     }
 

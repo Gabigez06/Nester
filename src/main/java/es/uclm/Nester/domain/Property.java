@@ -273,6 +273,8 @@ public class Property {
                 name.trim(),
                 roomGuestCapacity,
                 roomPricePerNight));
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

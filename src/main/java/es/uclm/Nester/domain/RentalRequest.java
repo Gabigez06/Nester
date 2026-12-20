@@ -150,6 +150,11 @@ public class RentalRequest {
         return paymentDeadline;
     }
 
+    public boolean isAwaitingPayment() {
+        return status == Status.PENDIENTE_PAGO
+                || "APROBADA".equals(status.name());
+    }
+
     @Deprecated
     public void setStatus(Status status) {
         this.status = status;
@@ -176,7 +181,7 @@ public class RentalRequest {
     }
 
     public void confirm() {
-        if (status != Status.PENDIENTE_PAGO && status != Status.APROBADA) {
+        if (!isAwaitingPayment()) {
             throw new IllegalStateException(
                     "Solo se puede confirmar una solicitud aprobada y pendiente de pago.");
         }
@@ -189,9 +194,17 @@ public class RentalRequest {
     }
 
     public void cancelBeforePayment() {
-        if (status != Status.PENDIENTE_PAGO && status != Status.APROBADA) {
+        if (!isAwaitingPayment()) {
             throw new IllegalStateException(
                     "Solo se puede cancelar una solicitud aprobada que todavía no se ha pagado.");
+        }
+        this.status = Status.CANCELADA;
+    }
+
+    public void cancel() {
+        if (!isAwaitingPayment() && status != Status.CONFIRMADA) {
+            throw new IllegalStateException(
+                    "Solo se puede cancelar una reserva pendiente o confirmada.");
         }
         this.status = Status.CANCELADA;
     }

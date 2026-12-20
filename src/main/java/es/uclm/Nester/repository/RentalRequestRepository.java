@@ -36,14 +36,14 @@ public interface RentalRequestRepository
     @Query("""
             SELECT r FROM RentalRequest r
             WHERE r.property.id = :propertyId
-              AND r.status = :status
+              AND r.status IN :statuses
               AND r.checkIn < :requestedCheckOut
               AND r.checkOut > :requestedCheckIn
               AND (:roomId IS NULL OR r.room IS NULL OR r.room.id = :roomId)
             """)
     List<RentalRequest> findConflictingRequests(
             @Param("propertyId") Long propertyId,
-            @Param("status") Status status,
+            @Param("statuses") Collection<Status> statuses,
             @Param("requestedCheckOut") LocalDate requestedCheckOut,
             @Param("requestedCheckIn") LocalDate requestedCheckIn,
             @Param("roomId") Long roomId);
@@ -51,12 +51,12 @@ public interface RentalRequestRepository
     @Query("""
             SELECT r FROM RentalRequest r
             WHERE r.property.id = :propertyId
-              AND r.status = :status
+              AND r.status IN :statuses
               AND (:roomId IS NULL OR r.room IS NULL OR r.room.id = :roomId)
             """)
     List<RentalRequest> findOccupiedRequests(
             @Param("propertyId") Long propertyId,
-            @Param("status") Status status,
+            @Param("statuses") Collection<Status> statuses,
             @Param("roomId") Long roomId);
     List<RentalRequest> findByPropertyIdAndStatusInAndCheckInBeforeAndCheckOutAfter(
             Long propertyId,

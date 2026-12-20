@@ -52,3 +52,4 @@ Sprint 3: 9/12  - Mantenimiento y finalización del proyecto
 - Añadimos funcionalidad de alquilar una propiedad.
 - añadimos sistema de notificaciones.
 - añadimos botón de cerrar sesión.
+- añadimos función de reserva inmediata.

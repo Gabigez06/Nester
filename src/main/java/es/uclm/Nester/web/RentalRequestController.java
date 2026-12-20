@@ -77,6 +77,51 @@ public class RentalRequestController {
 
         return destino;
     }
+
+    @PostMapping("/alquileres/reservar")
+    public String reserveImmediately(
+            @RequestParam Long propertyId,
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate checkIn,
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate checkOut,
+            @RequestParam int guests,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        Object usuarioSesion = session.getAttribute("usuarioLogueado");
+
+        if (!(usuarioSesion instanceof User tenant)) {
+            return "redirect:/login";
+        }
+
+        if (tenant.getRole() != UserRole.INQUILINO) {
+            return "redirect:/";
+        }
+
+        try {
+            rentalRequestService.reserveImmediately(
+                    propertyId,
+                    tenant,
+                    checkIn,
+                    checkOut,
+                    guests);
+
+            redirectAttributes.addFlashAttribute(
+                    "success",
+                    "Reserva creada. Ya puedes proceder al pago.");
+
+            return "redirect:/inquilino/reservas";
+        } catch (IllegalArgumentException exception) {
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    exception.getMessage());
+            return "redirect:/";
+        }
+    }
+
     @GetMapping("/inquilino/reservas")
 public String showReservations(HttpSession session, Model model) {
     Object usuarioSesion = session.getAttribute("usuarioLogueado");

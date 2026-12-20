@@ -176,7 +176,7 @@ public class RentalRequest {
     }
 
     public void confirm() {
-        if (status != Status.PENDIENTE_PAGO && status != Status.APROBADA) {
+        if (status != Status.PENDIENTE_PAGO) {
             throw new IllegalStateException(
                     "Solo se puede confirmar una solicitud aprobada y pendiente de pago.");
         }
@@ -189,7 +189,7 @@ public class RentalRequest {
     }
 
     public void cancelBeforePayment() {
-        if (status != Status.PENDIENTE_PAGO && status != Status.APROBADA) {
+        if (status != Status.PENDIENTE_PAGO) {
             throw new IllegalStateException(
                     "Solo se puede cancelar una solicitud aprobada que todavía no se ha pagado.");
         }

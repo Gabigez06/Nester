@@ -26,8 +26,7 @@ public class RentalRequestService {
 
     private static final List<Status> STATUSES_BLOCKING_DATES = List.of(
             Status.PENDIENTE_PAGO,
-            Status.CONFIRMADA,
-            Status.APROBADA);
+            Status.CONFIRMADA);
 
     private final RentalRequestRepository rentalRequestRepository;
     private final PropertyRepository propertyRepository;
@@ -89,20 +88,7 @@ public class RentalRequestService {
                     "El número de huéspedes supera la capacidad del inmueble.");
         }
 
-        if (hasConflictingApprovedRequest(
-                propertyId,
-                roomId,
-                checkIn,
-                checkOut)) {
-        boolean datesOccupied = !rentalRequestRepository
-                .findByPropertyIdAndStatusInAndCheckInBeforeAndCheckOutAfter(
-                        propertyId,
-                        STATUSES_BLOCKING_DATES,
-                        checkOut,
-                        checkIn)
-                .isEmpty();
-
-        if (datesOccupied) {
+        if (hasConflictingRequest(propertyId, roomId, checkIn, checkOut)) {
             throw new IllegalArgumentException(
                     room == null
                             ? "El inmueble o alguna de sus habitaciones ya está ocupado en esas fechas."
@@ -223,15 +209,11 @@ public class RentalRequestService {
                     "La habitación no pertenece a este inmueble.");
         }
 
-        return rentalRequestRepository.findOccupiedRequests(
+        return STATUSES_BLOCKING_DATES.stream()
+                .flatMap(status -> rentalRequestRepository.findOccupiedRequests(
                         propertyId,
-                        Status.APROBADA,
-                        roomId)
-        return rentalRequestRepository
-                .findByPropertyIdAndStatusIn(
-                        propertyId,
-                        STATUSES_BLOCKING_DATES)
-                .stream()
+                        status,
+                        roomId).stream())
                 .map(request -> new OccupiedPeriodResponse(
                         request.getCheckIn(),
                         request.getCheckOut()))
@@ -264,20 +246,11 @@ public class RentalRequestService {
     public RentalRequest approveRental(Long requestId, User owner) {
         RentalRequest request = getPendingRequestForOwner(requestId, owner);
 
-        if (hasConflictingApprovedRequest(
+        if (hasConflictingRequest(
                 request.getProperty().getId(),
                 request.getRoom() == null ? null : request.getRoom().getId(),
                 request.getCheckIn(),
                 request.getCheckOut())) {
-        boolean datesOccupied = !rentalRequestRepository
-                .findByPropertyIdAndStatusInAndCheckInBeforeAndCheckOutAfter(
-                        request.getProperty().getId(),
-                        STATUSES_BLOCKING_DATES,
-                        request.getCheckOut(),
-                        request.getCheckIn())
-                .isEmpty();
-
-        if (datesOccupied) {
             throw new IllegalArgumentException(
                     request.getRoom() == null
                             ? "El inmueble o alguna de sus habitaciones ya está reservado en esas fechas."
@@ -291,17 +264,18 @@ public class RentalRequestService {
         return savedRequest;
     }
 
-    private boolean hasConflictingApprovedRequest(
+    private boolean hasConflictingRequest(
             Long propertyId,
             Long roomId,
             LocalDate checkIn,
             LocalDate checkOut) {
-        return !rentalRequestRepository.findConflictingRequests(
-                propertyId,
-                Status.APROBADA,
-                checkOut,
-                checkIn,
-                roomId).isEmpty();
+        return STATUSES_BLOCKING_DATES.stream().anyMatch(status ->
+                !rentalRequestRepository.findConflictingRequests(
+                        propertyId,
+                        status,
+                        checkOut,
+                        checkIn,
+                        roomId).isEmpty());
     }
 
     @Transactional
@@ -353,8 +327,7 @@ public class RentalRequestService {
                     tenant.getId(),
                     List.of(
                             Status.PENDIENTE_PAGO,
-                            Status.CONFIRMADA,
-                            Status.APROBADA),
+                            Status.CONFIRMADA),
                     LocalDate.now());
 }
 
@@ -374,8 +347,7 @@ public RentalRequest cancelRental(Long requestId, User tenant) {
                 "Esta reserva no pertenece a tu cuenta.");
     }
 
-    if (request.getStatus() != Status.PENDIENTE_PAGO
-            && request.getStatus() != Status.APROBADA) {
+    if (request.getStatus() != Status.PENDIENTE_PAGO) {
         throw new IllegalArgumentException(
                 "Solo se pueden cancelar solicitudes aprobadas que todavía no se han pagado.");
     }

@@ -103,6 +103,75 @@ public class RentalRequestService {
         return savedRequest;
     }
 
+    @Transactional
+    public RentalRequest reserveImmediately(
+            Long propertyId,
+            User tenant,
+            LocalDate checkIn,
+            LocalDate checkOut,
+            int guests) {
+
+        if (tenant == null || tenant.getRole() != UserRole.INQUILINO) {
+            throw new IllegalArgumentException(
+                    "Solo un inquilino puede reservar un inmueble.");
+        }
+
+        Property property = propertyRepository.findById(propertyId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No se ha encontrado el inmueble."));
+
+        if (!property.isImmediateReservationAllowed()) {
+            throw new IllegalArgumentException(
+                    "Este inmueble no permite reserva inmediata.");
+        }
+
+        if (Objects.equals(property.getOwner().getId(), tenant.getId())) {
+            throw new IllegalArgumentException(
+                    "No puedes reservar tu propio inmueble.");
+        }
+
+        if (checkIn == null || checkOut == null
+                || checkIn.isBefore(LocalDate.now())
+                || !checkOut.isAfter(checkIn)) {
+            throw new IllegalArgumentException(
+                    "Selecciona fechas válidas de entrada y salida.");
+        }
+
+        if (guests < 1 || guests > property.getGuestCapacity()) {
+            throw new IllegalArgumentException(
+                    "El número de huéspedes supera la capacidad del inmueble.");
+        }
+
+        boolean datesOccupied = !rentalRequestRepository
+                .findByPropertyIdAndStatusInAndCheckInBeforeAndCheckOutAfter(
+                        propertyId,
+                        STATUSES_BLOCKING_DATES,
+                        checkOut,
+                        checkIn)
+                .isEmpty();
+
+        if (datesOccupied) {
+            throw new IllegalArgumentException(
+                    "El inmueble ya está ocupado en esas fechas.");
+        }
+
+        long nights = ChronoUnit.DAYS.between(checkIn, checkOut);
+        BigDecimal totalPrice = property.getPricePerNight()
+                .multiply(BigDecimal.valueOf(nights));
+
+        RentalRequest reservation = new RentalRequest(
+                property,
+                tenant,
+                checkIn,
+                checkOut,
+                guests,
+                totalPrice);
+
+        reservation.reserveImmediately();
+
+        return rentalRequestRepository.save(reservation);
+    }
+
     public List<OccupiedPeriodResponse> getOccupiedPeriods(Long propertyId) {
         if (!propertyRepository.existsById(propertyId)) {
             throw new IllegalArgumentException("No se ha encontrado el inmueble.");

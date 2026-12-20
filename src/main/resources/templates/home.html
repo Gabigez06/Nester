@@ -168,12 +168,6 @@
                                 aria-expanded="false">
                             Alquilar
                         </button>
-
-                        <button class="boton boton-reservar"
-                                type="button"
-                                disabled>
-                            Reservar
-                        </button>
                     </div>
 
                     <section class="panel-alquiler"
@@ -256,6 +250,13 @@
                             <button class="boton boton-solicitar"
                                     type="submit">
                                 Solicitar alquiler
+                            </button>
+
+                            <button class="boton boton-reservar"
+                                    type="submit"
+                                    th:if="${esInquilino and inmueble.immediateReservationAllowed}"
+                                    th:formaction="@{/alquileres/reservar}">
+                                Reservar inmediatamente
                             </button>
                         </form>
                     </section>

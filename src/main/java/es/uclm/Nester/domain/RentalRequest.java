@@ -141,6 +141,13 @@ public class RentalRequest {
         this.paymentDeadline = approvedAt.plusDays(PAYMENT_DEADLINE_DAYS);
         this.status = Status.PENDIENTE_PAGO;
     }
+    
+    public void reserveImmediately() {
+        requireStatus(Status.SOLICITADA);
+        LocalDateTime reservedAt = LocalDateTime.now();
+        this.paymentDeadline = reservedAt.plusDays(PAYMENT_DEADLINE_DAYS);
+        this.status = Status.PENDIENTE_PAGO;
+    }
 
     public void startDirectBookingPayment() {
         requireStatus(Status.SOLICITADA);

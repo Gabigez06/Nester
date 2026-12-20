@@ -36,7 +36,8 @@ public class Property {
 
     public enum BookingMode {
         DIRECT,
-        REQUEST
+        REQUEST,
+        BOTH
     }
 
     @Id
@@ -114,39 +115,6 @@ public class Property {
             Set<Complement> complements,
             String description,
             BigDecimal pricePerNight,
-            User owner) {
-        this(
-                title,
-                country,
-                city,
-                postalCode,
-                address,
-                type,
-                bedrooms,
-                beds,
-                bathrooms,
-                guestCapacity,
-                complements,
-                description,
-                pricePerNight,
-                owner,
-                BookingMode.REQUEST);
-    }
-
-    public Property(
-            String title,
-            String country,
-            String city,
-            String postalCode,
-            String address,
-            PropertyType type,
-            int bedrooms,
-            int beds,
-            int bathrooms,
-            int guestCapacity,
-            Set<Complement> complements,
-            String description,
-            BigDecimal pricePerNight,
             User owner,
             BookingMode bookingMode) {
         this.title = title;
@@ -168,6 +136,44 @@ public class Property {
         this.bookingMode = Objects.requireNonNull(
                 bookingMode,
                 "El modo de reserva es obligatorio.");
+    }
+
+    /**
+     * Constructor compatible con el booleano anterior:
+     * true permite solicitud y reserva directa; false solo solicitud.
+     */
+    public Property(
+            String title,
+            String country,
+            String city,
+            String postalCode,
+            String address,
+            PropertyType type,
+            int bedrooms,
+            int beds,
+            int bathrooms,
+            int guestCapacity,
+            Set<Complement> complements,
+            String description,
+            BigDecimal pricePerNight,
+            boolean immediateReservationAllowed,
+            User owner) {
+        this(
+                title,
+                country,
+                city,
+                postalCode,
+                address,
+                type,
+                bedrooms,
+                beds,
+                bathrooms,
+                guestCapacity,
+                complements,
+                description,
+                pricePerNight,
+                owner,
+                immediateReservationAllowed ? BookingMode.BOTH : BookingMode.REQUEST);
     }
 
     public Long getId() {
@@ -248,5 +254,10 @@ public class Property {
     @Override
     public int hashCode() {
         return getClass().hashCode();
+    }
+  
+    public boolean isImmediateReservationAllowed() {
+        return bookingMode == BookingMode.DIRECT
+                || bookingMode == BookingMode.BOTH;
     }
 }

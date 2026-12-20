@@ -62,6 +62,7 @@ public class PropertyController {
                     Set<Property.Complement> complements,
             @RequestParam String description,
             @RequestParam BigDecimal pricePerNight,
+            @RequestParam(defaultValue = "false") boolean immediateReservationAllowed,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
@@ -89,6 +90,7 @@ public class PropertyController {
                 complements,
                 description,
                 pricePerNight,
+                immediateReservationAllowed,
                 usuario);
 
         try {

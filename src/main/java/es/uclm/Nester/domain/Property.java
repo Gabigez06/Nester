@@ -68,6 +68,9 @@ public class Property {
     @Column(nullable = false)
     private int guestCapacity;
 
+    @Column(nullable = false)
+    private boolean immediateReservationAllowed;
+
     @ElementCollection
     @CollectionTable(
             name = "property_complements",
@@ -104,6 +107,7 @@ public class Property {
             Set<Complement> complements,
             String description,
             BigDecimal pricePerNight,
+            boolean immediateReservationAllowed,
             User owner) {
         this.title = title;
         this.country = country;
@@ -120,6 +124,7 @@ public class Property {
                 : new LinkedHashSet<>(complements);
         this.description = description;
         this.pricePerNight = pricePerNight;
+        this.immediateReservationAllowed = immediateReservationAllowed;
         this.owner = owner;
     }
 
@@ -177,6 +182,10 @@ public class Property {
 
     public BigDecimal getPricePerNight() {
         return pricePerNight;
+    }
+
+    public boolean isImmediateReservationAllowed() {
+        return immediateReservationAllowed;
     }
 
     public User getOwner() {

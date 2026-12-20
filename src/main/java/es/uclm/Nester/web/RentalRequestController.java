@@ -164,7 +164,7 @@ public String cancelReservation(
         rentalRequestService.cancelRental(requestId, tenant);
         redirectAttributes.addFlashAttribute(
                 "success",
-                "Reserva cancelada correctamente.");
+                "Reserva cancelada. Si estaba pagada, se ha registrado el reembolso simulado.");
     } catch (IllegalArgumentException exception) {
         redirectAttributes.addFlashAttribute(
                 "error",

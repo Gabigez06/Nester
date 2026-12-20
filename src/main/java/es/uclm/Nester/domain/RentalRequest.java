@@ -196,6 +196,11 @@ public class RentalRequest {
         this.status = Status.CANCELADA;
     }
 
+    public void cancelAfterPayment() {
+        requireStatus(Status.CONFIRMADA);
+        this.status = Status.CANCELADA;
+    }
+
     public void expirePaymentDeadline(LocalDateTime now) {
         if (status != Status.PENDIENTE_PAGO
                 || paymentDeadline == null

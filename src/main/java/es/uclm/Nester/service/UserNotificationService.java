@@ -1,5 +1,6 @@
 package es.uclm.Nester.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 
@@ -70,21 +71,39 @@ public class UserNotificationService {
     }
 
     public void notifyOwnerOfCancellation(RentalRequest request) {
-    User owner = request.getProperty().getOwner();
+        User owner = request.getProperty().getOwner();
 
-    String message = request.getTenant().getName()
-            + " ha cancelado la reserva de "
-            + getRequestedUnit(request)
-            + " de "
-            + request.getProperty().getTitle()
-            + ".";
+        String message = request.getTenant().getName()
+                + " ha cancelado la reserva de "
+                + getRequestedUnit(request)
+                + " de "
+                + request.getProperty().getTitle()
+                + ".";
 
-    notificationRepository.save(new UserNotification(
-            owner,
-            request,
-            Type.RESERVA_CANCELADA,
-            message));
-}
+        notificationRepository.save(new UserNotification(
+                owner,
+                request,
+                Type.RESERVA_CANCELADA,
+                message));
+    }
+
+    public void notifyTenantOfRefund(
+            RentalRequest request,
+            BigDecimal amount) {
+        String message = "Se ha cancelado tu reserva de "
+                + getRequestedUnit(request)
+                + " de "
+                + request.getProperty().getTitle()
+                + ". Se ha registrado un reembolso simulado de "
+                + amount
+                + " €.";
+
+        notificationRepository.save(new UserNotification(
+                request.getTenant(),
+                request,
+                Type.REEMBOLSO_REALIZADO,
+                message));
+    }
 
     private String getRequestedUnit(RentalRequest request) {
         return request.getRoom() == null

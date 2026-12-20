@@ -2,6 +2,7 @@ package es.uclm.Nester.service;
 
 import java.util.Locale;
 
+import org.apache.commons.validator.routines.EmailValidator;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -66,10 +67,9 @@ public class UserService {
         String normalizedPhone = phone.trim();
 
         // Comprobación básica del formato del email.
-        if (!normalizedEmail.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+        if (!EmailValidator.getInstance().isValid(normalizedEmail)) {
             throw new IllegalArgumentException("El formato del email no es válido.");
         }
-
         // Acepta números con +, espacios, guiones o paréntesis.
         String phoneDigits = normalizedPhone.replaceAll("[\\s()-]", "");
         if (!phoneDigits.matches("\\+?\\d{7,15}")) {

@@ -102,6 +102,8 @@ Los usuarios con rol `PROPIETARIO` pueden publicar inmuebles y consultar el list
 
 La entidad `Property` contiene los datos del inmueble y una relación con el propietario (`User`). Los complementos se guardan en la tabla `property_complements`.
 
+Una vivienda también puede incluir habitaciones ofertables de forma independiente. Cada `PropertyRoom` pertenece a una vivienda y define su nombre, capacidad y precio por noche. Las solicitudes se asocian a una habitación concreta o a la vivienda completa; una reserva de vivienda completa ocupa todas sus habitaciones durante las fechas aprobadas.
+
 ## Flujo y capas
 
 - `GET /propiedades/nueva`: muestra el formulario a propietarios.

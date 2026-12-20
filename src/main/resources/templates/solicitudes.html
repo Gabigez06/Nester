@@ -33,6 +33,15 @@
             </h2>
 
             <p>
+                <strong>Unidad solicitada:</strong>
+                <span th:text="${solicitud.room == null
+                    ? 'Vivienda completa'
+                    : solicitud.room.name}">
+                    Vivienda completa
+                </span>
+            </p>
+
+            <p>
                 <strong>Inquilino:</strong>
                 <span th:text="|${solicitud.tenant.name} ${solicitud.tenant.surname}|">
                     Nombre del inquilino

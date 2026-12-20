@@ -44,6 +44,10 @@ public class RentalRequest {
     @JoinColumn(name = "property_id", nullable = false)
     private Property property;
 
+    @ManyToOne
+    @JoinColumn(name = "room_id")
+    private PropertyRoom room;
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "tenant_id", nullable = false)
     private User tenant;
@@ -80,7 +84,19 @@ public class RentalRequest {
             LocalDate checkOut,
             int guests,
             BigDecimal totalPrice) {
+        this(property, null, tenant, checkIn, checkOut, guests, totalPrice);
+    }
+
+    public RentalRequest(
+            Property property,
+            PropertyRoom room,
+            User tenant,
+            LocalDate checkIn,
+            LocalDate checkOut,
+            int guests,
+            BigDecimal totalPrice) {
         this.property = property;
+        this.room = room;
         this.tenant = tenant;
         this.checkIn = checkIn;
         this.checkOut = checkOut;
@@ -96,6 +112,10 @@ public class RentalRequest {
 
     public Property getProperty() {
         return property;
+    }
+
+    public PropertyRoom getRoom() {
+        return room;
     }
 
     public User getTenant() {

@@ -154,6 +154,16 @@
                         </span>
                     </p>
 
+                    <div th:if="${!#lists.isEmpty(inmueble.rooms)}">
+                        <strong>Habitaciones ofertadas:</strong>
+                        <ul>
+                            <li th:each="habitacion : ${inmueble.rooms}"
+                                th:text="|${habitacion.name}: ${habitacion.pricePerNight} €/noche, hasta ${habitacion.guestCapacity} huéspedes|">
+                                Habitación
+                            </li>
+                        </ul>
+                    </div>
+
                     <p>
                         <strong>Propietario:</strong>
                         <span th:text="${inmueble.owner.name}">Nombre</span>
@@ -198,6 +208,24 @@
 
                         <h4>Selecciona las fechas de tu estancia</h4>
 
+                        <label th:if="${!#lists.isEmpty(inmueble.rooms)}">
+                            Qué quieres reservar
+                            <select data-room-selector>
+                                <option value=""
+                                        th:attr="data-price-per-night=${inmueble.pricePerNight},
+                                                 data-guest-capacity=${inmueble.guestCapacity}">
+                                    Vivienda completa
+                                </option>
+                                <option th:each="habitacion : ${inmueble.rooms}"
+                                        th:value="${habitacion.id}"
+                                        th:attr="data-price-per-night=${habitacion.pricePerNight},
+                                                 data-guest-capacity=${habitacion.guestCapacity}"
+                                        th:text="|${habitacion.name} — ${habitacion.pricePerNight} €/noche, hasta ${habitacion.guestCapacity} huéspedes|">
+                                    Habitación
+                                </option>
+                            </select>
+                        </label>
+
                         <div class="calendario">
                             <div class="calendario-navegacion">
                                 <button type="button"
@@ -232,6 +260,10 @@
                             <input type="hidden"
                                    name="propertyId"
                                    th:value="${inmueble.id}">
+
+                            <input type="hidden"
+                                   name="roomId"
+                                   data-room-id>
 
                             <input type="hidden"
                                    name="checkIn"

@@ -1,10 +1,13 @@
 package es.uclm.Nester.domain;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -17,6 +20,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.OneToMany;
 
 @Entity
 @Table(name = "properties")
@@ -97,6 +101,9 @@ public class Property {
     @ManyToOne
     @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
+
+    @OneToMany(mappedBy = "property", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PropertyRoom> rooms = new ArrayList<>();
 
     protected Property() {
     }
@@ -240,6 +247,32 @@ public class Property {
         return owner;
     }
 
+    public List<PropertyRoom> getRooms() {
+        return rooms;
+    }
+
+    public void addRoom(
+            String name,
+            int roomGuestCapacity,
+            BigDecimal roomPricePerNight) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException(
+                    "El nombre de la habitación es obligatorio.");
+        }
+        if (roomGuestCapacity < 1) {
+            throw new IllegalArgumentException(
+                    "La capacidad de cada habitación debe ser al menos 1.");
+        }
+        if (roomPricePerNight == null || roomPricePerNight.signum() <= 0) {
+            throw new IllegalArgumentException(
+                    "El precio de cada habitación debe ser positivo.");
+        }
+
+        rooms.add(new PropertyRoom(
+                this,
+                name.trim(),
+                roomGuestCapacity,
+                roomPricePerNight));
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

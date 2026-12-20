@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.uclm.Nester.service.RentalRequestService;
@@ -21,7 +22,8 @@ public class RentalAvailabilityController {
 
     @GetMapping("/api/propiedades/{propertyId}/fechas-ocupadas")
     public List<OccupiedPeriodResponse> getOccupiedPeriods(
-            @PathVariable Long propertyId) {
-        return rentalRequestService.getOccupiedPeriods(propertyId);
+            @PathVariable Long propertyId,
+            @RequestParam(required = false) Long roomId) {
+        return rentalRequestService.getOccupiedPeriods(propertyId, roomId);
     }
 }

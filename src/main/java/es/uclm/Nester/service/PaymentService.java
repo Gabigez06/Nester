@@ -140,7 +140,6 @@ public class PaymentService {
     }
 
     private boolean isAwaitingPayment(RentalRequest.Status status) {
-        return status == RentalRequest.Status.PENDIENTE_PAGO
-                || status == RentalRequest.Status.APROBADA;
+        return status == RentalRequest.Status.PENDIENTE_PAGO;
     }
 }

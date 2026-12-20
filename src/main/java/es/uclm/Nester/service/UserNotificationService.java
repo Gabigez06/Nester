@@ -43,8 +43,7 @@ public class UserNotificationService {
         Type type;
         String message;
 
-        if (request.getStatus() == Status.PENDIENTE_PAGO
-                || request.getStatus() == Status.APROBADA) {
+        if (request.getStatus() == Status.PENDIENTE_PAGO) {
             type = Type.SOLICITUD_APROBADA;
             message = "El propietario ha aprobado tu solicitud para "
                     + getRequestedUnit(request)
@@ -91,6 +90,8 @@ public class UserNotificationService {
         return request.getRoom() == null
                 ? "la vivienda completa"
                 : "la habitación " + request.getRoom().getName();
+    }
+
     public void notifyTenantOfPaymentExpiration(RentalRequest request) {
         String message = "La solicitud para "
                 + request.getProperty().getTitle()

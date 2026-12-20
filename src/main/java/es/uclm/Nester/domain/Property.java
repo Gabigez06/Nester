@@ -19,12 +19,16 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "properties")
 public class Property {
+
+    public void setRooms(List<PropertyRoom> rooms) {
+        this.rooms = rooms;
+    }
 
     public enum PropertyType {
         PISO,
@@ -273,6 +277,8 @@ public class Property {
                 name.trim(),
                 roomGuestCapacity,
                 roomPricePerNight));
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

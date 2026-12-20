@@ -2,6 +2,7 @@ package es.uclm.Nester.domain;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.Set;
 
 import jakarta.persistence.CollectionTable;
@@ -31,6 +32,11 @@ public class Property {
         WIFI,
         LAVADORA,
         AIRE_ACONDICIONADO
+    }
+
+    public enum BookingMode {
+        DIRECT,
+        REQUEST
     }
 
     @Id
@@ -83,6 +89,10 @@ public class Property {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal pricePerNight;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "booking_mode", nullable = false)
+    private BookingMode bookingMode;
+
     @ManyToOne
     @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
@@ -105,6 +115,40 @@ public class Property {
             String description,
             BigDecimal pricePerNight,
             User owner) {
+        this(
+                title,
+                country,
+                city,
+                postalCode,
+                address,
+                type,
+                bedrooms,
+                beds,
+                bathrooms,
+                guestCapacity,
+                complements,
+                description,
+                pricePerNight,
+                owner,
+                BookingMode.REQUEST);
+    }
+
+    public Property(
+            String title,
+            String country,
+            String city,
+            String postalCode,
+            String address,
+            PropertyType type,
+            int bedrooms,
+            int beds,
+            int bathrooms,
+            int guestCapacity,
+            Set<Complement> complements,
+            String description,
+            BigDecimal pricePerNight,
+            User owner,
+            BookingMode bookingMode) {
         this.title = title;
         this.country = country;
         this.city = city;
@@ -121,6 +165,9 @@ public class Property {
         this.description = description;
         this.pricePerNight = pricePerNight;
         this.owner = owner;
+        this.bookingMode = Objects.requireNonNull(
+                bookingMode,
+                "El modo de reserva es obligatorio.");
     }
 
     public Long getId() {
@@ -177,6 +224,10 @@ public class Property {
 
     public BigDecimal getPricePerNight() {
         return pricePerNight;
+    }
+
+    public BookingMode getBookingMode() {
+        return bookingMode;
     }
 
     public User getOwner() {

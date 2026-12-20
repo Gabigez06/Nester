@@ -1,55 +1,45 @@
-# Plataforma de alquiler de viviendas
+# Nester
 
-Proyecto desarrollado para el laboratorio de Ingeniería del Software II (curso 2026-27)
+Plataforma web para publicar, buscar y alquilar alojamientos. El proyecto se desarrolla en el laboratorio de Ingeniería del Software II (curso 2026–2027) mediante iteraciones y trabajo asociado a issues.
 
-## Equipo
+## Funcionalidades
 
-Empresa: Nester
+La aplicación reúne flujos de registro e inicio de sesión, publicación y búsqueda de inmuebles, solicitudes y reservas de alquiler, pagos simulados, notificaciones y lista de deseos. La documentación técnica describe cada bloque con más detalle y relaciona las funcionalidades con sus issues.
 
-Integrantes:
--Guillermo Risueño da Silva
--Adrian Calatayud García
--Pablo García Puebla
--Gabriel Moreno Navarro
+## Tecnologías
 
-Portavoz:
--Gabriel Gutiérrez Gonzalez
+- Java 17 y Spring Boot.
+- Spring MVC y Thymeleaf para la aplicación web.
+- Spring Data JPA y H2 para la persistencia configurada en el proyecto.
+- Maven y Maven Wrapper para construir y ejecutar la aplicación.
 
-# Objetivo
+## Ejecución
 
-Desarrollar una plataforma para la gestión de alquiler de viviendas siguiendo un proceso iterativo e incremental de ingeniería del software.
+En Windows:
 
-## Estado
+```powershell
+.\mvnw.cmd spring-boot:run
+```
 
-Sprint 0 . Preparación y planificación
-Sprint 1: inicia el 13/10 - Defensa Intermedia -> Desarrollar registros y log in
-Sprint 2: inicia el 7/11  - Verificación y desarrollo del proyecto
-Sprint 3: inicia el 21/12  - Mantenimiento y finalización del proyecto
+En Linux o macOS:
 
-## Normas
+```bash
+./mvnw spring-boot:run
+```
 
-- No hacer push directo a Main.
-- Todo cambio relevante tiene trabajo asociado.
-- Todo cambio que afecte a Main llega por Pull Request.
-- Toda Pull Request relevante debe ser revisada por otra persona.
+Para ejecutar las pruebas automatizadas:
 
-## Sprint 0
+```powershell
+.\mvnw.cmd test
+```
 
-- Creamos todos los .md convenientes como AI_USAGE, AGENTS, README; y añadimos los archivos convenientes a .gitignore.
-- Instalamos maven con las dependencias de spring que vamos a usar y la version de java 17 para que sea compatible con el ordenador de todos los integrantes y usamos application.properties para configurar spring y la base de datos h2.
-- Creamos las carpetas necesarias dentro de src y las de docs. En src tendremos el codigo del producto y en docs tendremos documentacion de como creamos el proyecto de src.
+## Documentación
 
-## Sprint 1
+- [Documentación técnica](docs/technical/README.md): arquitectura, componentes y funcionalidades relacionadas con las issues.
+- [Plan de pruebas](docs/testing/TESTS_PLAN.md): estrategia, casos y evidencia de pruebas.
+- [Plan de calidad](QUALITY_PLAN.md): objetivos, problemas conocidos, deuda y seguimiento de calidad.
+- [Registro de uso de IA](AI_USAGE.md).
 
-- Creamos a los "Usuarios" dentro de la base de datos y hacemos una forma de que se puedan registrar y loguear dentro de la web.
-- Creamos una forma de que los Usuarios propietarios puedan subir inmuebles a la base de datos y puedan acceder a una lista donde estan todos sus inmuebles.
+## Desarrollo
 
-## Sprint 2
-
-- Añadimos funcionalidad para que las propiedades registradas por los propietarios sean visibles para todos en el Home de la web.
-- En el home se podrá hacer click en una propiedad para poder ver sus detalles y te dará la opción de reservar.
-- Añadimos funcionalidad de búsqueda de alojamiento por destino y tipo de inmueble en el Home.
-- Añadimos funcionalidad de alquilar una propiedad.
-- añadimos sistema de notificaciones.
-- añadimos botón de cerrar sesión.
-- añadimos función de reserva inmediata.
+Los cambios se organizan mediante issues y ramas, y se integran mediante Pull Request con revisión. Consulta `AGENTS.md` para las instrucciones de trabajo del repositorio.

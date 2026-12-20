@@ -38,10 +38,16 @@ y se convierte a minúsculas antes de comprobar si ya existe.
 
 ## Flujo de registro
 
-- `GET /registro`: muestra el formulario de registro.
-- `POST /registro`: recibe los datos, comprueba si el email ya existe y guarda
-  el usuario.
-  Si el registro se completa, el usuario se guarda y se redirige a /. Si hay un error de validación o el email ya existe, se vuelve a /registro y se muestra el mensaje correspondiente.
+| Ruta | Comportamiento |
+| --- | --- |
+| `GET /registro` | Muestra el formulario para solicitar el enlace de confirmación. |
+| `POST /registro` | Normaliza el correo, valida su formato con Apache Commons Validator y, si procede, guarda una solicitud pendiente y envía el mensaje. La respuesta pública es genérica para evitar revelar si ya existe una cuenta con ese correo. |
+| `GET /registro/confirmar` | Si el enlace es válido, muestra el formulario para completar el alta. Abrir la página no consume el enlace. |
+| `POST /registro/confirmar` | Valida el enlace y los datos del formulario, crea la cuenta, consume el token y redirige a `/login`. El alta y el consumo del token se realizan en la misma transacción. |
+
+La tabla `pending_registrations` guarda el correo normalizado, el hash SHA-256 del token aleatorio, la fecha de solicitud y la caducidad. El token tiene un solo uso y caduca a los 30 minutos. El reenvío está limitado a una solicitud por minuto y sustituye el token anterior.
+
+Spring Boot Mail envía los mensajes mediante `JavaMailSender`. La configuración local usa `127.0.0.1:1025` como servidor SMTP y `http://localhost:8080` como URL base de los enlaces. Las variables `NESTER_SMTP_HOST`, `NESTER_SMTP_PORT`, `NESTER_PUBLIC_URL` y `NESTER_MAIL_FROM` permiten ajustar esos valores.
 
 ## Capas
 

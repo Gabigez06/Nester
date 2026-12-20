@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Completar registro - Nester</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css">
+</head>
+<body class="pagina-formulario">
+    <header th:replace="~{fragments/cabecera :: cabecera}"></header>
+
+    <main>
+        <h1>Completar registro</h1>
+        <p>Vas a crear una cuenta para <strong th:text="${email}"></strong>.</p>
+        <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+
+        <form th:action="@{/registro/confirmar}" method="post">
+            <input type="hidden" name="token" th:value="${token}">
+
+            <label>Nombre
+                <input type="text" name="name" autocomplete="given-name" maxlength="255" th:value="${name}" required>
+            </label>
+
+            <label>Apellidos
+                <input type="text" name="surname" autocomplete="family-name" maxlength="255" th:value="${surname}" required>
+            </label>
+
+            <label>Teléfono
+                <input type="tel" name="phone" autocomplete="tel" maxlength="255" th:value="${phone}" required>
+            </label>
+
+            <label>Contraseña (mínimo 8 caracteres)
+                <input type="password" name="password" autocomplete="new-password" minlength="8" required>
+            </label>
+
+            <label>Tipo de usuario
+                <select name="role" required>
+                    <option value="INQUILINO" th:selected="${role == 'INQUILINO'}">Inquilino</option>
+                    <option value="PROPIETARIO" th:selected="${role == 'PROPIETARIO'}">Propietario</option>
+                </select>
+            </label>
+
+            <button type="submit">Confirmar correo y crear cuenta</button>
+        </form>
+
+        <p><a class="back-link" th:href="@{/registro}" href="/registro">Solicitar otro enlace</a></p>
+    </main>
+</body>
+</html>

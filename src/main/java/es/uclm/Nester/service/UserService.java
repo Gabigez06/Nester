@@ -1,5 +1,6 @@
 package es.uclm.Nester.service;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 import org.apache.commons.validator.routines.EmailValidator;
@@ -63,13 +64,16 @@ public class UserService {
 
         String normalizedName = name.trim();
         String normalizedSurname = surname.trim();
-        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+        String normalizedEmail = normalizeRegistrationEmail(email);
         String normalizedPhone = phone.trim();
 
-        // Comprobación básica del formato del email.
-        if (!EmailValidator.getInstance().isValid(normalizedEmail)) {
-            throw new IllegalArgumentException("El formato del email no es válido.");
+        if (normalizedName.length() > 255 || normalizedSurname.length() > 255 || normalizedPhone.length() > 255) {
+            throw new IllegalArgumentException("El nombre, los apellidos y el teléfono admiten hasta 255 caracteres.");
         }
+        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalArgumentException("La contraseña es demasiado larga.");
+        }
+
         // Acepta números con +, espacios, guiones o paréntesis.
         String phoneDigits = normalizedPhone.replaceAll("[\\s()-]", "");
         if (!phoneDigits.matches("\\+?\\d{7,15}")) {
@@ -91,7 +95,19 @@ public class UserService {
 
         return userRepository.save(user);
     }
-        public User login(String email, String password) {
+    static String normalizeRegistrationEmail(String email) {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("El email es obligatorio.");
+        }
+
+        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+        if (normalizedEmail.length() > 255 || !EmailValidator.getInstance().isValid(normalizedEmail)) {
+            throw new IllegalArgumentException("El formato del email no es válido.");
+        }
+        return normalizedEmail;
+    }
+
+    public User login(String email, String password) {
         if (email == null || email.isBlank()) {
             throw new IllegalArgumentException("El email es obligatorio.");
         }

@@ -13,6 +13,7 @@
         <h1>Iniciar sesión</h1>
 
         <p class="error" th:if="${error}" th:text="${error}"></p>
+        <p role="status" th:if="${message}" th:text="${message}"></p>
 
         <form th:action="@{/login}" method="post">
             <label>Email

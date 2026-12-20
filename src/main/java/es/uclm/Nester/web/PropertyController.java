@@ -43,6 +43,7 @@ public class PropertyController {
         model.addAttribute(
                 "complementosDisponibles",
                 Property.Complement.values());
+        model.addAttribute("modosReserva", Property.BookingMode.values());
 
         return "publicar";
     }
@@ -66,6 +67,7 @@ public class PropertyController {
             @RequestParam(required = false) List<String> roomNames,
             @RequestParam(required = false) List<Integer> roomCapacities,
             @RequestParam(required = false) List<BigDecimal> roomPrices,
+            @RequestParam Property.BookingMode bookingMode,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
@@ -78,6 +80,23 @@ public class PropertyController {
         if (usuario.getRole() != UserRole.PROPIETARIO) {
             return "redirect:/";
         }
+
+        Property property = new Property(
+                title,
+                country,
+                city,
+                postalCode,
+                address,
+                type,
+                bedrooms,
+                beds,
+                bathrooms,
+                guestCapacity,
+                complements,
+                description,
+                pricePerNight,
+                usuario,
+                bookingMode);
 
         try {
             boolean noRooms = roomNames == null

@@ -23,7 +23,7 @@
         </p>
 
         <p th:if="${#lists.isEmpty(solicitudes)}">
-            No tienes solicitudes pendientes.
+            No tienes solicitudes.
         </p>
 
         <article class="tarjeta-solicitud"
@@ -78,7 +78,28 @@
                 <span th:text="|${solicitud.totalPrice} €|">0 €</span>
             </p>
 
-            <div class="acciones-solicitud">
+            <p>
+                <strong>Estado de la solicitud:</strong>
+                <span th:switch="${solicitud.status.name()}">
+                    <span th:case="'SOLICITADA'">Solicitada</span>
+                    <span th:case="'PENDIENTE_PAGO'">Pendiente de pago</span>
+                    <span th:case="'CONFIRMADA'">Confirmada</span>
+                    <span th:case="'APROBADA'">Aprobada</span>
+                    <span th:case="'RECHAZADA'">Rechazada</span>
+                    <span th:case="'CANCELADA'">Cancelada</span>
+                </span>
+            </p>
+
+            <p th:if="${solicitud.status.name() == 'PENDIENTE_PAGO' and solicitud.paymentDeadline != null}">
+                <strong>Tiempo para pagar:</strong>
+                <span data-seconds-remaining="0"
+                      th:attr="data-seconds-remaining=${tiempoRestantePorSolicitud[solicitud.id]}">
+                    Calculando tiempo restante…
+                </span>
+            </p>
+
+            <div class="acciones-solicitud"
+                 th:if="${solicitud.status.name() == 'SOLICITADA'}">
                 <form th:action="@{/propietario/solicitudes/{requestId}/rechazar(requestId=${solicitud.id})}"
                       method="post">
                     <button class="boton-rechazar" type="submit">
@@ -95,5 +116,6 @@
             </div>
         </article>
     </main>
+    <script th:src="@{/js/payment-countdown.js}" defer></script>
 </body>
 </html>

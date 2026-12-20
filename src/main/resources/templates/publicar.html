@@ -132,8 +132,9 @@
             }
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css">
 </head>
-<body>
+<body class="pagina-formulario pagina-publicar">
     <header class="barra">
         <h1><a th:href="@{/}">Nester</a></h1>
     </header>
@@ -213,7 +214,9 @@
 
             <label>
                 Descripción
-                <textarea name="description" maxlength="2000" required></textarea>
+                <textarea name="description"
+                          maxlength="2000"
+                          required></textarea>
             </label>
 
             <label>
@@ -244,11 +247,29 @@
                     <div id="camposHabitaciones"></div>
                 </div>
             </fieldset>
+            <label>
+                Modalidad de reserva
+                <select name="bookingMode" required>
+                    <option value="" disabled selected>
+                        Selecciona una modalidad
+                    </option>
+                    <option th:each="modo : ${modosReserva}"
+                            th:value="${modo}"
+                            th:text="${modo.name() == 'DIRECT'
+                                ? 'Solo reserva directa'
+                                : (modo.name() == 'BOTH'
+                                    ? 'Solicitud o reserva directa'
+                                    : 'Solo por solicitud')}">
+                    </option>
+                </select>
+            </label>
 
             <button type="submit">Publicar inmueble</button>
         </form>
 
-        <a class="back-link" th:href="@{/lista}">Volver a los inmuebles</a>
+        <a class="back-link" th:href="@{/lista}">
+            Volver a los inmuebles
+        </a>
     </main>
 </body>
 </html>

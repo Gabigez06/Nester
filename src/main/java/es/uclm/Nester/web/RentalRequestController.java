@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import es.uclm.Nester.domain.RentalRequest;
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.User.UserRole;
 import es.uclm.Nester.service.RentalRequestService;
@@ -57,13 +58,16 @@ public class RentalRequestController {
                 : "redirect:/";
 
         try {
-            rentalRequestService.requestRental(
+            RentalRequest request = rentalRequestService.requestRental(
                     propertyId,
                     roomId,
                     tenant,
                     checkIn,
                     checkOut,
                     guests);
+            if (request.getStatus() == RentalRequest.Status.PENDIENTE_PAGO) {
+                return "redirect:/pagos/" + request.getId();
+            }
             redirectAttributes.addFlashAttribute(
                     "success",
                     "Solicitud de alquiler enviada al propietario.");
@@ -75,6 +79,51 @@ public class RentalRequestController {
 
         return destino;
     }
+
+    @PostMapping("/alquileres/reservar")
+    public String reserveImmediately(
+            @RequestParam Long propertyId,
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate checkIn,
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate checkOut,
+            @RequestParam int guests,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        Object usuarioSesion = session.getAttribute("usuarioLogueado");
+
+        if (!(usuarioSesion instanceof User tenant)) {
+            return "redirect:/login";
+        }
+
+        if (tenant.getRole() != UserRole.INQUILINO) {
+            return "redirect:/";
+        }
+
+        try {
+            rentalRequestService.reserveImmediately(
+                    propertyId,
+                    tenant,
+                    checkIn,
+                    checkOut,
+                    guests);
+
+            redirectAttributes.addFlashAttribute(
+                    "success",
+                    "Reserva creada. Ya puedes proceder al pago.");
+
+            return "redirect:/inquilino/reservas";
+        } catch (IllegalArgumentException exception) {
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    exception.getMessage());
+            return "redirect:/";
+        }
+    }
+
     @GetMapping("/inquilino/reservas")
 public String showReservations(HttpSession session, Model model) {
     Object usuarioSesion = session.getAttribute("usuarioLogueado");
@@ -87,9 +136,11 @@ public String showReservations(HttpSession session, Model model) {
         return "redirect:/";
     }
 
+    var reservas = rentalRequestService.getUpcomingReservationsForTenant(tenant);
+    model.addAttribute("reservas", reservas);
     model.addAttribute(
-            "reservas",
-            rentalRequestService.getUpcomingReservationsForTenant(tenant));
+            "tiempoRestantePorSolicitud",
+            PaymentDeadlineCountdown.secondsRemaining(reservas));
 
     return "mis-reservas";
 }

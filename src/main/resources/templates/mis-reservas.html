@@ -16,7 +16,7 @@
         <p class="error" th:if="${error}" th:text="${error}"></p>
 
         <p th:if="${#lists.isEmpty(reservas)}">
-            No tienes reservas futuras aprobadas.
+            No tienes reservas futuras pendientes de pago o confirmadas.
         </p>
 
         <article class="tarjeta-solicitud" th:each="reserva : ${reservas}">
@@ -46,13 +46,42 @@
                 <span th:text="|${reserva.totalPrice} €|">0 €</span>
             </p>
 
+            <p>
+                Estado:
+                <strong th:if="${reserva.status.name() == 'PENDIENTE_PAGO'}">
+                    Pendiente de pago
+                </strong>
+                <strong th:if="${reserva.status.name() == 'CONFIRMADA'}">
+                    Confirmada
+                </strong>
+                <strong th:if="${reserva.status.name() == 'APROBADA'}">
+                    Aprobada
+                </strong>
+            </p>
+
+            <p th:if="${reserva.status.name() == 'PENDIENTE_PAGO' and reserva.paymentDeadline != null}">
+                <strong>Tiempo para pagar:</strong>
+                <span data-seconds-remaining="0"
+                      th:attr="data-seconds-remaining=${tiempoRestantePorSolicitud[reserva.id]}">
+                    Calculando tiempo restante…
+                </span>
+            </p>
+
+            <a class="boton boton-pago"
+               th:if="${reserva.status.name() == 'PENDIENTE_PAGO' or reserva.status.name() == 'APROBADA'}"
+               th:href="@{/pagos/{requestId}(requestId=${reserva.id})}">
+                Completar pago
+            </a>
+
             <form th:action="@{/inquilino/reservas/{requestId}/cancelar(requestId=${reserva.id})}"
-                  method="post">
+                  method="post"
+                  th:if="${reserva.status.name() == 'PENDIENTE_PAGO' or reserva.status.name() == 'APROBADA'}">
                 <button class="boton-rechazar" type="submit">
-                    Cancelar reserva
+                    Cancelar solicitud aprobada
                 </button>
             </form>
         </article>
     </main>
+    <script th:src="@{/js/payment-countdown.js}" defer></script>
 </body>
 </html>

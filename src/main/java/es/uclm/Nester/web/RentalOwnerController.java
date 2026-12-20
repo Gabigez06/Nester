@@ -35,9 +35,11 @@ public class RentalOwnerController {
             return "redirect:/";
         }
 
+        var solicitudes = rentalRequestService.getRequestsForOwner(owner);
+        model.addAttribute("solicitudes", solicitudes);
         model.addAttribute(
-                "solicitudes",
-                rentalRequestService.getPendingRequestsForOwner(owner));
+                "tiempoRestantePorSolicitud",
+                PaymentDeadlineCountdown.secondsRemaining(solicitudes));
 
         return "solicitudes";
     }

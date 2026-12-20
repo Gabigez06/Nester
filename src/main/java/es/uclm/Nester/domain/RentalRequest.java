@@ -11,16 +11,26 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "rental_requests")
+@Table(
+        name = "rental_requests",
+        indexes = @Index(
+                name = "idx_rental_request_status_deadline",
+                columnList = "status, payment_deadline"))
 public class RentalRequest {
 
+    private static final long PAYMENT_DEADLINE_DAYS = 3;
+
     public enum Status {
-        PENDIENTE,
+        SOLICITADA,
+        PENDIENTE_PAGO,
+        CONFIRMADA,
+        @Deprecated
         APROBADA,
         RECHAZADA,
         CANCELADA
@@ -61,6 +71,9 @@ public class RentalRequest {
     @Column(nullable = false)
     private LocalDateTime requestedAt;
 
+    @Column(name = "payment_deadline")
+    private LocalDateTime paymentDeadline;
+
     protected RentalRequest() {
     }
 
@@ -89,7 +102,7 @@ public class RentalRequest {
         this.checkOut = checkOut;
         this.guests = guests;
         this.totalPrice = totalPrice;
-        this.status = Status.PENDIENTE;
+        this.status = Status.SOLICITADA;
         this.requestedAt = LocalDateTime.now();
     }
 
@@ -133,7 +146,70 @@ public class RentalRequest {
         return requestedAt;
     }
 
+    public LocalDateTime getPaymentDeadline() {
+        return paymentDeadline;
+    }
+
+    @Deprecated
     public void setStatus(Status status) {
         this.status = status;
+    }
+
+    public void approveForPayment() {
+        requireStatus(Status.SOLICITADA);
+        LocalDateTime approvedAt = LocalDateTime.now();
+        this.paymentDeadline = approvedAt.plusDays(PAYMENT_DEADLINE_DAYS);
+        this.status = Status.PENDIENTE_PAGO;
+    }
+    
+    public void reserveImmediately() {
+        requireStatus(Status.SOLICITADA);
+        LocalDateTime reservedAt = LocalDateTime.now();
+        this.paymentDeadline = reservedAt.plusDays(PAYMENT_DEADLINE_DAYS);
+        this.status = Status.PENDIENTE_PAGO;
+    }
+
+    public void startDirectBookingPayment() {
+        requireStatus(Status.SOLICITADA);
+        this.paymentDeadline = LocalDateTime.now().plusDays(PAYMENT_DEADLINE_DAYS);
+        this.status = Status.PENDIENTE_PAGO;
+    }
+
+    public void confirm() {
+        if (status != Status.PENDIENTE_PAGO && status != Status.APROBADA) {
+            throw new IllegalStateException(
+                    "Solo se puede confirmar una solicitud aprobada y pendiente de pago.");
+        }
+        this.status = Status.CONFIRMADA;
+    }
+
+    public void reject() {
+        requireStatus(Status.SOLICITADA);
+        this.status = Status.RECHAZADA;
+    }
+
+    public void cancelBeforePayment() {
+        if (status != Status.PENDIENTE_PAGO && status != Status.APROBADA) {
+            throw new IllegalStateException(
+                    "Solo se puede cancelar una solicitud aprobada que todavía no se ha pagado.");
+        }
+        this.status = Status.CANCELADA;
+    }
+
+    public void expirePaymentDeadline(LocalDateTime now) {
+        if (status != Status.PENDIENTE_PAGO
+                || paymentDeadline == null
+                || paymentDeadline.isAfter(now)) {
+            throw new IllegalStateException(
+                    "La solicitud no tiene un plazo de pago vencido.");
+        }
+        this.status = Status.CANCELADA;
+    }
+
+    private void requireStatus(Status expectedStatus) {
+        if (status != expectedStatus) {
+            throw new IllegalStateException(
+                    "La solicitud no está en el estado requerido: " + expectedStatus + ".");
+        }
     }
 }

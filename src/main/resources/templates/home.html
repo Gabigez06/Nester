@@ -29,13 +29,16 @@
              th:if="${error}"
              th:text="${error}">
         </div>
-        
+
         <div class="buscador-wrapper">
             <form th:action="@{/}" method="get" class="form-busqueda">
-                
                 <div class="campo-busqueda">
                     <label for="destino">Destino</label>
-                    <input type="text" id="destino" name="destino" placeholder="¿A dónde vas?" th:value="${destinoBuscado}">
+                    <input type="text"
+                           id="destino"
+                           name="destino"
+                           placeholder="¿A dónde vas?"
+                           th:value="${destinoBuscado}">
                 </div>
 
                 <div class="separador-busqueda"></div>
@@ -44,19 +47,17 @@
                     <label for="type">Tipo de inmueble</label>
                     <select id="type" name="type">
                         <option value="">Cualquier tipo</option>
-                        <option th:each="tipo : ${tipos}" 
-                                th:value="${tipo}" 
+                        <option th:each="tipo : ${tipos}"
+                                th:value="${tipo}"
                                 th:text="${tipo}"
                                 th:selected="${tipo == tipoBuscado}">
                         </option>
                     </select>
                 </div>
-                
-                <button type="submit" class="boton-buscar">
-                    Buscar
-                </button>
+
+                <button type="submit" class="boton-buscar">Buscar</button>
             </form>
-        </div> 
+        </div>
 
         <section class="inmuebles">
             <h2>Inmuebles disponibles</h2>
@@ -70,9 +71,7 @@
                 <summary>
                     <div class="resumen-cabecera">
                         <div>
-                            <h3 th:text="${inmueble.title}">
-                                Título del inmueble
-                            </h3>
+                            <h3 th:text="${inmueble.title}">Título del inmueble</h3>
 
                             <p class="ubicacion"
                                th:text="|${inmueble.city}, ${inmueble.country}|">
@@ -99,9 +98,7 @@
                 <div class="detalles-inmueble">
                     <p>
                         <strong>Descripción:</strong>
-                        <span th:text="${inmueble.description}">
-                            Descripción
-                        </span>
+                        <span th:text="${inmueble.description}">Descripción</span>
                     </p>
 
                     <p>
@@ -121,9 +118,7 @@
 
                     <p>
                         <strong>Código postal:</strong>
-                        <span th:text="${inmueble.postalCode}">
-                            Código postal
-                        </span>
+                        <span th:text="${inmueble.postalCode}">Código postal</span>
                     </p>
 
                     <p>
@@ -176,13 +171,13 @@
                                 type="button"
                                 data-alquilar
                                 aria-expanded="false">
-                            Alquilar
-                        </button>
-
-                        <button class="boton boton-reservar"
-                                type="button"
-                                disabled>
-                            Reservar
+                            <span th:text="${inmueble.bookingMode.name() == 'DIRECT'
+                                ? 'Reservar ahora'
+                                : (inmueble.bookingMode.name() == 'BOTH'
+                                    ? 'Ver opciones de reserva'
+                                    : 'Solicitar alquiler')}">
+                                Solicitar alquiler
+                            </span>
                         </button>
                     </div>
 
@@ -216,32 +211,22 @@
                             <div class="calendario-navegacion">
                                 <button type="button"
                                         data-mes-anterior
-                                        aria-label="Mes anterior">
-                                    ‹
-                                </button>
+                                        aria-label="Mes anterior">‹</button>
 
                                 <h5 data-mes-actual></h5>
 
                                 <button type="button"
                                         data-mes-siguiente
-                                        aria-label="Mes siguiente">
-                                    ›
-                                </button>
+                                        aria-label="Mes siguiente">›</button>
                             </div>
 
                             <div class="calendario-dias-semana">
-                                <span>L</span>
-                                <span>M</span>
-                                <span>X</span>
-                                <span>J</span>
-                                <span>V</span>
-                                <span>S</span>
+                                <span>L</span><span>M</span><span>X</span>
+                                <span>J</span><span>V</span><span>S</span>
                                 <span>D</span>
                             </div>
 
-                            <div class="calendario-dias"
-                                 data-calendario-dias>
-                            </div>
+                            <div class="calendario-dias" data-calendario-dias></div>
                         </div>
 
                         <p data-mensaje-fechas aria-live="polite">
@@ -286,8 +271,16 @@
                             </p>
 
                             <button class="boton boton-solicitar"
-                                    type="submit">
-                                Solicitar alquiler
+                                    type="submit"
+                                    th:if="${inmueble.bookingMode.name() != 'DIRECT'}">
+                                Enviar solicitud
+                            </button>
+
+                            <button class="boton boton-reservar"
+                                    type="submit"
+                                    th:formaction="@{/alquileres/reservar}"
+                                    th:if="${inmueble.bookingMode.name() != 'REQUEST'}">
+                                Reservar directamente
                             </button>
                         </form>
                     </section>

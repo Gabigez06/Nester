@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lista de deseos - Nester</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css">
+</head>
+<body class="pagina-home">
+    <header th:replace="~{fragments/cabecera :: cabecera}"></header>
+
+    <main>
+        <h2>Mi lista de deseos</h2>
+
+        <p th:if="${#sets.isEmpty(inmuebles)}">
+            Todavía no has añadido ningún alojamiento a tu lista de deseos.
+        </p>
+
+        <section class="inmuebles" th:unless="${#sets.isEmpty(inmuebles)}">
+            <details class="tarjeta-inmueble" th:each="inmueble : ${inmuebles}">
+                <summary>
+                    <div class="resumen-cabecera">
+                        <div>
+                            <h3 th:text="${inmueble.title}">Título</h3>
+                            <p class="ubicacion"
+                               th:text="|${inmueble.city}, ${inmueble.country}|">
+                                Ciudad, país
+                            </p>
+                        </div>
+                        <p class="precio">
+                            <strong th:text="|${inmueble.pricePerNight} €|">0 €</strong>
+                            <span>por noche</span>
+                        </p>
+                    </div>
+                </summary>
+            </details>
+        </section>
+    </main>
+</body>
+</html>

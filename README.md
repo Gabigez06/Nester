@@ -22,9 +22,9 @@ Desarrollar una plataforma para la gestión de alquiler de viviendas siguiendo u
 ## Estado
 
 Sprint 0 . Preparación y planificación
-Sprint 1: 13/10 - Defensa Intermedia -> Desarrollar registros y log in
-Sprint 2: 7/11  - Verificación y desarrollo del proyecto
-Sprint 3: 9/12  - Mantenimiento y finalización del proyecto
+Sprint 1: inicia el 13/10 - Defensa Intermedia -> Desarrollar registros y log in
+Sprint 2: inicia el 7/11  - Verificación y desarrollo del proyecto
+Sprint 3: inicia el 21/12  - Mantenimiento y finalización del proyecto
 
 ## Normas
 
@@ -48,6 +48,8 @@ Sprint 3: 9/12  - Mantenimiento y finalización del proyecto
 
 - Añadimos funcionalidad para que las propiedades registradas por los propietarios sean visibles para todos en el Home de la web.
 - En el home se podrá hacer click en una propiedad para poder ver sus detalles y te dará la opción de reservar.
+- Añadimos funcionalidad de búsqueda de alojamiento por destino y tipo de inmueble en el Home.
 - Añadimos funcionalidad de alquilar una propiedad.
 - añadimos sistema de notificaciones.
 - añadimos botón de cerrar sesión.
+- añadimos función de reserva inmediata.

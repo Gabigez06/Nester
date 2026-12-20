@@ -48,6 +48,7 @@ y se convierte a minúsculas antes de comprobar si ya existe.
 La tabla `pending_registrations` guarda el correo normalizado, el hash SHA-256 del token aleatorio, la fecha de solicitud y la caducidad. El token tiene un solo uso y caduca a los 30 minutos. El reenvío está limitado a una solicitud por minuto y sustituye el token anterior.
 
 Spring Boot Mail envía los mensajes mediante `JavaMailSender`. La configuración local usa `127.0.0.1:1025` como servidor SMTP y `http://localhost:8080` como URL base de los enlaces. Las variables `NESTER_SMTP_HOST`, `NESTER_SMTP_PORT`, `NESTER_PUBLIC_URL` y `NESTER_MAIL_FROM` permiten ajustar esos valores.
+
 ## Capas
 
 - `domain/PendingRegistration.java` y `repository/PendingRegistrationRepository.java` guardan las solicitudes pendientes y permiten consumir un token vigente.

@@ -2,6 +2,7 @@ package es.uclm.Nester.web;
 
 import java.util.Optional;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
@@ -15,9 +16,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.WebUtils;
 
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.User.UserRole;
+import es.uclm.Nester.service.EmailLoginService;
+import es.uclm.Nester.service.EmailLoginService.ChallengeUnavailableException;
+import es.uclm.Nester.service.EmailLoginService.PendingLogin;
 import es.uclm.Nester.service.RegistrationService;
 import es.uclm.Nester.service.RegistrationService.InvalidRegistrationLinkException;
 import es.uclm.Nester.service.UserService;
@@ -29,12 +34,19 @@ public class UserController {
     private static final String INVALID_LINK_MESSAGE =
             "El enlace ha caducado o ya se ha utilizado. Puedes solicitar otro.";
 
+    private static final String PENDING_LOGIN = "pendingLogin";
+    private static final String AUTHENTICATED_USER = "usuarioLogueado";
+    private static final String VERIFY_LOGIN = "redirect:/login/verificar";
+
     private final UserService userService;
     private final RegistrationService registrationService;
+    private final EmailLoginService emailLoginService;
 
-    public UserController(UserService userService, RegistrationService registrationService) {
+    public UserController(UserService userService, RegistrationService registrationService,
+            EmailLoginService emailLoginService) {
         this.userService = userService;
         this.registrationService = registrationService;
+        this.emailLoginService = emailLoginService;
     }
 
     @GetMapping("/registro")
@@ -126,7 +138,11 @@ public class UserController {
     }
 
     @GetMapping("/login")
-    public String showLoginForm() {
+    public String showLoginForm(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session != null && session.getAttribute(AUTHENTICATED_USER) != null) {
+            return "redirect:/";
+        }
         return "login";
     }
 
@@ -134,17 +150,132 @@ public class UserController {
     public String login(
             @RequestParam String email,
             @RequestParam String password,
+            HttpServletRequest request,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
+        synchronized (WebUtils.getSessionMutex(session)) {
+            if (session.getAttribute(AUTHENTICATED_USER) != null) {
+                return "redirect:/";
+            }
 
-        try {
-            User user = userService.login(email, password);
-            session.setAttribute("usuarioLogueado", user);
-            return "redirect:/";
-        } catch (IllegalArgumentException exception) {
-            redirectAttributes.addFlashAttribute("error", exception.getMessage());
+            try {
+                User user = userService.login(email, password);
+                PendingLogin pending = pendingLogin(session);
+                if (pending != null && pending.userId().equals(user.getId()) && emailLoginService.isPending(pending)) {
+                    return VERIFY_LOGIN;
+                }
+
+                PendingLogin newPending = emailLoginService.start(user);
+                request.changeSessionId();
+                session.setAttribute(PENDING_LOGIN, newPending);
+                return VERIFY_LOGIN;
+            } catch (IllegalArgumentException | ChallengeUnavailableException exception) {
+                redirectAttributes.addFlashAttribute("error", exception.getMessage());
+            } catch (MailException exception) {
+                LOGGER.warn("No se pudo enviar un código de inicio de sesión.");
+                redirectAttributes.addFlashAttribute("error", "No se pudo enviar el código. Inténtalo de nuevo.");
+            }
             return "redirect:/login";
         }
+    }
+
+    @GetMapping("/login/verificar")
+    public String showLoginVerification(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            RedirectAttributes redirectAttributes) {
+        protectConfirmationResponse(response);
+        HttpSession session = request.getSession(false);
+        if (session == null) {
+            return restartLogin(redirectAttributes);
+        }
+
+        synchronized (WebUtils.getSessionMutex(session)) {
+            if (session.getAttribute(AUTHENTICATED_USER) != null) {
+                return "redirect:/";
+            }
+
+            PendingLogin pending = pendingLogin(session);
+            if (pending == null || !emailLoginService.isPending(pending)) {
+                session.removeAttribute(PENDING_LOGIN);
+                return restartLogin(redirectAttributes);
+            }
+            return "verificar-login";
+        }
+    }
+
+    @PostMapping("/login/verificar")
+    public String verifyLogin(
+            @RequestParam(required = false) String code,
+            HttpServletRequest request,
+            HttpServletResponse response,
+            RedirectAttributes redirectAttributes) {
+        protectConfirmationResponse(response);
+        HttpSession session = request.getSession(false);
+        if (session == null) {
+            return restartLogin(redirectAttributes);
+        }
+
+        synchronized (WebUtils.getSessionMutex(session)) {
+            if (session.getAttribute(AUTHENTICATED_USER) != null) {
+                return "redirect:/";
+            }
+
+            PendingLogin pending = pendingLogin(session);
+            if (pending == null) {
+                return restartLogin(redirectAttributes);
+            }
+
+            Optional<User> verifiedUser = emailLoginService.verify(pending, code);
+            if (verifiedUser.isEmpty()) {
+                redirectAttributes.addFlashAttribute("error", "Código incorrecto. Comprueba el último correo recibido.");
+                return VERIFY_LOGIN;
+            }
+
+            session.invalidate();
+            request.getSession(true).setAttribute(AUTHENTICATED_USER, verifiedUser.get());
+            return "redirect:/";
+        }
+    }
+
+    @PostMapping("/login/reenviar")
+    public String resendLoginCode(HttpServletRequest request, RedirectAttributes redirectAttributes) {
+        HttpSession session = request.getSession(false);
+        if (session == null) {
+            return restartLogin(redirectAttributes);
+        }
+
+        synchronized (WebUtils.getSessionMutex(session)) {
+            if (session.getAttribute(AUTHENTICATED_USER) != null) {
+                return "redirect:/";
+            }
+
+            PendingLogin pending = pendingLogin(session);
+            if (pending == null) {
+                return restartLogin(redirectAttributes);
+            }
+
+            try {
+                emailLoginService.resend(pending);
+                redirectAttributes.addFlashAttribute("message", "Hemos enviado un código nuevo.");
+            } catch (ChallengeUnavailableException exception) {
+                redirectAttributes.addFlashAttribute("error", exception.getMessage());
+            } catch (MailException exception) {
+                LOGGER.warn("No se pudo reenviar un código de inicio de sesión.");
+                redirectAttributes.addFlashAttribute("error", "No se pudo reenviar el código. Inténtalo de nuevo.");
+            }
+            return VERIFY_LOGIN;
+        }
+    }
+
+    private static PendingLogin pendingLogin(HttpSession session) {
+        return (PendingLogin) session.getAttribute(PENDING_LOGIN);
+    }
+
+    private static String restartLogin(RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("error",
+                "La verificación ya no está disponible. Introduce de nuevo tu correo y contraseña.");
+        return "redirect:/login";
     }
 
     @PostMapping("/logout")

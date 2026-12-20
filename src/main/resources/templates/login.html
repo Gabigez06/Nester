@@ -17,14 +17,14 @@
 
         <form th:action="@{/login}" method="post">
             <label>Email
-                <input type="email" name="email" required>
+                <input type="email" name="email" autocomplete="username" required>
             </label>
 
             <label>Contraseña
-                <input type="password" name="password" required>
+                <input type="password" name="password" autocomplete="current-password" required>
             </label>
 
-            <button type="submit">Entrar</button>
+            <button type="submit">Enviar código de acceso</button>
         </form>
 
         <p>¿No tienes cuenta? <a class="back-link" th:href="@{/registro}" href="/registro">Regístrate aquí</a></p>

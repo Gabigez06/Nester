@@ -53,3 +53,28 @@ Sprint 3: inicia el 21/12  - Mantenimiento y finalización del proyecto
 - añadimos sistema de notificaciones.
 - añadimos botón de cerrar sesión.
 - añadimos función de reserva inmediata.
+
+## Registro e inicio de sesión con Mailpit
+
+Para crear una cuenta, Nester envía un enlace de confirmación al correo introducido en el registro. Para entrar en una cuenta, primero comprueba la contraseña y luego envía un código de seis cifras al correo de esa cuenta. El código caduca a los cinco minutos y se utiliza una sola vez.
+
+### Demostración local
+
+1. Con Docker Desktop abierto, inicia Mailpit en PowerShell.
+
+   ```powershell
+   docker run --rm --name nester-mailpit -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit
+   ```
+
+2. Desde la raíz del proyecto, inicia Nester en otra terminal.
+
+   ```powershell
+   .\mvnw.cmd spring-boot:run
+   ```
+
+3. En http://localhost:8080/registro, solicita el enlace con un correo ficticio como `ana@example.com`.
+4. Abre http://localhost:8025, sigue el enlace del correo y completa el alta.
+5. Introduce el correo y la contraseña en http://localhost:8080/login. Vuelve a Mailpit, abre el nuevo mensaje y escribe el código en la misma ventana de Nester donde solicitaste el acceso.
+6. Comprueba que un código incorrecto deja el acceso pendiente y que el correcto abre la sesión.
+
+Consulta la [documentación técnica](docs/technical/README.md#gestión-de-inicio-de-sesión) para ver las rutas, la caducidad y los límites.

@@ -11,12 +11,12 @@
 
 ## 1. Identificación
 
-- **Equipo / empresa:**  
-- **Repositorio:**  
+- **Equipo / empresa:** Nester  
+- **Repositorio:** https://github.com/Gabigez06/Nester  
 - **Versión del documento:** 0.1  
 - **Responsable de mantener el plan:**  
-- **Sprint / iteración actual:**  
-- **Última actualización:**  
+- **Sprint / iteración actual:** Hito 3 — mantenimiento de calidad (S9)  
+- **Última actualización:** 20/12/2026  
 
 ---
 
@@ -39,8 +39,8 @@
 
 | Tipo | Cuándo se utiliza | Ejemplos en el proyecto |
 |---|---|---|
-| Unitaria | Para comprobar una clase, método o regla de negocio de forma aislada |  |
-| Integración | Para comprobar la colaboración entre varios componentes o con persistencia |  |
+| Unitaria | Para comprobar una clase, método o regla de negocio de forma aislada | `PropertyServiceTest.shouldRejectNullProperty` |
+| Integración | Para comprobar la colaboración entre varios componentes o con persistencia | `NesterApplicationTests.contextLoads` |
 | Web / controlador | Para comprobar rutas, formularios o respuestas cuando aporte valor |  |
 
 > El equipo no tiene que utilizar todos los tipos de prueba en todas las funcionalidades. Debe seleccionar el nivel de prueba adecuado al comportamiento que quiere proteger.
@@ -65,7 +65,7 @@
 
 | ID | Funcionalidad | Criterio protegido | Tipo de caso | Entrada / situación | Resultado esperado | Prioridad |
 |---|---|---|---|---|---|---|
-| CP-01 |  |  | Válido |  |  | Alta / Media / Baja |
+| CP-01 | Arranque de la aplicación | El contexto Spring se carga | Válido | Ejecutar `NesterApplicationTests.contextLoads` | El contexto se inicia sin error | Alta |
 | CP-02 |  |  | Inválido |  |  | Alta / Media / Baja |
 | CP-03 |  |  | Límite |  |  | Alta / Media / Baja |
 | CP-04 | Publicar inmueble | Rechazar un inmueble nulo | Inválido | Llamar a publish(null) | Lanza IllegalArgumentException y no se guarda en el repositorio |

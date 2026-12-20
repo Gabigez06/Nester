@@ -6,11 +6,11 @@ Esta versión inicial se prepara antes de la entrega intermedia con carácter fo
 
 ## 1. Identificación
 
-- **Equipo / empresa:** 
+- **Equipo / empresa:** Nester
 - **Fecha:** 
-- **Versión del documento:** 0.1
+- **Versión del documento:** 2.0
 - **Responsable de mantener el plan:** 
-- **Sprint actual del equipo:** 
+- **Sprint actual del equipo:** 3
 
 ---
 

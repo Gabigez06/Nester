@@ -1,45 +1,75 @@
-# Nester
+# Plataforma de alquiler de viviendas
 
-Plataforma web para publicar, buscar y alquilar alojamientos. El proyecto se desarrolla en el laboratorio de Ingeniería del Software II (curso 2026–2027) mediante iteraciones y trabajo asociado a issues.
+Proyecto desarrollado para el laboratorio de Ingeniería del Software II (curso 2026-27)
 
-## Funcionalidades
+## Equipo
 
-La aplicación reúne flujos de registro e inicio de sesión, publicación y búsqueda de inmuebles, solicitudes y reservas de alquiler, pagos simulados, notificaciones y lista de deseos. La documentación técnica describe cada bloque con más detalle y relaciona las funcionalidades con sus issues.
+Empresa: Nester
 
-## Tecnologías
+Integrantes:
+-Guillermo Risueño da Silva
+-Adrian Calatayud García
+-Pablo García Puebla
+-Gabriel Moreno Navarro
 
-- Java 17 y Spring Boot.
-- Spring MVC y Thymeleaf para la aplicación web.
-- Spring Data JPA y H2 para la persistencia configurada en el proyecto.
-- Maven y Maven Wrapper para construir y ejecutar la aplicación.
+Portavoz:
+-Gabriel Gutiérrez Gonzalez
 
-## Ejecución
+# Objetivo
 
-En Windows:
+Desarrollar una plataforma para la gestión de alquiler de viviendas siguiendo un proceso iterativo e incremental de ingeniería del software.
 
-```powershell
-.\mvnw.cmd spring-boot:run
-```
+## Estado
 
-En Linux o macOS:
+Sprint 0 . Preparación y planificación
+Sprint 1: inicia el 13/10 - Defensa Intermedia -> Desarrollar registros y log in
+Sprint 2: inicia el 7/11  - Verificación y desarrollo del proyecto
+Sprint 3: inicia el 21/12  - Mantenimiento y finalización del proyecto
+
+## Normas
+
+- No hacer push directo a Main.
+- Todo cambio relevante tiene trabajo asociado.
+- Todo cambio que afecte a Main llega por Pull Request.
+- Toda Pull Request relevante debe ser revisada por otra persona.
+
+## Sprint 0
+
+- Creamos todos los .md convenientes como AI_USAGE, AGENTS, README; y añadimos los archivos convenientes a .gitignore.
+- Instalamos maven con las dependencias de spring que vamos a usar y la version de java 17 para que sea compatible con el ordenador de todos los integrantes y usamos application.properties para configurar spring y la base de datos h2.
+- Creamos las carpetas necesarias dentro de src y las de docs. En src tendremos el codigo del producto y en docs tendremos documentacion de como creamos el proyecto de src.
+
+## Sprint 1
+
+- Creamos a los "Usuarios" dentro de la base de datos y hacemos una forma de que se puedan registrar y loguear dentro de la web.
+- Creamos una forma de que los Usuarios propietarios puedan subir inmuebles a la base de datos y puedan acceder a una lista donde estan todos sus inmuebles.
+
+## Sprint 2
+
+- Añadimos funcionalidad para que las propiedades registradas por los propietarios sean visibles para todos en el Home de la web.
+- En el home se podrá hacer click en una propiedad para poder ver sus detalles y te dará la opción de reservar.
+- Añadimos funcionalidad de búsqueda de alojamiento por destino y tipo de inmueble en el Home.
+- Añadimos funcionalidad de alquilar una propiedad.
+- añadimos sistema de notificaciones.
+- añadimos botón de cerrar sesión.
+- añadimos función de reserva inmediata.
+
+# Base tecnológica
+
+## Spring Boot
+
+La aplicación está desarrollada con Spring Boot y organizada en las capas `domain`, `repository`, `service` y `web`. Usa Thymeleaf para las vistas, Spring MVC para la capa web y Spring Data JPA para el acceso a datos. La clase de entrada es `NesterApplication`.
+
+La base de datos configurada para el proyecto es H2. Sus dependencias están declaradas con alcance de ejecución (`runtime`).
+
+## Maven
+
+Maven gestiona las dependencias y la construcción del proyecto mediante el archivo `pom.xml`. El proyecto hereda la configuración de `spring-boot-starter-parent` y utiliza Java 17.
+
+Se incluye el plugin de Spring Boot para ejecutar y empaquetar la aplicación. El repositorio también contiene el *Maven Wrapper* (`mvnw` y `mvnw.cmd`), que permite usar la versión de Maven configurada sin instalar Maven globalmente.
+
+Para iniciar la aplicación:
 
 ```bash
 ./mvnw spring-boot:run
 ```
-
-Para ejecutar las pruebas automatizadas:
-
-```powershell
-.\mvnw.cmd test
-```
-
-## Documentación
-
-- [Documentación técnica](docs/technical/README.md): arquitectura, componentes y funcionalidades relacionadas con las issues.
-- [Plan de pruebas](docs/testing/TESTS_PLAN.md): estrategia, casos y evidencia de pruebas.
-- [Plan de calidad](QUALITY_PLAN.md): objetivos, problemas conocidos, deuda y seguimiento de calidad.
-- [Registro de uso de IA](AI_USAGE.md).
-
-## Desarrollo
-
-Los cambios se organizan mediante issues y ramas, y se integran mediante Pull Request con revisión. Consulta `AGENTS.md` para las instrucciones de trabajo del repositorio.

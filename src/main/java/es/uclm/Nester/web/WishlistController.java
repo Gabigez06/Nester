@@ -5,6 +5,10 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.service.WishlistService;
@@ -31,5 +35,63 @@ public class WishlistController {
                 wishlistService.getOrCreateForUser(user).getProperties());
 
         return "lista-deseos";
+    }
+
+    @PostMapping("/lista-deseos/{propertyId}/agregar")
+    public String addProperty(
+            @PathVariable Long propertyId,
+            @RequestParam(required = false) String origen,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+        Object usuarioSesion = session.getAttribute("usuarioLogueado");
+
+        if (!(usuarioSesion instanceof User user)) {
+            return "redirect:/login";
+        }
+
+        try {
+            wishlistService.addProperty(user, propertyId);
+            redirectAttributes.addFlashAttribute(
+                    "success",
+                    "Alojamiento añadido a tu lista de deseos.");
+        } catch (IllegalArgumentException exception) {
+            redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        }
+
+        return redirectToOrigin(origen);
+    }
+
+    @PostMapping("/lista-deseos/{propertyId}/quitar")
+    public String removeProperty(
+            @PathVariable Long propertyId,
+            @RequestParam(required = false) String origen,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+        Object usuarioSesion = session.getAttribute("usuarioLogueado");
+
+        if (!(usuarioSesion instanceof User user)) {
+            return "redirect:/login";
+        }
+
+        try {
+            wishlistService.removeProperty(user, propertyId);
+            redirectAttributes.addFlashAttribute(
+                    "success",
+                    "Alojamiento eliminado de tu lista de deseos.");
+        } catch (IllegalArgumentException exception) {
+            redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        }
+
+        return redirectToOrigin(origen);
+    }
+
+    private String redirectToOrigin(String origen) {
+        if ("deseos".equals(origen)) {
+            return "redirect:/lista-deseos";
+        }
+        if ("lista".equals(origen)) {
+            return "redirect:/lista";
+        }
+        return "redirect:/";
     }
 }

@@ -32,6 +32,7 @@
 
         <div class="buscador-wrapper">
             <form th:action="@{/}" method="get" class="form-busqueda">
+
                 <div class="campo-busqueda">
                     <label for="destino">Destino</label>
                     <input type="text"
@@ -55,7 +56,9 @@
                     </select>
                 </div>
 
-                <button type="submit" class="boton-buscar">Buscar</button>
+                <button type="submit" class="boton-buscar">
+                    Buscar
+                </button>
             </form>
         </div>
 
@@ -169,6 +172,22 @@
                                 Solicitar alquiler
                             </span>
                         </button>
+
+                        <form th:if="${hayUsuarioLogueado and !idsEnListaDeseos.contains(inmueble.id)}"
+                              th:action="@{/lista-deseos/{id}/agregar(id=${inmueble.id})}"
+                              method="post">
+                            <button class="boton boton-secundario" type="submit">
+                                Añadir a la lista de deseos
+                            </button>
+                        </form>
+
+                        <form th:if="${hayUsuarioLogueado and idsEnListaDeseos.contains(inmueble.id)}"
+                              th:action="@{/lista-deseos/{id}/quitar(id=${inmueble.id})}"
+                              method="post">
+                            <button class="boton boton-secundario" type="submit">
+                                Quitar de la lista de deseos
+                            </button>
+                        </form>
                     </div>
 
                     <section class="panel-alquiler"

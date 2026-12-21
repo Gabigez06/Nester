@@ -64,10 +64,6 @@ public interface RentalRequestRepository
             LocalDate requestedCheckOut,
             LocalDate requestedCheckIn);
 
-    List<RentalRequest> findByProperty_Owner_IdAndStatusOrderByRequestedAtDesc(
-            Long ownerId,
-            Status status);
-
     List<RentalRequest> findByProperty_Owner_IdOrderByRequestedAtDesc(
             Long ownerId);
 

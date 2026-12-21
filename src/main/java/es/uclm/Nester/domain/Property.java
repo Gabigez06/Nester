@@ -2,6 +2,7 @@ package es.uclm.Nester.domain;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -25,10 +26,6 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "properties")
 public class Property {
-
-    public void setRooms(List<PropertyRoom> rooms) {
-        this.rooms = rooms;
-    }
 
     public enum PropertyType {
         PISO,
@@ -305,7 +302,7 @@ public class Property {
     }
 
     public List<PropertyRoom> getRooms() {
-        return rooms;
+        return Collections.unmodifiableList(rooms);
     }
 
     public void addRoom(
@@ -330,6 +327,10 @@ public class Property {
                 name.trim(),
                 roomGuestCapacity,
                 roomPricePerNight));
+    }
+
+    public boolean removeRoom(PropertyRoom room) {
+        return rooms.remove(room);
     }
 
     @Override

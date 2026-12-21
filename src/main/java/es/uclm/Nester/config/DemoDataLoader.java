@@ -69,8 +69,8 @@ public class DemoDataLoader implements CommandLineRunner {
                 Set.of(Property.Complement.WIFI, Property.Complement.LAVADORA),
                 "Apartamento de demostración, cómodo y bien situado.",
                 new BigDecimal("85.00"),
-                true,
-                owner);
+                owner,
+                Property.BookingMode.BOTH);
 
         propertyRepository.save(property);
     }

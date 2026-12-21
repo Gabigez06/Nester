@@ -164,3 +164,19 @@ La búsqueda por destino se aplica sobre `city`, `country` y `title`, sin distin
 ## Sesion 7
 Hemos añadido JaCoCo al pom.xml
 Hemos añadido en el AGENTS.md la skill para que el asistente de IA entienda que hacer con el JaCoCo.
+
+# Mantenimiento de reservas, pagos e inmuebles
+
+- **Flujo de reserva directa (3.1 y 3.2).** En `/lista`, el botón «Ir al pago» para inmuebles `DIRECT` envía el formulario a `POST /alquileres/solicitar`. El servicio deja la reserva en `PENDIENTE_PAGO` y el controlador redirige a `/pagos/{id}`. En la portada, «Reservar directamente» usa `POST /alquileres/reservar` y lleva a «Mis reservas». Se conservan las dos rutas.
+- **Consultas sin uso (3.3 y 3.4).** Se retiran `getPendingRequestsForOwner`, su consulta de repositorio y la sobrecarga `getOccupiedPeriods(Long)`. El panel del propietario usa `getRequestsForOwner` y la consulta de disponibilidad acepta un identificador de habitación opcional.
+- **Transición de estado (3.5).** La aprobación por el propietario y las dos rutas de reserva directa usan `RentalRequest.startPaymentPeriod()`. La operación exige el estado `SOLICITADA`, fija el plazo de tres días y cambia el estado a `PENDIENTE_PAGO`.
+- **Persistencia de pagos (3.6).** `PaymentService.pay` guarda una vez el resultado de cada intento procesado por la pasarela simulada. Si el pago se aprueba, JPA persiste también la confirmación de la solicitud en la misma transacción. Si falla, la solicitud permanece pendiente de pago y se puede reintentar dentro del plazo.
+- **Colección de habitaciones (3.7 y 3.8).** `getRooms()` devuelve una vista de solo lectura y las altas y bajas se realizan con `addRoom` y `removeRoom`. JPA gestiona la eliminación de huérfanos sobre la colección original.
+- **Datos de ejemplo (3.9).** `DemoDataLoader` declara `BookingMode.BOTH` explícitamente, el mismo modo que antes expresaba con `true`. El constructor con booleano sigue disponible por compatibilidad.
+
+## Comprobaciones de regresión
+
+- Desde `/lista`, usar «Ir al pago» con un inmueble `DIRECT` y comprobar que la reserva pendiente conserva la habitación seleccionada. Desde la portada, usar «Reservar directamente» y comprobar el acceso al pago en «Mis reservas».
+- Enviar una solicitud para un inmueble `REQUEST`, aprobarla como propietario y comprobar el plazo de pago. Consultar las fechas ocupadas de la vivienda completa y de una habitación.
+- Simular un pago fallido y reintentarlo con un pago aprobado. Comprobar que se conserva un solo registro de pago, que la reserva sigue pendiente tras el fallo y que se confirma al aprobarse.
+- Añadir y retirar una habitación sin reservas asociadas. Comprobar que la publicación muestra las habitaciones restantes y que JPA elimina la habitación retirada.

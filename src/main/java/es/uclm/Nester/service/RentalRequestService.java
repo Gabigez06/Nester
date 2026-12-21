@@ -117,7 +117,7 @@ public class RentalRequestService {
                 totalPrice);
 
         if (property.getBookingMode() == Property.BookingMode.DIRECT) {
-            request.startDirectBookingPayment();
+            request.startPaymentPeriod();
         }
 
         RentalRequest savedRequest = rentalRequestRepository.save(request);
@@ -191,13 +191,9 @@ public class RentalRequestService {
                 guests,
                 totalPrice);
 
-        reservation.reserveImmediately();
+        reservation.startPaymentPeriod();
 
         return rentalRequestRepository.save(reservation);
-    }
-
-    public List<OccupiedPeriodResponse> getOccupiedPeriods(Long propertyId) {
-        return getOccupiedPeriods(propertyId, null);
     }
 
     public List<OccupiedPeriodResponse> getOccupiedPeriods(
@@ -225,18 +221,6 @@ public class RentalRequestService {
                 .toList();
     }
 
-    public List<RentalRequest> getPendingRequestsForOwner(User owner) {
-        if (owner == null || owner.getRole() != UserRole.PROPIETARIO) {
-            throw new IllegalArgumentException(
-                    "Solo un propietario puede consultar estas solicitudes.");
-        }
-
-        return rentalRequestRepository
-                .findByProperty_Owner_IdAndStatusOrderByRequestedAtDesc(
-                        owner.getId(),
-                        Status.SOLICITADA);
-    }
-
     public List<RentalRequest> getRequestsForOwner(User owner) {
         if (owner == null || owner.getRole() != UserRole.PROPIETARIO) {
             throw new IllegalArgumentException(
@@ -262,7 +246,7 @@ public class RentalRequestService {
                             : "La habitación ya está reservada en esas fechas.");
         }
 
-        request.approveForPayment();
+        request.startPaymentPeriod();
         RentalRequest savedRequest = rentalRequestRepository.save(request);
         userNotificationService.notifyTenantOfDecision(savedRequest);
 

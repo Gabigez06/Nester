@@ -48,6 +48,12 @@ public class Property {
         BOTH
     }
 
+    public enum PoliticaCancelacion {
+        NO_REEMBOLSABLE,
+        REEMBOLSABLE,
+        REEMBOLSABLE_90_PER
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -102,6 +108,10 @@ public class Property {
     @Column(name = "booking_mode", nullable = false)
     private BookingMode bookingMode;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "politica_cancelacion", nullable = false)
+    private PoliticaCancelacion politicaCancelacion;
+
     @ManyToOne
     @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
@@ -127,7 +137,8 @@ public class Property {
             String description,
             BigDecimal pricePerNight,
             User owner,
-            BookingMode bookingMode) {
+            BookingMode bookingMode,
+            PoliticaCancelacion politicaCancelacion) {
         this.title = title;
         this.country = country;
         this.city = city;
@@ -147,6 +158,44 @@ public class Property {
         this.bookingMode = Objects.requireNonNull(
                 bookingMode,
                 "El modo de reserva es obligatorio.");
+        this.politicaCancelacion = Objects.requireNonNull(
+                politicaCancelacion,
+                "La política de cancelación es obligatoria.");
+    }
+
+    public Property(
+            String title,
+            String country,
+            String city,
+            String postalCode,
+            String address,
+            PropertyType type,
+            int bedrooms,
+            int beds,
+            int bathrooms,
+            int guestCapacity,
+            Set<Complement> complements,
+            String description,
+            BigDecimal pricePerNight,
+            User owner,
+            BookingMode bookingMode) {
+        this(
+                title,
+                country,
+                city,
+                postalCode,
+                address,
+                type,
+                bedrooms,
+                beds,
+                bathrooms,
+                guestCapacity,
+                complements,
+                description,
+                pricePerNight,
+                owner,
+                bookingMode,
+                PoliticaCancelacion.REEMBOLSABLE);
     }
 
     /**
@@ -245,6 +294,10 @@ public class Property {
 
     public BookingMode getBookingMode() {
         return bookingMode;
+    }
+
+    public PoliticaCancelacion getPoliticaCancelacion() {
+        return politicaCancelacion;
     }
 
     public User getOwner() {

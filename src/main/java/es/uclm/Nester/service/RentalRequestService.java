@@ -80,6 +80,17 @@ public class RentalRequestService {
                     "Selecciona fechas válidas de entrada y salida.");
         }
 
+        if (rentalRequestRepository
+                .existsByProperty_IdAndTenant_IdAndStatusAndCheckInLessThanAndCheckOutGreaterThan(
+                        propertyId,
+                        tenant.getId(),
+                        Status.SOLICITADA,
+                        checkOut,
+                        checkIn)) {
+            throw new IllegalArgumentException(
+                    "Ya tienes una solicitud pendiente para este inmueble en esas fechas.");
+        }
+
         int guestCapacity = room == null
                 ? property.getGuestCapacity()
                 : room.getGuestCapacity();

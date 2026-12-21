@@ -85,6 +85,13 @@ public interface RentalRequestRepository
             Status status,
             LocalDateTime paymentDeadline);
 
+    boolean existsByProperty_IdAndTenant_IdAndStatusAndCheckInLessThanAndCheckOutGreaterThan(
+        Long propertyId,
+        Long tenantId,
+        Status status,
+        LocalDate requestedCheckOut,
+        LocalDate requestedCheckIn);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select request from RentalRequest request where request.id = :requestId")
     Optional<RentalRequest> findByIdForUpdate(

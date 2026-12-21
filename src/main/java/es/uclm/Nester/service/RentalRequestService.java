@@ -125,6 +125,7 @@ public class RentalRequestService {
     @Transactional
     public RentalRequest reserveImmediately(
             Long propertyId,
+            Long roomId,
             User tenant,
             LocalDate checkIn,
             LocalDate checkOut,
@@ -138,6 +139,12 @@ public class RentalRequestService {
         Property property = propertyRepository.findById(propertyId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No se ha encontrado el inmueble."));
+
+        PropertyRoom room = roomId == null
+                ? null
+                : propertyRoomRepository.findByIdAndPropertyId(roomId, propertyId)
+                        .orElseThrow(() -> new IllegalArgumentException(
+                                "La habitación no pertenece a este inmueble."));
 
         if (!property.isImmediateReservationAllowed()) {
             throw new IllegalArgumentException(
@@ -156,30 +163,32 @@ public class RentalRequestService {
                     "Selecciona fechas válidas de entrada y salida.");
         }
 
-        if (guests < 1 || guests > property.getGuestCapacity()) {
+        int guestCapacity = room == null
+                ? property.getGuestCapacity()
+                : room.getGuestCapacity();
+
+        if (guests < 1 || guests > guestCapacity) {
             throw new IllegalArgumentException(
                     "El número de huéspedes supera la capacidad del inmueble.");
         }
 
-        boolean datesOccupied = !rentalRequestRepository
-                .findByPropertyIdAndStatusInAndCheckInBeforeAndCheckOutAfter(
-                        propertyId,
-                        STATUSES_BLOCKING_DATES,
-                        checkOut,
-                        checkIn)
-                .isEmpty();
-
-        if (datesOccupied) {
+        if (hasConflictingRequest(propertyId, roomId, checkIn, checkOut)) {
             throw new IllegalArgumentException(
-                    "El inmueble ya está ocupado en esas fechas.");
+                    room == null
+                            ? "El inmueble o alguna de sus habitaciones ya está ocupado en esas fechas."
+                            : "La habitación ya está ocupada en esas fechas.");
         }
 
         long nights = ChronoUnit.DAYS.between(checkIn, checkOut);
-        BigDecimal totalPrice = property.getPricePerNight()
+        BigDecimal nightlyPrice = room == null
+                ? property.getPricePerNight()
+                : room.getPricePerNight();
+        BigDecimal totalPrice = nightlyPrice
                 .multiply(BigDecimal.valueOf(nights));
 
         RentalRequest reservation = new RentalRequest(
                 property,
+                room,
                 tenant,
                 checkIn,
                 checkOut,

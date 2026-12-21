@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import es.uclm.Nester.domain.User;
+import es.uclm.Nester.domain.User.UserRole;
 import es.uclm.Nester.service.WishlistService;
 
 @Controller
@@ -28,6 +29,9 @@ public class WishlistController {
 
         if (!(usuarioSesion instanceof User user)) {
             return "redirect:/login";
+        }
+        if (user.getRole() != UserRole.INQUILINO) {
+            return "redirect:/";
         }
 
         model.addAttribute(
@@ -47,6 +51,9 @@ public class WishlistController {
 
         if (!(usuarioSesion instanceof User user)) {
             return "redirect:/login";
+        }
+        if (user.getRole() != UserRole.INQUILINO) {
+            return "redirect:/";
         }
 
         try {
@@ -71,6 +78,9 @@ public class WishlistController {
 
         if (!(usuarioSesion instanceof User user)) {
             return "redirect:/login";
+        }
+        if (user.getRole() != UserRole.INQUILINO) {
+            return "redirect:/";
         }
 
         try {

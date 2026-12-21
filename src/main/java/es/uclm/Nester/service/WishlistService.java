@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.uclm.Nester.domain.Property;
 import es.uclm.Nester.domain.User;
+import es.uclm.Nester.domain.User.UserRole;
 import es.uclm.Nester.domain.Wishlist;
 import es.uclm.Nester.repository.PropertyRepository;
 import es.uclm.Nester.repository.WishlistRepository;
@@ -27,9 +28,7 @@ public class WishlistService {
 
     @Transactional
     public Wishlist getOrCreateForUser(User user) {
-        if (user == null) {
-            throw new IllegalArgumentException("El usuario es obligatorio.");
-        }
+        requireInquilino(user);
 
         return wishlistRepository.findByUserId(user.getId())
                 .orElseGet(() -> wishlistRepository.save(new Wishlist(user)));
@@ -37,9 +36,7 @@ public class WishlistService {
 
     @Transactional
     public Wishlist addProperty(User user, Long propertyId) {
-        if (user == null) {
-            throw new IllegalArgumentException("El usuario es obligatorio.");
-        }
+        requireInquilino(user);
         if (propertyId == null) {
             throw new IllegalArgumentException("El inmueble es obligatorio.");
         }
@@ -55,9 +52,7 @@ public class WishlistService {
 
     @Transactional
     public Wishlist removeProperty(User user, Long propertyId) {
-        if (user == null) {
-            throw new IllegalArgumentException("El usuario es obligatorio.");
-        }
+        requireInquilino(user);
         if (propertyId == null) {
             throw new IllegalArgumentException("El inmueble es obligatorio.");
         }
@@ -76,7 +71,7 @@ public class WishlistService {
 
     @Transactional(readOnly = true)
     public Set<Long> getWishedPropertyIds(User user) {
-        if (user == null) {
+        if (user == null || user.getRole() != UserRole.INQUILINO) {
             return Set.of();
         }
 
@@ -85,5 +80,15 @@ public class WishlistService {
                         .map(Property::getId)
                         .collect(Collectors.toSet()))
                 .orElseGet(Set::of);
+    }
+
+    private void requireInquilino(User user) {
+        if (user == null) {
+            throw new IllegalArgumentException("El usuario es obligatorio.");
+        }
+        if (user.getRole() != UserRole.INQUILINO) {
+            throw new IllegalArgumentException(
+                    "Solo un inquilino puede tener lista de deseos.");
+        }
     }
 }

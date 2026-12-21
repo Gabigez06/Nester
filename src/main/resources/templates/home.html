@@ -173,6 +173,7 @@
                         <button class="boton boton-alquilar"
                                 type="button"
                                 data-alquilar
+                                th:if="${esInquilino}"
                                 aria-expanded="false">
                             <span th:text="${inmueble.bookingMode.name() == 'DIRECT'
                                 ? 'Reservar ahora'

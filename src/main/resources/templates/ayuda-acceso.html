@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ayuda para acceder a tu cuenta - Nester</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css">
+</head>
+<body class="pagina-formulario">
+    <header th:replace="~{fragments/cabecera :: cabecera}"></header>
+
+    <main>
+        <h1>Ayuda para acceder a tu cuenta</h1>
+        <p>Correo asociado a tu cuenta <strong th:text="${accountEmail}"></strong></p>
+
+        <div th:if="${supportReference}" role="status">
+            <p>Hemos enviado la solicitud a soporte. Guarda esta referencia.</p>
+            <p><strong th:text="${supportReference}"></strong></p>
+        </div>
+
+        <div th:unless="${supportReference}">
+            <p>Indica un correo en el que puedas recibir una respuesta. Evita incluir contraseñas, códigos o documentos.</p>
+            <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+
+            <form th:action="@{/login/ayuda}" method="post">
+                <label>Correo de contacto
+                    <input type="email" name="contactEmail" autocomplete="email" maxlength="254"
+                           th:value="${contactEmail}" required>
+                </label>
+
+                <label>Referencia de reserva (opcional)
+                    <input type="text" name="reservationReference" maxlength="40" th:value="${reservationReference}">
+                </label>
+
+                <label>¿Qué ha pasado?
+                    <textarea name="description" rows="4" maxlength="1000" th:text="${description}" required></textarea>
+                </label>
+
+                <button type="submit">Enviar solicitud a soporte</button>
+            </form>
+        </div>
+
+        <p><a class="back-link" th:href="@{/login/verificar}" href="/login/verificar">Volver a la verificación</a></p>
+    </main>
+</body>
+</html>

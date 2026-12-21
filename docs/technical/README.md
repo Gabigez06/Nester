@@ -95,6 +95,12 @@ El código caduca a los cinco minutos. Tras cinco intentos fallidos hay que volv
 
 `AuthenticatedSessionConfig` invalida las sesiones anteriores cuando vuelven a hacer una petición. El correo usa la misma configuración SMTP que el registro. En local, Mailpit captura los mensajes. Los enlaces se construyen a partir de `NESTER_PUBLIC_URL`, que debe usar HTTPS en un despliegue público.
 
+## Ayuda de acceso
+
+`GET /login/ayuda` muestra el formulario solo cuando el navegador tiene un inicio de sesión pendiente tras comprobar la contraseña. `POST /login/ayuda` valida el correo de contacto y la descripción, y admite una referencia de reserva opcional. El correo anterior se obtiene de la cuenta vinculada al intento de inicio de sesión.
+
+`AccountSupportService` envía el mensaje al destinatario configurado en `NESTER_SUPPORT_EMAIL` mediante el mismo servidor SMTP del registro. Se guarda la referencia del envío en la sesión para evitar duplicados dentro del mismo intento. Si falla el envío, se muestra un error que permite reintentar. La cuenta conserva sus credenciales y su estado durante este proceso.
+
 ## Base de datos
 
 H2 funciona en memoria y sus datos se pierden al detener la aplicación. La configuración de desarrollo permite consultar las tablas desde `/h2-console` con la URL `jdbc:h2:mem:rentaldb;DB_CLOSE_ON_EXIT=FALSE`, el usuario `sa` y una contraseña vacía.

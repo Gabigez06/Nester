@@ -34,7 +34,7 @@ public class UserController {
     private static final String INVALID_LINK_MESSAGE =
             "El enlace ha caducado o ya se ha utilizado. Puedes solicitar otro.";
 
-    private static final String PENDING_LOGIN = "pendingLogin";
+    static final String PENDING_LOGIN = "pendingLogin";
     private static final String AUTHENTICATED_USER = "usuarioLogueado";
     private static final String VERIFY_LOGIN = "redirect:/login/verificar";
 

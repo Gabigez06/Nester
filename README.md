@@ -88,6 +88,15 @@ Consulta la [documentación técnica](docs/technical/README.md#gestión-de-inici
 
 Nester muestra el mismo mensaje al solicitar el enlace, tanto si el correo tiene cuenta como si no. Consulta las [rutas y detalles de recuperación](docs/technical/README.md#recuperación-de-contraseña).
 
+### Solicitar ayuda para acceder a la cuenta
+
+1. Introduce el correo y la contraseña de una cuenta en Nester.
+2. En la pantalla del código, pulsa **¿Ya no tienes acceso a este correo?**.
+3. Indica un correo de contacto y describe el problema. Si tienes una referencia de reserva, puedes añadirla.
+4. Abre Mailpit en http://localhost:8025 y comprueba que la solicitud llega a `soporte@nester.test`. La pantalla muestra la referencia del caso.
+
+El correo de soporte se configura con la variable `NESTER_SUPPORT_EMAIL`. El envío crea una solicitud de revisión. Recuperar el acceso requiere que soporte compruebe la identidad por un medio previamente verificado.
+
 ## Pruebas automatizadas de cuentas
 
 [`AccountFlowTest`](src/test/java/es/uclm/Nester/web/AccountFlowTest.java) incluye ocho pruebas de integración para el registro, el inicio de sesión con código y la recuperación de contraseña. Comprueba la caducidad y el uso único de los enlaces, el límite de intentos del código, la invalidación de sesiones tras cambiar la contraseña y el reintento tras un fallo de correo.

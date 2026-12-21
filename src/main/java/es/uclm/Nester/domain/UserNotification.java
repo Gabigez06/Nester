@@ -24,8 +24,7 @@ public class UserNotification {
         RESERVA_CONFIRMADA,
         RESERVA_CANCELADA,
         REEMBOLSO_REALIZADO,
-        PAGO_CADUCADO,
-        RESERVA_CONFIRMADA
+        PAGO_CADUCADO
     }
 
     @Id

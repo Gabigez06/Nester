@@ -247,6 +247,8 @@ public class UserController {
             if (notificationId instanceof Long id) {
                 return "redirect:/notificaciones/" + id;
             }
+            return "redirect:/";
+        }
     }
 
     @PostMapping("/login/reenviar")

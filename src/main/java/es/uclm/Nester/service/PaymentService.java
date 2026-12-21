@@ -111,7 +111,6 @@ public class PaymentService {
             request.confirm();
             userNotificationService.notifyOfConfirmation(request);
             rentalRequestRepository.save(request);
-            userNotificationService.notifyOwnerOfConfirmedReservation(request);
         }
 
         return paymentRepository.save(payment);

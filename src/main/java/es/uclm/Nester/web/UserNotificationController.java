@@ -51,7 +51,8 @@ public class UserNotificationController {
             @PathVariable Long notificationId,
             HttpSession session,
             Model model) {
-        if (!(session.getAttribute("usuarioLogueado") instanceof User user)) {
+        User user = authenticatedUserService.findUser(session).orElse(null);
+        if (user == null) {
             session.setAttribute(PENDING_NOTIFICATION_ID, notificationId);
             return "redirect:/login";
         }

@@ -57,6 +57,9 @@
                 <strong th:if="${reserva.status.name() == 'APROBADA'}">
                     Aprobada
                 </strong>
+                <strong th:if="${reserva.status.name() == 'SOLICITADA'}">
+                    Pendiente de respuesta del propietario
+                </strong>
             </p>
 
             <p th:if="${reserva.status.name() == 'PENDIENTE_PAGO' and reserva.paymentDeadline != null}">
@@ -75,9 +78,10 @@
 
             <form th:action="@{/inquilino/reservas/{requestId}/cancelar(requestId=${reserva.id})}"
                   method="post"
-                  th:if="${reserva.status.name() == 'PENDIENTE_PAGO' or reserva.status.name() == 'APROBADA'}">
+                  th:if="${reserva.status.name() == 'SOLICITADA'
+                           or reserva.status.name() == 'PENDIENTE_PAGO'}">
                 <button class="boton-rechazar" type="submit">
-                    Cancelar solicitud aprobada
+                    Cancelar solicitud o reserva
                 </button>
             </form>
         </article>

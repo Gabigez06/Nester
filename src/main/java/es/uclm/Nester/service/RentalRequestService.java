@@ -325,20 +325,21 @@ public class RentalRequestService {
         return request;
     }
 
-        public List<RentalRequest> getUpcomingReservationsForTenant(User tenant) {
-    if (tenant == null || tenant.getRole() != UserRole.INQUILINO) {
-        throw new IllegalArgumentException(
-                "Solo un inquilino puede consultar sus reservas.");
-    }
+    public List<RentalRequest> getUpcomingReservationsForTenant(User tenant) {
+        if (tenant == null || tenant.getRole() != UserRole.INQUILINO) {
+            throw new IllegalArgumentException(
+                    "Solo un inquilino puede consultar sus reservas.");
+        }
 
-    return rentalRequestRepository
-            .findByTenant_IdAndStatusInAndCheckInAfterOrderByCheckInAsc(
-                    tenant.getId(),
-                    List.of(
-                            Status.PENDIENTE_PAGO,
-                            Status.CONFIRMADA),
-                    LocalDate.now());
-}
+        return rentalRequestRepository
+                .findByTenant_IdAndStatusInAndCheckInAfterOrderByCheckInAsc(
+                        tenant.getId(),
+                        List.of(
+                                Status.SOLICITADA,
+                                Status.PENDIENTE_PAGO,
+                                Status.CONFIRMADA),
+                        LocalDate.now());
+    }
 
 @Transactional
 public RentalRequest cancelRental(Long requestId, User tenant) {
@@ -356,9 +357,10 @@ public RentalRequest cancelRental(Long requestId, User tenant) {
                 "Esta reserva no pertenece a tu cuenta.");
     }
 
-    if (request.getStatus() != Status.PENDIENTE_PAGO) {
+    if (request.getStatus() != Status.PENDIENTE_PAGO
+            && request.getStatus() != Status.SOLICITADA) {
         throw new IllegalArgumentException(
-                "Solo se pueden cancelar solicitudes aprobadas que todavía no se han pagado.");
+                "Solo se pueden cancelar solicitudes pendientes o reservas pendientes de pago.");
     }
 
     if (!request.getCheckIn().isAfter(LocalDate.now())) {

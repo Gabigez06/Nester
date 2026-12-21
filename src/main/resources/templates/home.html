@@ -223,7 +223,7 @@
                             </span>
                         </button>
 
-                        <form th:if="${hayUsuarioLogueado and !idsEnListaDeseos.contains(inmueble.id)}"
+                        <form th:if="${esInquilino and !idsEnListaDeseos.contains(inmueble.id)}"
                               th:action="@{/lista-deseos/{id}/agregar(id=${inmueble.id})}"
                               method="post">
                             <button class="boton boton-secundario" type="submit">
@@ -231,7 +231,7 @@
                             </button>
                         </form>
 
-                        <form th:if="${hayUsuarioLogueado and idsEnListaDeseos.contains(inmueble.id)}"
+                        <form th:if="${esInquilino and idsEnListaDeseos.contains(inmueble.id)}"
                               th:action="@{/lista-deseos/{id}/quitar(id=${inmueble.id})}"
                               method="post">
                             <button class="boton boton-secundario" type="submit">

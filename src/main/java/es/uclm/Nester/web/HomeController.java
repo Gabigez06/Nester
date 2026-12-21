@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import es.uclm.Nester.domain.Property;
 import es.uclm.Nester.domain.User;
+import es.uclm.Nester.domain.User.UserRole;
 import es.uclm.Nester.service.PropertyService;
 import es.uclm.Nester.service.WishlistService;
 
@@ -80,7 +81,8 @@ public class HomeController {
 
     private Set<Long> getWishedIdsFromSession(HttpSession session) {
         Object usuarioSesion = session.getAttribute("usuarioLogueado");
-        if (usuarioSesion instanceof User user) {
+        if (usuarioSesion instanceof User user
+                && user.getRole() == UserRole.INQUILINO) {
             return wishlistService.getWishedPropertyIds(user);
         }
         return Set.of();

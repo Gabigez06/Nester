@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Confirmar inicio de sesión - Nester</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css">
+</head>
+<body class="pagina-formulario">
+    <header th:replace="~{fragments/cabecera :: cabecera}"></header>
+
+    <main>
+        <h1>Confirma el inicio de sesión</h1>
+        <p>Introduce el código de seis cifras que enviamos al correo de tu cuenta.</p>
+
+        <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+        <p role="status" th:if="${message}" th:text="${message}"></p>
+
+        <form th:action="@{/login/verificar}" method="post">
+            <label>Código
+                <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code"
+                       pattern="[0-9]{6}" maxlength="6" required>
+            </label>
+            <button type="submit">Confirmar inicio de sesión</button>
+        </form>
+
+        <form th:action="@{/login/reenviar}" method="post">
+            <button type="submit">Reenviar código</button>
+        </form>
+
+        <p><a class="boton" th:href="@{/login/ayuda}" href="/login/ayuda">¿Ya no tienes acceso a este correo?</a></p>
+        <p><a class="back-link" th:href="@{/login}" href="/login">Volver a introducir la contraseña</a></p>
+    </main>
+</body>
+</html>

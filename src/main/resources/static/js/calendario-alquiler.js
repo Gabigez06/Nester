@@ -16,8 +16,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const roomIdInput = panel.querySelector("[data-room-id]");
 
         const propertyId = panel.dataset.propertyId;
-        let pricePerNight = Number(panel.dataset.pricePerNight);
-        let maxGuests = Number(panel.dataset.guestCapacity);
+        let pricePerNight = Number(panel.dataset.pricePerNight) || 0;
+        let maxGuests = Number(panel.dataset.guestCapacity) || 1;
 
         let currentMonth = new Date();
         currentMonth.setDate(1);
@@ -37,6 +37,11 @@ document.addEventListener("DOMContentLoaded", () => {
         function fromDateKey(dateKey) {
             const [year, month, day] = dateKey.split("-").map(Number);
             return new Date(year, month - 1, day);
+        }
+
+        function toUtcTimestamp(dateKey) {
+            const [year, month, day] = dateKey.split("-").map(Number);
+            return Date.UTC(year, month - 1, day);
         }
 
         function formatDate(dateKey) {
@@ -64,9 +69,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            const nights = Math.round(
-                (fromDateKey(checkOut) - fromDateKey(checkIn)) / 86400000
-            );
+            const nights = (toUtcTimestamp(checkOut) - toUtcTimestamp(checkIn))
+                / 86400000;
             const guests = Number(guestsInput.value);
 
             if (guests < 1 || guests > maxGuests) {
@@ -208,8 +212,21 @@ document.addEventListener("DOMContentLoaded", () => {
         if (roomSelect) {
             roomSelect.addEventListener("change", async () => {
                 const selectedRoom = roomSelect.selectedOptions[0];
-                pricePerNight = Number(selectedRoom.dataset.pricePerNight);
-                maxGuests = Number(selectedRoom.dataset.guestCapacity);
+                const selectedPrice = Number(selectedRoom?.dataset.pricePerNight);
+                const selectedGuestCapacity = Number(
+                    selectedRoom?.dataset.guestCapacity
+                );
+
+                if (!Number.isFinite(selectedPrice)
+                        || selectedPrice < 0
+                        || !Number.isFinite(selectedGuestCapacity)
+                        || selectedGuestCapacity < 1) {
+                    roomSelect.value = roomIdInput.value;
+                    return;
+                }
+
+                pricePerNight = selectedPrice;
+                maxGuests = selectedGuestCapacity;
                 roomIdInput.value = roomSelect.value;
                 guestsInput.max = maxGuests;
 
@@ -230,6 +247,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 updateTotal();
                 await loadAvailability();
             });
+        }
+
+        if (!toggleButton) {
+            return;
         }
 
         toggleButton.addEventListener("click", async () => {

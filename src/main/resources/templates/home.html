@@ -254,6 +254,7 @@
                     </div>
 
                     <section class="panel-alquiler"
+                             th:if="${esInquilino}"
                              hidden
                              th:attr="data-property-id=${inmueble.id},
                                       data-price-per-night=${inmueble.pricePerNight},

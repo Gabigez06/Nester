@@ -69,6 +69,23 @@ public class UserNotificationService {
                 message));
     }
 
+    public void notifyOwnerOfConfirmedReservation(RentalRequest request) {
+        User owner = request.getProperty().getOwner();
+
+        String message = request.getTenant().getName()
+                + " ha confirmado la reserva de "
+                + getRequestedUnit(request)
+                + " de "
+                + request.getProperty().getTitle()
+                + ".";
+
+        notificationRepository.save(new UserNotification(
+                owner,
+                request,
+                Type.RESERVA_CONFIRMADA,
+                message));
+    }
+
     public void notifyOwnerOfCancellation(RentalRequest request) {
     User owner = request.getProperty().getOwner();
 

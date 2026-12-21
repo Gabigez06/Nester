@@ -18,6 +18,9 @@
             <a class="boton" th:href="@{/propiedades/nueva}">
                 Publicar una propiedad
             </a>
+            <a class="boton boton-secundario" th:href="@{/lista}">
+                Mis propiedades
+            </a>
         </div>
 
         <div class="mensaje-exito"
@@ -30,75 +33,84 @@
              th:text="${error}">
         </div>
 
-        <div class="buscador-wrapper">
+                <div class="buscador-wrapper">
             <form th:action="@{/}" method="get" class="form-busqueda">
 
-                <div class="campo-busqueda">
-                    <label for="destino">Destino</label>
-                    <input type="text"
-                           id="destino"
-                           name="destino"
-                           placeholder="¿A dónde vas?"
-                           th:value="${destinoBuscado}">
-                </div>
+                <div class="busqueda-principal">
+                    <div class="campo-busqueda">
+                        <label for="destino">Destino</label>
+                        <input type="text"
+                               id="destino"
+                               name="destino"
+                               placeholder="¿A dónde vas?"
+                               th:value="${destinoBuscado}">
+                    </div>
 
-                <div class="separador-busqueda"></div>
+                    <div class="separador-busqueda"></div>
 
-                <div class="campo-busqueda">
-                    <label for="type">Tipo de inmueble</label>
-                    <select id="type" name="type">
-                        <option value="">Cualquier tipo</option>
-                        <option th:each="tipo : ${tipos}"
-                                th:value="${tipo}"
-                                th:text="${tipo}"
-                                th:selected="${tipo == tipoBuscado}">
-                        </option>
-                    </select>
+                    <div class="campo-busqueda">
+                        <label for="type">Tipo de inmueble</label>
+                        <select id="type" name="type">
+                            <option value="">Cualquier tipo</option>
+                            <option th:each="tipo : ${tipos}"
+                                    th:value="${tipo}"
+                                    th:text="${tipo}"
+                                    th:selected="${tipo == tipoBuscado}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="boton-buscar">Buscar</button>
                 </div>
 
                 <details class="filtros-avanzados">
                     <summary>Filtros avanzados</summary>
 
-                    <label class="filtro-reserva-inmediata">
-                        <input type="checkbox"
-                               name="bookingMode"
-                               value="DIRECT"
-                               th:checked="${bookingModeBuscado != null
-                                   and bookingModeBuscado.name() == 'DIRECT'}">
-                        Solo reserva inmediata
-                    </label>
-
-                    <label>
-                        Política de cancelación
-                        <select name="politicaCancelacion">
-                            <option value="">Cualquier política</option>
-                            <option th:each="politica : ${politicasCancelacion}"
-                                    th:value="${politica}"
-                                    th:selected="${politica == politicaCancelacionBuscada}"
-                                    th:text="${politica.name() == 'NO_REEMBOLSABLE'
-                                        ? 'No reembolsable'
-                                        : (politica.name() == 'REEMBOLSABLE_90_PER'
-                                            ? 'Reembolsable al 90%'
-                                            : 'Reembolsable')}">
-                            </option>
-                        </select>
-                    </label>
-
-                    <fieldset>
-                        <legend>Comodidades</legend>
-                        <label th:each="complemento : ${complementosDisponibles}">
+                    <div class="filtros-avanzados-contenido">
+                        <label class="filtro-checkbox">
                             <input type="checkbox"
-                                   name="complements"
-                                   th:value="${complemento}"
-                                   th:checked="${complementosBuscados.contains(complemento)}">
-                            <span th:text="${complemento}"></span>
+                                   name="bookingMode"
+                                   value="DIRECT"
+                                   th:checked="${bookingModeBuscado != null
+                                       and bookingModeBuscado.name() == 'DIRECT'}">
+                            <span>Solo reserva inmediata</span>
                         </label>
-                    </fieldset>
-                </details>
 
-                <button type="submit" class="boton-buscar">
-                    Buscar
-                </button>
+                        <label class="filtro-select">
+                            Política de cancelación
+                            <select name="politicaCancelacion">
+                                <option value="">Cualquier política</option>
+                                <option th:each="politica : ${politicasCancelacion}"
+                                        th:value="${politica}"
+                                        th:selected="${politica == politicaCancelacionBuscada}"
+                                        th:text="${politica.name() == 'NO_REEMBOLSABLE'
+                                            ? 'No reembolsable'
+                                            : (politica.name() == 'REEMBOLSABLE_90_PER'
+                                                ? 'Reembolsable al 90%'
+                                                : 'Reembolsable')}">
+                                </option>
+                            </select>
+                        </label>
+
+                        <fieldset class="filtro-comodidades">
+                            <legend>Comodidades</legend>
+                            <div class="filtro-comodidades-opciones">
+                                <label th:each="complemento : ${complementosDisponibles}">
+                                    <input type="checkbox"
+                                           name="complements"
+                                           th:value="${complemento}"
+                                           th:checked="${complementosBuscados.contains(complemento)}">
+                                    <span th:text="${complemento.name() == 'WIFI'
+                                        ? 'Wifi'
+                                        : (complemento.name() == 'LAVADORA'
+                                            ? 'Lavadora'
+                                            : 'Aire acondicionado')}">
+                                    </span>
+                                </label>
+                            </div>
+                        </fieldset>
+                    </div>
+                </details>
             </form>
         </div>
 
@@ -213,6 +225,7 @@
                         <button class="boton boton-alquilar"
                                 type="button"
                                 data-alquilar
+                                th:if="${esInquilino}"
                                 aria-expanded="false">
                             <span th:text="${inmueble.bookingMode.name() == 'DIRECT'
                                 ? 'Reservar ahora'

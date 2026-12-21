@@ -10,9 +10,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.math.BigDecimal;
 import java.net.URI;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -42,7 +44,11 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.User.UserRole;
+import es.uclm.Nester.domain.Property;
+import es.uclm.Nester.config.AuthenticatedUserSession;
 import es.uclm.Nester.repository.UserRepository;
+import es.uclm.Nester.repository.PropertyRepository;
+import es.uclm.Nester.service.PropertyService;
 import es.uclm.Nester.service.UserService;
 
 @SpringBootTest(properties = {
@@ -75,6 +81,12 @@ class AccountFlowTest {
 
     @Autowired
     private UserRepository users;
+
+    @Autowired
+    private PropertyRepository properties;
+
+    @Autowired
+    private PropertyService propertyService;
 
     @Autowired
     private JdbcTemplate database;
@@ -168,12 +180,42 @@ class AccountFlowTest {
         String pendingSessionId = browser.getId();
         MockHttpSession signedIn = confirmLogin(browser, code);
         assertThat(signedIn.getId()).isNotEqualTo(pendingSessionId);
+        assertThat(signedIn.getAttribute("usuarioLogueado"))
+                .isInstanceOf(AuthenticatedUserSession.class)
+                .isNotInstanceOf(User.class);
         mvc.perform(get(RESERVATIONS).session(signedIn)).andExpect(status().isOk());
 
         mvc.perform(form("/", "/logout", signedIn)).andExpect(status().is3xxRedirection());
         assertThat(signedIn.isInvalid()).isTrue();
         mvc.perform(form(LOGIN, VERIFICATION, new MockHttpSession()).param("code", code))
                 .andExpect(redirectedUrl(LOGIN));
+    }
+
+    @Test
+    void securityDeniesOwnerRoutesToAnAuthenticatedTenant() throws Exception {
+        User account = createAccount();
+        MockHttpSession browser = new MockHttpSession();
+        MockHttpSession signedIn = confirmLogin(browser, requestLoginCode(browser, account.getEmail(), PASSWORD));
+
+        mvc.perform(get("/propietario/solicitudes").session(signedIn))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void destinationSearchTreatsLikeWildcardsAsLiteralCharacters() {
+        User owner = userService.register(
+                "Ana", "Propietaria", newEmail(), "612345678", PASSWORD, UserRole.PROPIETARIO);
+        properties.save(property(owner, "Alojamiento 10%", "Madrid"));
+        properties.save(property(owner, "Alojamiento 10X", "Barcelona"));
+        properties.save(property(owner, "Alojamiento 10_", "Sevilla"));
+        properties.save(property(owner, "Alojamiento 10A", "Valencia"));
+
+        assertThat(propertyService.buscarAlojamiento("10%", null))
+                .extracting(Property::getTitle)
+                .containsExactly("Alojamiento 10%");
+        assertThat(propertyService.buscarAlojamiento("10_", null))
+                .extracting(Property::getTitle)
+                .containsExactly("Alojamiento 10_");
     }
 
     @Test
@@ -294,6 +336,25 @@ class AccountFlowTest {
 
     private User createAccount() {
         return userService.register("Ana", "Demo", newEmail(), "612345678", PASSWORD, UserRole.INQUILINO);
+    }
+
+    private static Property property(User owner, String title, String city) {
+        return new Property(
+                title,
+                "España",
+                city,
+                "28001",
+                "Calle 1",
+                Property.PropertyType.PISO,
+                2,
+                2,
+                1,
+                2,
+                Set.of(),
+                "Alojamiento de prueba",
+                new BigDecimal("25.00"),
+                owner,
+                Property.BookingMode.REQUEST);
     }
 
     private static String newEmail() {

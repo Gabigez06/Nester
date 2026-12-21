@@ -9,7 +9,7 @@
 <body>
     <header th:replace="~{fragments/cabecera :: cabecera}"></header>
 
-    <main>
+    <main class="pagina-mis-reservas">
         <h1>Mis reservas</h1>
 
         <p class="mensaje-exito" th:if="${success}" th:text="${success}"></p>
@@ -48,14 +48,14 @@
 
             <p>
                 Estado:
+                <strong th:if="${reserva.status.name() == 'SOLICITADA'}">
+                    Pendiente de respuesta del propietario
+                </strong>
                 <strong th:if="${reserva.status.name() == 'PENDIENTE_PAGO'}">
                     Pendiente de pago
                 </strong>
                 <strong th:if="${reserva.status.name() == 'CONFIRMADA'}">
                     Confirmada
-                </strong>
-                <strong th:if="${reserva.status.name() == 'APROBADA'}">
-                    Aprobada
                 </strong>
             </p>
 
@@ -68,18 +68,18 @@
             </p>
 
             <a class="boton boton-pago"
-               th:if="${reserva.status.name() == 'PENDIENTE_PAGO' or reserva.status.name() == 'APROBADA'}"
+               th:if="${reserva.status.name() == 'PENDIENTE_PAGO'}"
                th:href="@{/pagos/{requestId}(requestId=${reserva.id})}">
                 Completar pago
             </a>
 
             <form th:action="@{/inquilino/reservas/{requestId}/cancelar(requestId=${reserva.id})}"
                   method="post"
-                  th:if="${reserva.status.name() == 'PENDIENTE_PAGO'
-                           or reserva.status.name() == 'APROBADA'
+                  th:if="${reserva.status.name() == 'SOLICITADA'
+                           or reserva.status.name() == 'PENDIENTE_PAGO'
                            or reserva.status.name() == 'CONFIRMADA'}">
                 <button class="boton-rechazar" type="submit">
-                    Cancelar reserva
+                    Cancelar solicitud o reserva
                 </button>
             </form>
         </article>

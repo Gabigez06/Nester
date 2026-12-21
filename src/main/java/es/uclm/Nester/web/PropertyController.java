@@ -17,21 +17,25 @@ import es.uclm.Nester.domain.Property;
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.User.UserRole;
 import es.uclm.Nester.service.PropertyService;
+import es.uclm.Nester.service.AuthenticatedUserService;
 
 @Controller
 public class PropertyController {
 
     private final PropertyService propertyService;
+    private final AuthenticatedUserService authenticatedUserService;
 
-    public PropertyController(PropertyService propertyService) {
+    public PropertyController(
+            PropertyService propertyService,
+            AuthenticatedUserService authenticatedUserService) {
         this.propertyService = propertyService;
+        this.authenticatedUserService = authenticatedUserService;
     }
 
     @GetMapping("/propiedades/nueva")
     public String mostrarFormulario(HttpSession session, Model model) {
-        Object usuarioSesion = session.getAttribute("usuarioLogueado");
-
-        if (!(usuarioSesion instanceof User usuario)) {
+        User usuario = authenticatedUserService.findUser(session).orElse(null);
+        if (usuario == null) {
             return "redirect:/login";
         }
 
@@ -75,9 +79,8 @@ public class PropertyController {
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
-        Object usuarioSesion = session.getAttribute("usuarioLogueado");
-
-        if (!(usuarioSesion instanceof User usuario)) {
+        User usuario = authenticatedUserService.findUser(session).orElse(null);
+        if (usuario == null) {
             return "redirect:/login";
         }
 

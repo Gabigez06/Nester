@@ -185,9 +185,10 @@ public class RentalRequest {
     }
 
     public void cancelBeforePayment() {
-        if (status != Status.PENDIENTE_PAGO) {
+        if (status != Status.PENDIENTE_PAGO
+                && status != Status.SOLICITADA) {
             throw new IllegalStateException(
-                    "Solo se puede cancelar una solicitud aprobada que todavía no se ha pagado.");
+                    "Solo se pueden cancelar solicitudes pendientes o reservas pendientes de pago.");
         }
         this.status = Status.CANCELADA;
     }

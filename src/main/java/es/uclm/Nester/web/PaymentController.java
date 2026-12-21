@@ -19,6 +19,7 @@ import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.User.UserRole;
 import es.uclm.Nester.service.PaymentDataValidationException;
 import es.uclm.Nester.service.PaymentService;
+import es.uclm.Nester.service.AuthenticatedUserService;
 
 @Controller
 public class PaymentController {
@@ -27,9 +28,13 @@ public class PaymentController {
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final PaymentService paymentService;
+    private final AuthenticatedUserService authenticatedUserService;
 
-    public PaymentController(PaymentService paymentService) {
+    public PaymentController(
+            PaymentService paymentService,
+            AuthenticatedUserService authenticatedUserService) {
         this.paymentService = paymentService;
+        this.authenticatedUserService = authenticatedUserService;
     }
 
     @GetMapping("/pagos/{requestId}")
@@ -131,8 +136,8 @@ public class PaymentController {
     }
 
     private User getTenantFromSession(HttpSession session) {
-        Object usuarioSesion = session.getAttribute("usuarioLogueado");
-        if (usuarioSesion instanceof User user
+        User user = authenticatedUserService.findUser(session).orElse(null);
+        if (user != null
                 && user.getRole() == UserRole.INQUILINO) {
             return user;
         }

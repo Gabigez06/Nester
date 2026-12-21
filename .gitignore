@@ -25,3 +25,6 @@ replay_pid*
 
 # Taget Maven #
 /target/
+
+# carpeta creada por visual
+.vscode

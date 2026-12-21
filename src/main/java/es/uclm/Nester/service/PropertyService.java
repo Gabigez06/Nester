@@ -26,6 +26,20 @@ public class PropertyService {
             throw new IllegalArgumentException("El inmueble es obligatorio.");
         }
 
+        requireText(property.getTitle(), "El título");
+        requireText(property.getCountry(), "El país");
+        requireText(property.getCity(), "La ciudad");
+        requireText(property.getPostalCode(), "El código postal");
+        requireText(property.getAddress(), "La dirección");
+        requireText(property.getDescription(), "La descripción");
+        requirePositive(property.getBedrooms(), "El número de habitaciones");
+        requirePositive(property.getBeds(), "El número de camas");
+        requirePositive(property.getBathrooms(), "El número de baños");
+        requirePositive(property.getGuestCapacity(), "La capacidad de huéspedes");
+        if (property.getPricePerNight() == null || property.getPricePerNight().signum() <= 0) {
+            throw new IllegalArgumentException("El precio por noche debe ser mayor que cero.");
+        }
+
         if (property.getOwner() == null
                 || property.getOwner().getRole() != UserRole.PROPIETARIO) {
             throw new IllegalArgumentException(
@@ -55,6 +69,18 @@ public class PropertyService {
         return propertyRepository.save(property);
     }
 
+    private static void requireText(String value, String fieldName) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(fieldName + " es obligatorio.");
+        }
+    }
+
+    private static void requirePositive(int value, String fieldName) {
+        if (value <= 0) {
+            throw new IllegalArgumentException(fieldName + " debe ser mayor que cero.");
+        }
+    }
+
     public List<Property> obtenerTodos() {
         return propertyRepository.findAll();
     }
@@ -72,7 +98,7 @@ public class PropertyService {
             Set<Property.Complement> complements) {
         String searchDestino = destino == null || destino.isBlank()
                 ? null
-                : destino.trim();
+                : escapeLikeWildcards(destino.trim());
 
         Set<Property.BookingMode> bookingModes = bookingModesFor(bookingMode);
         Set<Property.Complement> selectedComplements =
@@ -88,6 +114,10 @@ public class PropertyService {
                 politicaCancelacion,
                 selectedComplements,
                 complementCount);
+    }
+
+    private static String escapeLikeWildcards(String value) {
+        return value.replace("!", "!!").replace("%", "!%").replace("_", "!_");
     }
 
     private Set<Property.BookingMode> bookingModesFor(

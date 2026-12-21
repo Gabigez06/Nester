@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import es.uclm.Nester.domain.Property;
 import es.uclm.Nester.domain.User.UserRole;
+import es.uclm.Nester.domain.User;
 import es.uclm.Nester.repository.PropertyRepository;
 
 @Service
@@ -136,5 +137,14 @@ public class PropertyService {
                     Property.BookingMode.BOTH);
         }
         return Set.of(Property.BookingMode.BOTH);
+    }
+
+    public List<Property> getPropertiesForOwner(User owner) {
+        if (owner == null || owner.getRole() != UserRole.PROPIETARIO) {
+            throw new IllegalArgumentException(
+                    "Solo un propietario puede consultar sus inmuebles.");
+        }
+
+        return propertyRepository.findByOwnerId(owner.getId());
     }
 }

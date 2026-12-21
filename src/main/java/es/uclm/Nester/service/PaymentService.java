@@ -50,7 +50,8 @@ public class PaymentService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<Payment> getPaymentForRequest(Long requestId) {
+    public Optional<Payment> getPaymentForRequest(Long requestId, User tenant) {
+        findRequestForTenant(requestId, tenant, false);
         return paymentRepository.findByRentalRequestId(requestId);
     }
 

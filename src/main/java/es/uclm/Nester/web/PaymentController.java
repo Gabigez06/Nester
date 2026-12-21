@@ -126,7 +126,9 @@ public class PaymentController {
                         ? null
                         : request.getPaymentDeadline().format(PAYMENT_DEADLINE_FORMAT));
         model.addAttribute("metodosPago", Payment.Method.values());
-        model.addAttribute("pago", paymentService.getPaymentForRequest(requestId).orElse(null));
+        model.addAttribute(
+                "pago",
+                paymentService.getPaymentForRequest(requestId, tenant).orElse(null));
         model.addAttribute(
                 "plazoPagoVencido",
                 request.getStatus() == RentalRequest.Status.PENDIENTE_PAGO

@@ -74,8 +74,9 @@ public class Payment {
     }
 
     public void startRetry(Method method) {
-        if (status == Status.COMPLETADO) {
-            throw new IllegalStateException("El pago ya se ha completado.");
+        if (status != Status.FALLIDO && status != Status.PENDIENTE) {
+            throw new IllegalStateException(
+                    "Solo se puede reintentar un pago fallido o pendiente.");
         }
 
         this.method = method;
@@ -84,22 +85,28 @@ public class Payment {
     }
 
     public void complete() {
+        requireStatus(Status.PENDIENTE);
         this.status = Status.COMPLETADO;
         this.updatedAt = LocalDateTime.now();
     }
 
     public void fail() {
+        requireStatus(Status.PENDIENTE);
         this.status = Status.FALLIDO;
         this.updatedAt = LocalDateTime.now();
     }
 
     public void refund() {
-        if (status != Status.COMPLETADO) {
-            throw new IllegalStateException(
-                    "Solo se puede reembolsar un pago completado.");
-        }
+        requireStatus(Status.COMPLETADO);
         this.status = Status.REEMBOLSADO;
         this.updatedAt = LocalDateTime.now();
+    }
+
+    private void requireStatus(Status expectedStatus) {
+        if (status != expectedStatus) {
+            throw new IllegalStateException(
+                    "El pago no está en el estado requerido: " + expectedStatus + ".");
+        }
     }
 
     public Long getId() {

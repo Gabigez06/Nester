@@ -31,6 +31,7 @@ public class RentalRequestController {
     @PostMapping("/alquileres/solicitar")
     public String requestRental(
             @RequestParam Long propertyId,
+            @RequestParam(required = false) Long roomId,
             @RequestParam
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate checkIn,
@@ -59,6 +60,7 @@ public class RentalRequestController {
         try {
             RentalRequest request = rentalRequestService.requestRental(
                     propertyId,
+                    roomId,
                     tenant,
                     checkIn,
                     checkOut,
@@ -162,7 +164,7 @@ public String cancelReservation(
         rentalRequestService.cancelRental(requestId, tenant);
         redirectAttributes.addFlashAttribute(
                 "success",
-                "Reserva cancelada correctamente.");
+                "Reserva cancelada. Si estaba pagada, se ha registrado el reembolso simulado.");
     } catch (IllegalArgumentException exception) {
         redirectAttributes.addFlashAttribute(
                 "error",

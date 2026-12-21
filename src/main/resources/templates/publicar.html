@@ -4,6 +4,134 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Publicar inmueble - Nester</title>
+    <script th:src="@{/js/habitaciones-publicacion.js}" defer></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #202830;
+        }
+
+        .barra {
+            display: flex;
+            align-items: center;
+            min-height: 75px;
+            padding: 1rem 2rem;
+            background: white;
+            box-shadow: 0 2px 8px #00000014;
+        }
+
+        .barra h1 {
+            margin: 0;
+            color: #176b5b;
+            font-size: 1.5rem;
+        }
+
+        .barra h1 a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        main {
+            max-width: 760px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        main h1 {
+            margin-bottom: 24px;
+        }
+
+        form {
+            display: grid;
+            gap: 20px;
+            padding: 28px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px #00000014;
+        }
+
+        form > label {
+            display: grid;
+            gap: 8px;
+        }
+
+        input:not([type="checkbox"]),
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd2d9;
+            border-radius: 6px;
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        fieldset {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin: 0;
+            padding: 16px;
+            border: 1px solid #cbd2d9;
+            border-radius: 6px;
+        }
+
+        fieldset label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button {
+            margin-top: 8px;
+            padding: 12px 16px;
+            border: 0;
+            border-radius: 6px;
+            background: #176b5b;
+            color: white;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #105244;
+        }
+
+        .error {
+            padding: 12px;
+            border-radius: 6px;
+            background: #fdeaea;
+            color: #a12626;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #176b5b;
+        }
+
+        @media (max-width: 480px) {
+            .barra {
+                padding: 1rem;
+            }
+
+            form {
+                padding: 20px;
+            }
+        }
+    </style>
     <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css">
 </head>
 <body class="pagina-formulario pagina-publicar">
@@ -100,6 +228,25 @@
                        required>
             </label>
 
+            <fieldset>
+                <legend>Oferta por habitaciones</legend>
+                <label>
+                    <input type="checkbox" id="ofertarHabitaciones">
+                    Ofertar también habitaciones por separado
+                </label>
+
+                <div id="configuracionHabitaciones" hidden>
+                    <label>
+                        Número de habitaciones ofertadas
+                        <input type="number"
+                               id="numeroHabitaciones"
+                               min="1"
+                               value="1"
+                               disabled>
+                    </label>
+                    <div id="camposHabitaciones"></div>
+                </div>
+            </fieldset>
             <label>
                 Modalidad de reserva
                 <select name="bookingMode" required>
@@ -113,6 +260,23 @@
                                 : (modo.name() == 'BOTH'
                                     ? 'Solicitud o reserva directa'
                                     : 'Solo por solicitud')}">
+                    </option>
+                </select>
+            </label>
+
+            <label>
+                Política de cancelación
+                <select name="politicaCancelacion" required>
+                    <option value="" disabled selected>
+                        Selecciona una política
+                    </option>
+                    <option th:each="politica : ${politicasCancelacion}"
+                            th:value="${politica}"
+                            th:text="${politica.name() == 'NO_REEMBOLSABLE'
+                                ? 'No reembolsable'
+                                : (politica.name() == 'REEMBOLSABLE_90_PER'
+                                    ? 'Reembolsable al 90%'
+                                    : 'Reembolsable')}">
                     </option>
                 </select>
             </label>

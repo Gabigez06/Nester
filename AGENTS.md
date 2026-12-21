@@ -73,6 +73,7 @@ Html usa styles.css para los html, y si consideras cambiar el styles.css dilo.
 
 ## Restrictions
 - No hagas cambios directamente sin que lo revisemos
+- Antes de crear, editar o borrar cualquier archivo, muestra la propuesta y pide mi aprobación. Espera a que diga «sí, aplícalo». Una petición como «arréglalo» o «documéntalo» autoriza a preparar la propuesta. Pide también aprobación antes de ejecutar git add, git commit o git push.
 
 ### Skill: Software quality analysis
 Use when reviewing SonarQube results, quality issues or technical debt.

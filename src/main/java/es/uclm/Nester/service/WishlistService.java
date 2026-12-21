@@ -1,28 +1,94 @@
 package es.uclm.Nester.service;
 
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.uclm.Nester.domain.Property;
 import es.uclm.Nester.domain.User;
+import es.uclm.Nester.domain.User.UserRole;
 import es.uclm.Nester.domain.Wishlist;
+import es.uclm.Nester.repository.PropertyRepository;
 import es.uclm.Nester.repository.WishlistRepository;
 
 @Service
 public class WishlistService {
 
     private final WishlistRepository wishlistRepository;
+    private final PropertyRepository propertyRepository;
 
-    public WishlistService(WishlistRepository wishlistRepository) {
+    public WishlistService(
+            WishlistRepository wishlistRepository,
+            PropertyRepository propertyRepository) {
         this.wishlistRepository = wishlistRepository;
+        this.propertyRepository = propertyRepository;
     }
 
     @Transactional
     public Wishlist getOrCreateForUser(User user) {
-        if (user == null) {
-            throw new IllegalArgumentException("El usuario es obligatorio.");
-        }
+        requireInquilino(user);
 
         return wishlistRepository.findByUserId(user.getId())
                 .orElseGet(() -> wishlistRepository.save(new Wishlist(user)));
+    }
+
+    @Transactional
+    public Wishlist addProperty(User user, Long propertyId) {
+        requireInquilino(user);
+        if (propertyId == null) {
+            throw new IllegalArgumentException("El inmueble es obligatorio.");
+        }
+
+        Property property = propertyRepository.findById(propertyId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No se ha encontrado el inmueble."));
+
+        Wishlist wishlist = getOrCreateForUser(user);
+        wishlist.addProperty(property);
+        return wishlistRepository.save(wishlist);
+    }
+
+    @Transactional
+    public Wishlist removeProperty(User user, Long propertyId) {
+        requireInquilino(user);
+        if (propertyId == null) {
+            throw new IllegalArgumentException("El inmueble es obligatorio.");
+        }
+
+        Wishlist wishlist = wishlistRepository.findByUserId(user.getId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "El usuario no tiene lista de deseos."));
+
+        Property property = propertyRepository.findById(propertyId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No se ha encontrado el inmueble."));
+
+        wishlist.removeProperty(property);
+        return wishlistRepository.save(wishlist);
+    }
+
+    @Transactional(readOnly = true)
+    public Set<Long> getWishedPropertyIds(User user) {
+        if (user == null || user.getRole() != UserRole.INQUILINO) {
+            return Set.of();
+        }
+
+        return wishlistRepository.findByUserId(user.getId())
+                .map(wishlist -> wishlist.getProperties().stream()
+                        .map(Property::getId)
+                        .collect(Collectors.toSet()))
+                .orElseGet(Set::of);
+    }
+
+    private void requireInquilino(User user) {
+        if (user == null) {
+            throw new IllegalArgumentException("El usuario es obligatorio.");
+        }
+        if (user.getRole() != UserRole.INQUILINO) {
+            throw new IllegalArgumentException(
+                    "Solo un inquilino puede tener lista de deseos.");
+        }
     }
 }

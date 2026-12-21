@@ -1,5 +1,6 @@
 package es.uclm.Nester.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 
@@ -27,6 +28,8 @@ public class UserNotificationService {
 
         String message = request.getTenant().getName()
                 + " ha solicitado alquilar "
+                + getRequestedUnit(request)
+                + " de "
                 + request.getProperty().getTitle()
                 + ".";
 
@@ -41,15 +44,18 @@ public class UserNotificationService {
         Type type;
         String message;
 
-        if (request.getStatus() == Status.PENDIENTE_PAGO
-                || request.getStatus() == Status.APROBADA) {
+        if (request.getStatus() == Status.PENDIENTE_PAGO) {
             type = Type.SOLICITUD_APROBADA;
             message = "El propietario ha aprobado tu solicitud para "
+                    + getRequestedUnit(request)
+                    + " de "
                     + request.getProperty().getTitle()
                     + ". Completa el pago para confirmar la reserva.";
         } else if (request.getStatus() == Status.RECHAZADA) {
             type = Type.SOLICITUD_RECHAZADA;
             message = "El propietario ha rechazado tu solicitud para "
+                    + getRequestedUnit(request)
+                    + " de "
                     + request.getProperty().getTitle()
                     + ".";
         } else {
@@ -65,19 +71,45 @@ public class UserNotificationService {
     }
 
     public void notifyOwnerOfCancellation(RentalRequest request) {
-    User owner = request.getProperty().getOwner();
+        User owner = request.getProperty().getOwner();
 
-    String message = request.getTenant().getName()
-            + " ha cancelado la reserva de "
-            + request.getProperty().getTitle()
-            + ".";
+        String message = request.getTenant().getName()
+                + " ha cancelado la reserva de "
+                + getRequestedUnit(request)
+                + " de "
+                + request.getProperty().getTitle()
+                + ".";
 
-    notificationRepository.save(new UserNotification(
-            owner,
-            request,
-            Type.RESERVA_CANCELADA,
-            message));
-}
+        notificationRepository.save(new UserNotification(
+                owner,
+                request,
+                Type.RESERVA_CANCELADA,
+                message));
+    }
+
+    public void notifyTenantOfRefund(
+            RentalRequest request,
+            BigDecimal amount) {
+        String message = "Se ha cancelado tu reserva de "
+                + getRequestedUnit(request)
+                + " de "
+                + request.getProperty().getTitle()
+                + ". Se ha registrado un reembolso simulado de "
+                + amount
+                + " €.";
+
+        notificationRepository.save(new UserNotification(
+                request.getTenant(),
+                request,
+                Type.REEMBOLSO_REALIZADO,
+                message));
+    }
+
+    private String getRequestedUnit(RentalRequest request) {
+        return request.getRoom() == null
+                ? "la vivienda completa"
+                : "la habitación " + request.getRoom().getName();
+    }
 
     public void notifyTenantOfPaymentExpiration(RentalRequest request) {
         String message = "La solicitud para "

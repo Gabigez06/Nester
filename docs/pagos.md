@@ -22,6 +22,7 @@ El servidor calcula el total a partir del precio por noche del inmueble y las fe
 - `PENDIENTE`: el intento de pago se ha iniciado.
 - `COMPLETADO`: el pago simulado ha terminado correctamente.
 - `FALLIDO`: el pago simulado no se ha completado.
+- `REEMBOLSADO`: el pago simulado completado se ha devuelto tras cancelar una reserva.
 
 ## Datos de prueba y resultado
 
@@ -39,10 +40,11 @@ El servidor calcula el total a partir del precio por noche del inmueble y las fe
 4. El inquilino selecciona tarjeta o PayPal e introduce los datos ficticios correspondientes. El servidor calcula el importe y registra el intento como `PENDIENTE`.
 5. La pasarela simulada determina el resultado a partir de los datos de prueba. Si se aprueba, el pago pasa a `COMPLETADO` y la reserva queda confirmada.
 6. Si se rechaza, el pago pasa a `FALLIDO`; el inquilino puede iniciar otro intento. Las fechas siguen bloqueadas hasta que el pago se complete.
+7. Si el inquilino cancela una reserva confirmada antes de la entrada, el pago pasa a `REEMBOLSADO` y se notifica al inquilino y al propietario.
 
 ## Fuera de alcance por ahora
 
 - Integración con una pasarela real.
-- Reembolsos y cancelaciones.
+- Integración con una pasarela real para procesar cobros y reembolsos.
 - Reservas inmediatas que no requieren aprobación del propietario.
 - Almacenamiento de datos de tarjetas o cuentas de PayPal.

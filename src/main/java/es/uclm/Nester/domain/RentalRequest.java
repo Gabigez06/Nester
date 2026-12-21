@@ -44,6 +44,10 @@ public class RentalRequest {
     @JoinColumn(name = "property_id", nullable = false)
     private Property property;
 
+    @ManyToOne
+    @JoinColumn(name = "room_id")
+    private PropertyRoom room;
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "tenant_id", nullable = false)
     private User tenant;
@@ -80,7 +84,19 @@ public class RentalRequest {
             LocalDate checkOut,
             int guests,
             BigDecimal totalPrice) {
+        this(property, null, tenant, checkIn, checkOut, guests, totalPrice);
+    }
+
+    public RentalRequest(
+            Property property,
+            PropertyRoom room,
+            User tenant,
+            LocalDate checkIn,
+            LocalDate checkOut,
+            int guests,
+            BigDecimal totalPrice) {
         this.property = property;
+        this.room = room;
         this.tenant = tenant;
         this.checkIn = checkIn;
         this.checkOut = checkOut;
@@ -96,6 +112,10 @@ public class RentalRequest {
 
     public Property getProperty() {
         return property;
+    }
+
+    public PropertyRoom getRoom() {
+        return room;
     }
 
     public User getTenant() {
@@ -135,28 +155,14 @@ public class RentalRequest {
         this.status = status;
     }
 
-    public void approveForPayment() {
-        requireStatus(Status.SOLICITADA);
-        LocalDateTime approvedAt = LocalDateTime.now();
-        this.paymentDeadline = approvedAt.plusDays(PAYMENT_DEADLINE_DAYS);
-        this.status = Status.PENDIENTE_PAGO;
-    }
-    
-    public void reserveImmediately() {
-        requireStatus(Status.SOLICITADA);
-        LocalDateTime reservedAt = LocalDateTime.now();
-        this.paymentDeadline = reservedAt.plusDays(PAYMENT_DEADLINE_DAYS);
-        this.status = Status.PENDIENTE_PAGO;
-    }
-
-    public void startDirectBookingPayment() {
+    public void startPaymentPeriod() {
         requireStatus(Status.SOLICITADA);
         this.paymentDeadline = LocalDateTime.now().plusDays(PAYMENT_DEADLINE_DAYS);
         this.status = Status.PENDIENTE_PAGO;
     }
 
     public void confirm() {
-        if (status != Status.PENDIENTE_PAGO && status != Status.APROBADA) {
+        if (status != Status.PENDIENTE_PAGO) {
             throw new IllegalStateException(
                     "Solo se puede confirmar una solicitud aprobada y pendiente de pago.");
         }
@@ -169,10 +175,15 @@ public class RentalRequest {
     }
 
     public void cancelBeforePayment() {
-        if (status != Status.PENDIENTE_PAGO && status != Status.APROBADA) {
+        if (status != Status.PENDIENTE_PAGO) {
             throw new IllegalStateException(
                     "Solo se puede cancelar una solicitud aprobada que todavía no se ha pagado.");
         }
+        this.status = Status.CANCELADA;
+    }
+
+    public void cancelAfterPayment() {
+        requireStatus(Status.CONFIRMADA);
         this.status = Status.CANCELADA;
     }
 

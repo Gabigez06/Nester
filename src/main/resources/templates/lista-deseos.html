@@ -12,6 +12,16 @@
     <main>
         <h2>Mi lista de deseos</h2>
 
+        <p class="mensaje-exito"
+           th:if="${success}"
+           th:text="${success}">
+        </p>
+
+        <p class="error"
+           th:if="${error}"
+           th:text="${error}">
+        </p>
+
         <p th:if="${#sets.isEmpty(inmuebles)}">
             Todavía no has añadido ningún alojamiento a tu lista de deseos.
         </p>
@@ -33,6 +43,38 @@
                         </p>
                     </div>
                 </summary>
+
+                <div class="detalles-inmueble">
+                    <p>
+                        <strong>Descripción:</strong>
+                        <span th:text="${inmueble.description}">Descripción</span>
+                    </p>
+
+                    <p>
+                        <strong>Tipo:</strong>
+                        <span th:text="${inmueble.type}">Tipo</span>
+                    </p>
+
+                    <p>
+                        <strong>Capacidad:</strong>
+                        <span th:text="${inmueble.guestCapacity}">0</span>
+                    </p>
+
+                    <p>
+                        <strong>Propietario:</strong>
+                        <span th:text="${inmueble.owner.name}">Nombre</span>
+                    </p>
+
+                    <div class="acciones-alquiler">
+                        <form th:action="@{/lista-deseos/{id}/quitar(id=${inmueble.id})}"
+                              method="post">
+                            <input type="hidden" name="origen" value="deseos">
+                            <button class="boton boton-secundario" type="submit">
+                                Quitar de la lista de deseos
+                            </button>
+                        </form>
+                    </div>
+                </div>
             </details>
         </section>
     </main>

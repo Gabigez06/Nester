@@ -53,6 +53,24 @@
                                     Solicitar alquiler
                                 </span>
                             </button>
+
+                            <form th:if="${esInquilino and !idsEnListaDeseos.contains(inmueble.id)}"
+                                  th:action="@{/lista-deseos/{id}/agregar(id=${inmueble.id})}"
+                                  method="post">
+                                <input type="hidden" name="origen" value="lista">
+                                <button class="boton boton-secundario" type="submit">
+                                    Añadir a la lista de deseos
+                                </button>
+                            </form>
+
+                            <form th:if="${esInquilino and idsEnListaDeseos.contains(inmueble.id)}"
+                                  th:action="@{/lista-deseos/{id}/quitar(id=${inmueble.id})}"
+                                  method="post">
+                                <input type="hidden" name="origen" value="lista">
+                                <button class="boton boton-secundario" type="submit">
+                                    Quitar de la lista de deseos
+                                </button>
+                            </form>
                         </div>
 
                         <section class="panel-alquiler"
@@ -60,6 +78,24 @@
                                  th:attr="data-property-id=${inmueble.id},
                                           data-price-per-night=${inmueble.pricePerNight},
                                           data-guest-capacity=${inmueble.guestCapacity}">
+                            <label th:if="${!#lists.isEmpty(inmueble.rooms)}">
+                                Qué quieres reservar
+                                <select data-room-selector>
+                                    <option value=""
+                                            th:attr="data-price-per-night=${inmueble.pricePerNight},
+                                                     data-guest-capacity=${inmueble.guestCapacity}">
+                                        Vivienda completa
+                                    </option>
+                                    <option th:each="habitacion : ${inmueble.rooms}"
+                                            th:value="${habitacion.id}"
+                                            th:attr="data-price-per-night=${habitacion.pricePerNight},
+                                                     data-guest-capacity=${habitacion.guestCapacity}"
+                                            th:text="|${habitacion.name} — ${habitacion.pricePerNight} €/noche, hasta ${habitacion.guestCapacity} huéspedes|">
+                                        Habitación
+                                    </option>
+                                </select>
+                            </label>
+
                             <h2>Selecciona las fechas de tu estancia</h2>
 
                             <div class="calendario">
@@ -105,6 +141,10 @@
                                 <input type="hidden"
                                        name="propertyId"
                                        th:value="${inmueble.id}">
+
+                                <input type="hidden"
+                                       name="roomId"
+                                       data-room-id>
 
                                 <input type="hidden"
                                        name="checkIn"

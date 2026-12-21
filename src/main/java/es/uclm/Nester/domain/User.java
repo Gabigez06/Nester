@@ -83,6 +83,10 @@ public class User {
         return password;
     }
 
+    public void updatePasswordHash(String passwordHash) {
+        this.password = passwordHash;
+    }
+
     public UserRole getRole() {
         return role;
     }

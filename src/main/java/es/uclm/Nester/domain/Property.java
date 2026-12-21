@@ -1,10 +1,14 @@
 package es.uclm.Nester.domain;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -16,6 +20,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
@@ -38,6 +43,12 @@ public class Property {
         DIRECT,
         REQUEST,
         BOTH
+    }
+
+    public enum PoliticaCancelacion {
+        NO_REEMBOLSABLE,
+        REEMBOLSABLE,
+        REEMBOLSABLE_90_PER
     }
 
     @Id
@@ -94,9 +105,16 @@ public class Property {
     @Column(name = "booking_mode", nullable = false)
     private BookingMode bookingMode;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "politica_cancelacion", nullable = false)
+    private PoliticaCancelacion politicaCancelacion;
+
     @ManyToOne
     @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
+
+    @OneToMany(mappedBy = "property", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PropertyRoom> rooms = new ArrayList<>();
 
     protected Property() {
     }
@@ -116,7 +134,8 @@ public class Property {
             String description,
             BigDecimal pricePerNight,
             User owner,
-            BookingMode bookingMode) {
+            BookingMode bookingMode,
+            PoliticaCancelacion politicaCancelacion) {
         this.title = title;
         this.country = country;
         this.city = city;
@@ -136,6 +155,44 @@ public class Property {
         this.bookingMode = Objects.requireNonNull(
                 bookingMode,
                 "El modo de reserva es obligatorio.");
+        this.politicaCancelacion = Objects.requireNonNull(
+                politicaCancelacion,
+                "La política de cancelación es obligatoria.");
+    }
+
+    public Property(
+            String title,
+            String country,
+            String city,
+            String postalCode,
+            String address,
+            PropertyType type,
+            int bedrooms,
+            int beds,
+            int bathrooms,
+            int guestCapacity,
+            Set<Complement> complements,
+            String description,
+            BigDecimal pricePerNight,
+            User owner,
+            BookingMode bookingMode) {
+        this(
+                title,
+                country,
+                city,
+                postalCode,
+                address,
+                type,
+                bedrooms,
+                beds,
+                bathrooms,
+                guestCapacity,
+                complements,
+                description,
+                pricePerNight,
+                owner,
+                bookingMode,
+                PoliticaCancelacion.REEMBOLSABLE);
     }
 
     /**
@@ -236,10 +293,62 @@ public class Property {
         return bookingMode;
     }
 
+    public PoliticaCancelacion getPoliticaCancelacion() {
+        return politicaCancelacion;
+    }
+
     public User getOwner() {
         return owner;
     }
 
+    public List<PropertyRoom> getRooms() {
+        return Collections.unmodifiableList(rooms);
+    }
+
+    public void addRoom(
+            String name,
+            int roomGuestCapacity,
+            BigDecimal roomPricePerNight) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException(
+                    "El nombre de la habitación es obligatorio.");
+        }
+        if (roomGuestCapacity < 1) {
+            throw new IllegalArgumentException(
+                    "La capacidad de cada habitación debe ser al menos 1.");
+        }
+        if (roomPricePerNight == null || roomPricePerNight.signum() <= 0) {
+            throw new IllegalArgumentException(
+                    "El precio de cada habitación debe ser positivo.");
+        }
+
+        rooms.add(new PropertyRoom(
+                this,
+                name.trim(),
+                roomGuestCapacity,
+                roomPricePerNight));
+    }
+
+    public boolean removeRoom(PropertyRoom room) {
+        return rooms.remove(room);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof Property other)) {
+            return false;
+        }
+        return id != null && id.equals(other.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
+  
     public boolean isImmediateReservationAllowed() {
         return bookingMode == BookingMode.DIRECT
                 || bookingMode == BookingMode.BOTH;

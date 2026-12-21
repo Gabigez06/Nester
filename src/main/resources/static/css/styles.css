@@ -608,27 +608,41 @@ body { margin: 0; min-height: 100vh; font-family: Arial, sans-serif; background:
     }
 }
 
+/* Acciones de lista de deseos */
+.acciones-alquiler form {
+    margin: 0;
+}
+
+.acciones-alquiler form button {
+    font: inherit;
+    cursor: pointer;
+}
+
+/* Buscador */
 .buscador-wrapper {
     display: flex;
     justify-content: center;
     margin: 3rem auto;
     padding: 0 1rem;
-    max-width: 850px;
+    max-width: 950px;
 }
 
 .form-busqueda {
     display: flex;
-    align-items: center;
-    background-color: #ffffff;
-    border-radius: 50px; /* Forma de píldora */
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); /* Sombra suave y elegante */
-    padding: 8px 8px 8px 28px;
+    flex-direction: column;
     width: 100%;
-    transition: box-shadow 0.3s ease;
+    padding: 16px 24px;
+    background-color: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    gap: 16px;
+    text-align: left;
 }
 
-.form-busqueda:hover {
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18); /* La sombra crece ligeramente al pasar el ratón */
+.busqueda-principal {
+    display: flex;
+    align-items: center;
+    gap: 16px;
 }
 
 .campo-busqueda {
@@ -636,7 +650,6 @@ body { margin: 0; min-height: 100vh; font-family: Arial, sans-serif; background:
     flex-direction: column;
     flex: 1;
     text-align: left;
-    padding: 8px 0;
 }
 
 .campo-busqueda label {
@@ -660,20 +673,14 @@ body { margin: 0; min-height: 100vh; font-family: Arial, sans-serif; background:
     cursor: pointer;
 }
 
-.campo-busqueda input:focus,
-.campo-busqueda select:focus {
-    outline: none;
-}
-
 .separador-busqueda {
     width: 1px;
     height: 40px;
     background-color: #e0e6e8;
-    margin: 0 20px;
 }
 
 .boton-buscar {
-    background-color: #176b5b; /* El mismo verde de vuestra cabecera */
+    background-color: #176b5b;
     color: white;
     border: none;
     border-radius: 40px;
@@ -690,23 +697,143 @@ body { margin: 0; min-height: 100vh; font-family: Arial, sans-serif; background:
     transform: scale(1.02);
 }
 
+/* Filtros avanzados */
+.filtros-avanzados {
+    border-top: 1px solid #e0e6e8;
+    padding-top: 12px;
+}
+
+.filtros-avanzados summary {
+    cursor: pointer;
+    color: #176b5b;
+    font-weight: 600;
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    user-select: none;
+}
+
+.filtros-avanzados summary::-webkit-details-marker {
+    display: none;
+}
+
+.filtros-avanzados summary::before {
+    content: "▸";
+    display: inline-block;
+    transition: transform 0.2s ease;
+}
+
+.filtros-avanzados[open] summary::before {
+    transform: rotate(90deg);
+}
+
+.filtros-avanzados-contenido {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px 24px;
+    margin-top: 16px;
+    align-items: start;
+}
+
+.filtro-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+    color: #202830;
+    cursor: pointer;
+}
+
+.filtro-checkbox input[type="checkbox"] {
+    margin: 0;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+.filtro-select {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #202830;
+}
+
+.filtro-select select {
+    padding: 8px 10px;
+    border: 1px solid #cbd2d9;
+    border-radius: 6px;
+    font: inherit;
+    background: white;
+    cursor: pointer;
+}
+
+.filtro-comodidades {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 8px 12px 12px;
+    border: 1px solid #cbd2d9;
+    border-radius: 8px;
+}
+
+.filtro-comodidades legend {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #202830;
+    padding: 0 6px;
+}
+
+.filtro-comodidades-opciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-top: 4px;
+}
+
+.filtro-comodidades-opciones label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.filtro-comodidades-opciones input[type="checkbox"] {
+    margin: 0;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
 @media (max-width: 768px) {
     .form-busqueda {
-        flex-direction: column;
-        border-radius: 16px;
-        padding: 20px;
-        gap: 16px;
+        padding: 16px;
     }
-    
+
+    .busqueda-principal {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
     .separador-busqueda {
         width: 100%;
         height: 1px;
-        margin: 4px 0;
     }
-    
+
     .boton-buscar {
         width: 100%;
         border-radius: 8px;
         padding: 16px;
+    }
+
+    .filtros-avanzados-contenido {
+        grid-template-columns: 1fr;
+    }
+
+    .filtro-comodidades {
+        grid-column: auto;
     }
 }

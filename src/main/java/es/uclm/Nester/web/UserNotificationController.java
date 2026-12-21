@@ -12,24 +12,27 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.UserNotification;
 import es.uclm.Nester.service.UserNotificationService;
+import es.uclm.Nester.service.AuthenticatedUserService;
 
 @Controller
 public class UserNotificationController {
 
     private final UserNotificationService notificationService;
+    private final AuthenticatedUserService authenticatedUserService;
 
     public UserNotificationController(
-            UserNotificationService notificationService) {
+            UserNotificationService notificationService,
+            AuthenticatedUserService authenticatedUserService) {
         this.notificationService = notificationService;
+        this.authenticatedUserService = authenticatedUserService;
     }
 
     @GetMapping("/notificaciones")
     public String showNotifications(
             HttpSession session,
             Model model) {
-        Object usuarioSesion = session.getAttribute("usuarioLogueado");
-
-        if (!(usuarioSesion instanceof User user)) {
+        User user = authenticatedUserService.findUser(session).orElse(null);
+        if (user == null) {
             return "redirect:/login";
         }
 
@@ -50,9 +53,8 @@ public class UserNotificationController {
             @PathVariable Long notificationId,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
-        Object usuarioSesion = session.getAttribute("usuarioLogueado");
-
-        if (!(usuarioSesion instanceof User user)) {
+        User user = authenticatedUserService.findUser(session).orElse(null);
+        if (user == null) {
             return "redirect:/login";
         }
 

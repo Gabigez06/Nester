@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import es.uclm.Nester.domain.User;
+import es.uclm.Nester.config.AuthenticatedUserSession;
 import es.uclm.Nester.service.PasswordRecoveryService;
 import es.uclm.Nester.service.PasswordRecoveryService.InvalidResetLinkException;
 import es.uclm.Nester.service.PasswordRecoveryService.ResetAccount;
@@ -68,8 +68,9 @@ public class PasswordRecoveryController {
         try {
             ResetAccount resetAccount = recovery.resetPassword(token, password, repeatedPassword);
             HttpSession session = request.getSession(false);
-            if (session != null && session.getAttribute("usuarioLogueado") instanceof User activeUser
-                    && activeUser.getId().equals(resetAccount.userId())) {
+            if (session != null
+                    && session.getAttribute("usuarioLogueado") instanceof AuthenticatedUserSession activeUser
+                    && activeUser.userId().equals(resetAccount.userId())) {
                 session.invalidate();
             }
 

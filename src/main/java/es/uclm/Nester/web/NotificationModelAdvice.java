@@ -9,22 +9,25 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.User.UserRole;
 import es.uclm.Nester.service.UserNotificationService;
+import es.uclm.Nester.service.AuthenticatedUserService;
 
 @ControllerAdvice
 public class NotificationModelAdvice {
 
     private final UserNotificationService notificationService;
+    private final AuthenticatedUserService authenticatedUserService;
 
     public NotificationModelAdvice(
-            UserNotificationService notificationService) {
+            UserNotificationService notificationService,
+            AuthenticatedUserService authenticatedUserService) {
         this.notificationService = notificationService;
+        this.authenticatedUserService = authenticatedUserService;
     }
 
     @ModelAttribute
     public void addNotificationData(Model model, HttpSession session) {
-        Object usuarioSesion = session.getAttribute("usuarioLogueado");
-
-        if (usuarioSesion instanceof User user) {
+        User user = authenticatedUserService.findUser(session).orElse(null);
+        if (user != null) {
             model.addAttribute("hayUsuarioLogueado", true);
             model.addAttribute(
                     "notificacionesNoLeidas",

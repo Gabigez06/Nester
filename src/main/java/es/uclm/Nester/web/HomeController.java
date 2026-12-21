@@ -14,18 +14,22 @@ import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.User.UserRole;
 import es.uclm.Nester.service.PropertyService;
 import es.uclm.Nester.service.WishlistService;
+import es.uclm.Nester.service.AuthenticatedUserService;
 
 @Controller
 public class HomeController {
 
     private final PropertyService propertyService;
     private final WishlistService wishlistService;
+    private final AuthenticatedUserService authenticatedUserService;
 
     public HomeController(
             PropertyService propertyService,
-            WishlistService wishlistService) {
+            WishlistService wishlistService,
+            AuthenticatedUserService authenticatedUserService) {
         this.propertyService = propertyService;
         this.wishlistService = wishlistService;
+        this.authenticatedUserService = authenticatedUserService;
     }
 
     @GetMapping("/lista")
@@ -80,8 +84,8 @@ public class HomeController {
     }
 
     private Set<Long> getWishedIdsFromSession(HttpSession session) {
-        Object usuarioSesion = session.getAttribute("usuarioLogueado");
-        if (usuarioSesion instanceof User user
+        User user = authenticatedUserService.findUser(session).orElse(null);
+        if (user != null
                 && user.getRole() == UserRole.INQUILINO) {
             return wishlistService.getWishedPropertyIds(user);
         }

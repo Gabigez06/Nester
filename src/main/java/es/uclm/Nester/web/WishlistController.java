@@ -13,21 +13,25 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.User.UserRole;
 import es.uclm.Nester.service.WishlistService;
+import es.uclm.Nester.service.AuthenticatedUserService;
 
 @Controller
 public class WishlistController {
 
     private final WishlistService wishlistService;
+    private final AuthenticatedUserService authenticatedUserService;
 
-    public WishlistController(WishlistService wishlistService) {
+    public WishlistController(
+            WishlistService wishlistService,
+            AuthenticatedUserService authenticatedUserService) {
         this.wishlistService = wishlistService;
+        this.authenticatedUserService = authenticatedUserService;
     }
 
     @GetMapping("/lista-deseos")
     public String showWishlist(HttpSession session, Model model) {
-        Object usuarioSesion = session.getAttribute("usuarioLogueado");
-
-        if (!(usuarioSesion instanceof User user)) {
+        User user = authenticatedUserService.findUser(session).orElse(null);
+        if (user == null) {
             return "redirect:/login";
         }
         if (user.getRole() != UserRole.INQUILINO) {
@@ -47,9 +51,8 @@ public class WishlistController {
             @RequestParam(required = false) String origen,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
-        Object usuarioSesion = session.getAttribute("usuarioLogueado");
-
-        if (!(usuarioSesion instanceof User user)) {
+        User user = authenticatedUserService.findUser(session).orElse(null);
+        if (user == null) {
             return "redirect:/login";
         }
         if (user.getRole() != UserRole.INQUILINO) {
@@ -74,9 +77,8 @@ public class WishlistController {
             @RequestParam(required = false) String origen,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
-        Object usuarioSesion = session.getAttribute("usuarioLogueado");
-
-        if (!(usuarioSesion instanceof User user)) {
+        User user = authenticatedUserService.findUser(session).orElse(null);
+        if (user == null) {
             return "redirect:/login";
         }
         if (user.getRole() != UserRole.INQUILINO) {

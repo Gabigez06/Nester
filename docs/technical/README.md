@@ -1,19 +1,28 @@
-# Base tecnológica
+# Documentación técnica
 
-## Spring Boot
+## Tecnología
 
-La aplicación está desarrollada con Spring Boot y organizada en las capas `domain`, `repository`, `service` y `web`. Usa Thymeleaf para las vistas, Spring MVC para la capa web y Spring Data JPA para el acceso a datos. La clase de entrada es `NesterApplication`.
+- Java 17, según la propiedad `java.version` de `pom.xml`.
+- Spring Boot para configurar y ejecutar la aplicación.
+- Spring MVC y Thymeleaf para las rutas web y vistas.
+- Spring Data JPA para persistencia.
+- H2 en memoria para el entorno actual.
+- Maven Wrapper para compilar, verificar y ejecutar sin depender de una instalación global de Maven.
 
-La base de datos configurada para el proyecto es H2. Sus dependencias están declaradas con alcance de ejecución (`runtime`).
+Las dependencias y plugins se declaran en `pom.xml`. Al añadir una dependencia, documentar brevemente su propósito y por qué se necesita.
 
-## Maven
+## Arquitectura
 
-Maven gestiona las dependencias y la construcción del proyecto mediante el archivo `pom.xml`. El proyecto hereda la configuración de `spring-boot-starter-parent` y utiliza Java 17.
+El código Java se organiza por responsabilidades:
 
-Se incluye el plugin de Spring Boot para ejecutar y empaquetar la aplicación. El repositorio también contiene el *Maven Wrapper* (`mvnw` y `mvnw.cmd`), que permite usar la versión de Maven configurada sin instalar Maven globalmente.
+- `domain`: entidades y reglas propias del dominio.
+- `repository`: consultas y acceso a persistencia.
+- `service`: reglas de negocio y coordinación de operaciones.
+- `web`: controladores, formularios y DTOs.
 
-Para iniciar la aplicación:
+Las vistas Thymeleaf están en `src/main/resources/templates/`. El CSS compartido está en `src/main/resources/static/css/styles.css` y el JavaScript en `src/main/resources/static/js/`.
 
+## Configuración de datos
 ```bash
 ./mvnw spring-boot:run
 ```
@@ -59,9 +68,21 @@ Spring Boot Mail envía los mensajes mediante `JavaMailSender`. La configuració
 
 ## Base de datos
 
-Se usa H2 en memoria. La consola está disponible en `/h2-console` mientras
-la aplicación está arrancada. Para consultar los usuarios:
+La configuración actual está en `src/main/resources/application.properties`:
 
+- Base H2 en memoria: `jdbc:h2:mem:rentaldb;DB_CLOSE_ON_EXIT=FALSE`.
+- `spring.jpa.hibernate.ddl-auto=update`.
+- Consola H2 habilitada.
+
+Los datos en memoria se pierden al cerrar la aplicación. La configuración actual no debe presentarse como configuración de producción.
+
+La consola H2 se configura para desarrollo. No introducir credenciales reales ni datos personales en ejemplos o registros.
+
+## Seguridad actual
+
+`SecurityConfig` deja que Spring Security permita las peticiones (`anyRequest().permitAll()`). El acceso a operaciones como publicar propiedades o gestionar alquileres se comprueba actualmente en los controladores mediante la sesión y el rol del usuario.
+
+Al describir la seguridad, distinguir estas comprobaciones manuales de una política de autorización centralizada de Spring Security. Revisar este diseño antes de presentar la aplicación como preparada para producción.
 ```sql
 SELECT * FROM USERS;
 ```
@@ -105,62 +126,50 @@ El código caduca a los cinco minutos. Tras cinco intentos fallidos hay que volv
 
 H2 funciona en memoria y sus datos se pierden al detener la aplicación. La configuración de desarrollo permite consultar las tablas desde `/h2-console` con la URL `jdbc:h2:mem:rentaldb;DB_CLOSE_ON_EXIT=FALSE`, el usuario `sa` y una contraseña vacía.
 
-# Gestión de inmuebles
+## Flujos web principales
 
-## Estado actual
+- Inicio y búsqueda: `GET /`.
+- Listado de inmuebles: `GET /lista`.
+- Registro e inicio de sesión: `/registro` y `/login`.
+- Publicación de inmuebles: `/propiedades/nueva`.
+- Solicitud y reserva inmediata: `/alquileres/solicitar` y `/alquileres/reservar`.
+- Consulta de periodos ocupados: `/api/propiedades/{propertyId}/fechas-ocupadas`.
+- Pago simulado: `/pagos/{requestId}`.
+- Gestión de solicitudes del propietario: `/propietario/solicitudes`.
 
-Los usuarios con rol `PROPIETARIO` pueden publicar inmuebles y consultar el listado.
-
-## Modelo y persistencia
-
-La entidad `Property` contiene los datos del inmueble y una relación con el propietario (`User`). Los complementos se guardan en la tabla `property_complements`.
+Una vivienda también puede incluir habitaciones ofertables de forma independiente. Cada `PropertyRoom` pertenece a una vivienda y define su nombre, capacidad y precio por noche. Las solicitudes se asocian a una habitación concreta o a la vivienda completa; una reserva de vivienda completa ocupa todas sus habitaciones durante las fechas aprobadas.
 
 Una vivienda también puede incluir habitaciones ofertables de forma independiente. Cada `PropertyRoom` pertenece a una vivienda y define su nombre, capacidad y precio por noche. Las solicitudes se asocian a una habitación concreta o a la vivienda completa; una reserva de vivienda completa ocupa todas sus habitaciones durante las fechas aprobadas.
 
 ## Flujo y capas
 
-- `GET /propiedades/nueva`: muestra el formulario a propietarios.
-- `POST /propiedades/nueva`: guarda el inmueble asociado al propietario de la sesión y redirige al listado.
-- `GET /lista`: muestra los inmuebles publicados.
-- `domain/Property.java`: entidad del inmueble.
-- `repository/PropertyRepository.java`: acceso a los datos.
-- `service/PropertyService.java`: publicación y consulta de inmuebles.
-- `web/PropertyController.java`: formulario y publicación.
-- `templates/publicar.html`: formulario de publicación.
-- `templates/lista.html`: listado de inmuebles.
+Consultar los controladores para el comportamiento vigente. Actualizar esta lista si cambian rutas o permisos.
 
-# Búsqueda de alojamiento
+## Ejecución
 
-## Estado actual
+Windows PowerShell:
 
-Está implementada la búsqueda de alojamientos desde la página de inicio. Cualquier usuario, registrado o no, puede filtrar los inmuebles publicados por destino y tipo de inmueble. Los filtros avanzados (comodidades, política de cancelación, reserva inmediata) y la búsqueda por fechas quedan pendientes y se abordan en issues posteriores.
+```powershell
+.\mvnw.cmd spring-boot:run
+.\mvnw.cmd test
+.\mvnw.cmd verify
+```
 
-## Modelo
+Linux o macOS:
 
-Se reutiliza la entidad `Property`, que contiene título, país, ciudad, código postal, dirección, tipo (`PISO`, `CASA`, `HABITACION`), habitaciones, camas, baños, capacidad de huéspedes, complementos, descripción, precio por noche y propietario.
+```bash
+./mvnw spring-boot:run
+./mvnw test
+./mvnw verify
+```
 
-La búsqueda por destino se aplica sobre `city`, `country` y `title`, sin distinguir mayúsculas de minúsculas y con coincidencia parcial. El filtro por tipo se aplica sobre `PropertyType` cuando se selecciona un tipo concreto.
+La aplicación local se inicia normalmente en `http://localhost:8080`.
 
-## Flujo de búsqueda
+## Documentación relacionada
 
-- `GET /`: muestra el formulario de búsqueda y el listado de resultados.
-  - Parámetros opcionales: `destino` y `type`.
-  - Si `destino` está vacío o solo tiene espacios, se trata como `null`.
-  - Si `type` no se selecciona, no se filtra por tipo.
-  - Si ambos están vacíos, se devuelven todos los inmuebles publicados.
-- La búsqueda es accesible sin iniciar sesión. Las acciones de reserva que se muestran en cada resultado redirigen a `/login` si el usuario no ha iniciado sesión.
-
-## Capas
-
-- `domain/Property.java`: entidad del inmueble y enumerados `PropertyType` y `Complement`.
-- `repository/PropertyRepository.java`: consulta `buscarAlojamiento(destino, type)` con filtros opcionales.
-- `service/PropertyService.java`: normaliza `destino` y delega en el repositorio.
-- `web/HomeController.java`: rutas `GET /` (búsqueda) y `GET /lista` (listado completo).
-- `templates/home.html`: formulario de búsqueda y tarjetas de resultados.
-- `templates/lista.html`: listado en tabla de todos los inmuebles.
-- `static/css/styles.css`: estilos del buscador y de las tarjetas.
-- `static/js/calendario-alquiler.js`: selección de fechas y cálculo de precio en el panel de alquiler de cada resultado.
-
+- `../testing/TESTS_PLAN.md`: casos y estado de pruebas.
+- `../QUALITY_PLAN.md`: objetivos de calidad y deuda priorizada.
+- `../pagos.md`: comportamiento del pago simulado.
 ## Sesion 7
 Hemos añadido JaCoCo al pom.xml
 Hemos añadido en el AGENTS.md la skill para que el asistente de IA entienda que hacer con el JaCoCo.

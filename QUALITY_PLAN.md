@@ -6,11 +6,11 @@ Esta versión inicial se prepara antes de la entrega intermedia con carácter fo
 
 ## 1. Identificación
 
-- **Equipo / empresa:** 
-- **Fecha:** 
-- **Versión del documento:** 0.1
-- **Responsable de mantener el plan:** 
-- **Sprint actual del equipo:** 
+- **Equipo / empresa:** Nester
+- **Fecha:** 9/9 - 23/12
+- **Versión del documento:** 2.0
+- **Responsable de mantener el plan:** Gabriel Gutiérrez González
+- **Sprint actual del equipo:** 3
 
 ---
 
@@ -29,8 +29,6 @@ En este momento se centra en:
 - preparación para las sesiones posteriores de pruebas, verificación automatizada, cobertura, Sonar y mantenimiento de la calidad.
 
 > En esta versión inicial todavía no se establecen objetivos de cobertura ni resultados de Sonar, ya que estas técnicas se introducirán en sesiones posteriores.
->
-> Esta versión se revisa en la entrega intermedia con finalidad formativa; la dimensión de **Calidad se evalúa al 100 % en la entrega final**.
 
 ---
 
@@ -224,11 +222,14 @@ Este documento debe actualizarse cuando:
 
 ### Próxima revisión prevista
 
-- **Fecha / sesión:** 
-- **Responsable:** 
+- **Fecha / sesión:** 22/12
+- **Responsable:** Adrián Calatayud García
 
 ---
 
 ## 10. Resumen
 
+El equipo prioriza la fiabilidad de los flujos, la mantenibilidad del código y la trazabilidad de los cambios desde cada issue hasta su integración. También busca proteger los datos sensibles y que los casos de uso principales puedan demostrarse con claridad.
+La principal limitación es que siguen pendientes validaciones, documentación y revisiones de coherencia entre el modelo y el código.
+Antes de la entrega intermedia, la acción prioritaria es comprobar main desde limpio con .\mvnw.cmd clean verify y completar la documentación afectada.
 > En 3–5 líneas, indicar cuáles son ahora mismo los principales objetivos de calidad del equipo, qué problema o limitación considera más importante y cuál es la acción prioritaria antes de la entrega intermedia.

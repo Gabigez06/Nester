@@ -16,11 +16,10 @@
             const visible = element.dataset.methodFields === activeGroup;
             element.style.display = visible ? "" : "none";
 
-            const input = element.querySelector("input");
-            if (input) {
+            element.querySelectorAll("input").forEach((input) => {
                 input.disabled = !visible;
                 input.required = visible;
-            }
+            });
         });
     };
 

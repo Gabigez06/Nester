@@ -23,14 +23,17 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
     private final RentalRequestRepository rentalRequestRepository;
     private final SimulatedPaymentGateway simulatedPaymentGateway;
+    private final UserNotificationService userNotificationService;
 
     public PaymentService(
             PaymentRepository paymentRepository,
             RentalRequestRepository rentalRequestRepository,
-            SimulatedPaymentGateway simulatedPaymentGateway) {
+            SimulatedPaymentGateway simulatedPaymentGateway,
+            UserNotificationService userNotificationService) {
         this.paymentRepository = paymentRepository;
         this.rentalRequestRepository = rentalRequestRepository;
         this.simulatedPaymentGateway = simulatedPaymentGateway;
+        this.userNotificationService = userNotificationService;
     }
 
     @Transactional(readOnly = true)
@@ -106,6 +109,7 @@ public class PaymentService {
         } else {
             payment.complete();
             request.confirm();
+            userNotificationService.notifyOfConfirmation(request);
         }
 
         return paymentRepository.save(payment);

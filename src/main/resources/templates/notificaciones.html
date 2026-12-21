@@ -10,7 +10,10 @@
     <header th:replace="~{fragments/cabecera :: cabecera}"></header>
 
     <main class="pagina-notificaciones">
-        <h1>Notificaciones</h1>
+        <h1 th:text="${detalleNotificacion == true ? 'Notificación' : 'Notificaciones'}">Notificaciones</h1>
+        <p th:if="${detalleNotificacion}">
+            <a th:href="@{/notificaciones}">Ver todas las notificaciones</a>
+        </p>
 
         <p class="error"
            th:if="${error}"
@@ -34,14 +37,7 @@
 
                 <p>
                     <strong>Estado de la solicitud:</strong>
-                    <span th:switch="${notificacion.rentalRequest.status.name()}">
-                        <span th:case="'SOLICITADA'">Solicitada</span>
-                        <span th:case="'PENDIENTE_PAGO'">Pendiente de pago</span>
-                        <span th:case="'CONFIRMADA'">Confirmada</span>
-                        <span th:case="'APROBADA'">Aprobada</span>
-                        <span th:case="'RECHAZADA'">Rechazada</span>
-                        <span th:case="'CANCELADA'">Cancelada</span>
-                    </span>
+                    <span th:text="${notificacion.rentalRequest.status.label}">Confirmada</span>
                 </p>
 
                 <p th:if="${notificacion.rentalRequest.status.name() == 'PENDIENTE_PAGO' and notificacion.rentalRequest.paymentDeadline != null}">
@@ -68,7 +64,7 @@
 
             <div class="acciones-notificacion">
                 <a class="boton boton-ver-solicitudes"
-                   th:if="${notificacion.type.name() == 'SOLICITUD_RECIBIDA'}"
+                   th:if="${notificacion.type.name() == 'SOLICITUD_RECIBIDA' or (notificacion.type.name() == 'RESERVA_CONFIRMADA' and notificacion.recipient.role.name() == 'PROPIETARIO')}"
                    th:href="@{/propietario/solicitudes}">
                     Ver solicitudes
                 </a>
@@ -77,6 +73,12 @@
                    th:if="${notificacion.type.name() == 'SOLICITUD_APROBADA' and (notificacion.rentalRequest.status.name() == 'PENDIENTE_PAGO' or notificacion.rentalRequest.status.name() == 'APROBADA')}"
                    th:href="@{/pagos/{requestId}(requestId=${notificacion.rentalRequest.id})}">
                     Proceder al pago
+                </a>
+
+                <a class="boton"
+                   th:if="${notificacion.type.name() == 'RESERVA_CONFIRMADA' and notificacion.recipient.role.name() == 'INQUILINO'}"
+                   th:href="@{/inquilino/reservas}">
+                    Ver mis reservas
                 </a>
 
                 <form th:if="${!notificacion.read}"

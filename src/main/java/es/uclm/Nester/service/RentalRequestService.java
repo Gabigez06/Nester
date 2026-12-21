@@ -286,7 +286,7 @@ public class RentalRequestService {
                     "Solo un propietario puede gestionar solicitudes.");
         }
 
-        RentalRequest request = rentalRequestRepository.findById(requestId)
+        RentalRequest request = rentalRequestRepository.findByIdForUpdate(requestId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No se ha encontrado la solicitud."));
 

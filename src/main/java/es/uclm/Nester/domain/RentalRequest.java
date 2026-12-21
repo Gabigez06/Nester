@@ -27,13 +27,23 @@ public class RentalRequest {
     private static final long PAYMENT_DEADLINE_DAYS = 3;
 
     public enum Status {
-        SOLICITADA,
-        PENDIENTE_PAGO,
-        CONFIRMADA,
+        SOLICITADA("Solicitada"),
+        PENDIENTE_PAGO("Pendiente de pago"),
+        CONFIRMADA("Confirmada"),
         @Deprecated
-        APROBADA,
-        RECHAZADA,
-        CANCELADA
+        APROBADA("Aprobada"),
+        RECHAZADA("Rechazada"),
+        CANCELADA("Cancelada");
+
+        private final String label;
+
+        Status(String label) {
+            this.label = label;
+        }
+
+        public String getLabel() {
+            return label;
+        }
     }
 
     @Id

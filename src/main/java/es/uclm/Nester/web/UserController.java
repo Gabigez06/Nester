@@ -232,8 +232,12 @@ public class UserController {
                 return VERIFY_LOGIN;
             }
 
+            Object notificationId = session.getAttribute(UserNotificationController.PENDING_NOTIFICATION_ID);
             session.invalidate();
             request.getSession(true).setAttribute(AUTHENTICATED_USER, verifiedUser.get());
+            if (notificationId instanceof Long id) {
+                return "redirect:/notificaciones/" + id;
+            }
             return "redirect:/";
         }
     }

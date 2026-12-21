@@ -14,9 +14,9 @@ public interface PropertyRepository extends JpaRepository<Property, Long> {
     @Query("""
             SELECT p FROM Property p
             WHERE (:destino IS NULL
-                    OR LOWER(p.city) LIKE LOWER(CONCAT('%', :destino, '%'))
-                    OR LOWER(p.country) LIKE LOWER(CONCAT('%', :destino, '%'))
-                    OR LOWER(p.title) LIKE LOWER(CONCAT('%', :destino, '%')))
+                    OR LOWER(p.city) LIKE LOWER(CONCAT('%', :destino, '%')) ESCAPE '!'
+                    OR LOWER(p.country) LIKE LOWER(CONCAT('%', :destino, '%')) ESCAPE '!'
+                    OR LOWER(p.title) LIKE LOWER(CONCAT('%', :destino, '%')) ESCAPE '!')
               AND (:type IS NULL OR p.type = :type)
               AND p.bookingMode IN :bookingModes
               AND (:politicaCancelacion IS NULL

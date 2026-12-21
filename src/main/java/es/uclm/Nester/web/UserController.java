@@ -20,6 +20,8 @@ import org.springframework.web.util.WebUtils;
 
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.User.UserRole;
+import es.uclm.Nester.config.AuthenticatedUserSession;
+import es.uclm.Nester.service.AuthenticatedUserService;
 import es.uclm.Nester.service.EmailLoginService;
 import es.uclm.Nester.service.EmailLoginService.ChallengeUnavailableException;
 import es.uclm.Nester.service.EmailLoginService.PendingLogin;
@@ -41,12 +43,14 @@ public class UserController {
     private final UserService userService;
     private final RegistrationService registrationService;
     private final EmailLoginService emailLoginService;
+    private final AuthenticatedUserService authenticatedUserService;
 
     public UserController(UserService userService, RegistrationService registrationService,
-            EmailLoginService emailLoginService) {
+            EmailLoginService emailLoginService, AuthenticatedUserService authenticatedUserService) {
         this.userService = userService;
         this.registrationService = registrationService;
         this.emailLoginService = emailLoginService;
+        this.authenticatedUserService = authenticatedUserService;
     }
 
     @GetMapping("/registro")
@@ -140,7 +144,7 @@ public class UserController {
     @GetMapping("/login")
     public String showLoginForm(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
-        if (session != null && session.getAttribute(AUTHENTICATED_USER) != null) {
+        if (session != null && authenticatedUserService.isAuthenticated(session)) {
             return "redirect:/";
         }
         return "login";
@@ -154,7 +158,7 @@ public class UserController {
             HttpSession session,
             RedirectAttributes redirectAttributes) {
         synchronized (WebUtils.getSessionMutex(session)) {
-            if (session.getAttribute(AUTHENTICATED_USER) != null) {
+            if (authenticatedUserService.isAuthenticated(session)) {
                 return "redirect:/";
             }
 
@@ -191,7 +195,7 @@ public class UserController {
         }
 
         synchronized (WebUtils.getSessionMutex(session)) {
-            if (session.getAttribute(AUTHENTICATED_USER) != null) {
+            if (authenticatedUserService.isAuthenticated(session)) {
                 return "redirect:/";
             }
 
@@ -217,7 +221,7 @@ public class UserController {
         }
 
         synchronized (WebUtils.getSessionMutex(session)) {
-            if (session.getAttribute(AUTHENTICATED_USER) != null) {
+            if (authenticatedUserService.isAuthenticated(session)) {
                 return "redirect:/";
             }
 
@@ -232,8 +236,11 @@ public class UserController {
                 return VERIFY_LOGIN;
             }
 
-            session.invalidate();
-            request.getSession(true).setAttribute(AUTHENTICATED_USER, verifiedUser.get());
+            request.changeSessionId();
+            User verified = verifiedUser.get();
+            request.getSession(true).setAttribute(
+                    AUTHENTICATED_USER,
+                    AuthenticatedUserSession.from(verified));
             return "redirect:/";
         }
     }
@@ -246,7 +253,7 @@ public class UserController {
         }
 
         synchronized (WebUtils.getSessionMutex(session)) {
-            if (session.getAttribute(AUTHENTICATED_USER) != null) {
+            if (authenticatedUserService.isAuthenticated(session)) {
                 return "redirect:/";
             }
 

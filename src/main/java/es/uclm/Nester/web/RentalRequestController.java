@@ -86,6 +86,7 @@ public class RentalRequestController {
     @PostMapping("/alquileres/reservar")
     public String reserveImmediately(
             @RequestParam Long propertyId,
+            @RequestParam(required = false) Long roomId,
             @RequestParam
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate checkIn,
@@ -106,18 +107,15 @@ public class RentalRequestController {
         }
 
         try {
-            rentalRequestService.reserveImmediately(
+            RentalRequest reservation = rentalRequestService.reserveImmediately(
                     propertyId,
+                    roomId,
                     tenant,
                     checkIn,
                     checkOut,
                     guests);
 
-            redirectAttributes.addFlashAttribute(
-                    "success",
-                    "Reserva creada. Ya puedes proceder al pago.");
-
-            return "redirect:/inquilino/reservas";
+            return "redirect:/pagos/" + reservation.getId();
         } catch (IllegalArgumentException exception) {
             redirectAttributes.addFlashAttribute(
                     "error",

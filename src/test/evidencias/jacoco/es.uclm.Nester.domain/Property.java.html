@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Property.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">es.uclm.Nester.domain</a> &gt; <span class="el_source">Property.java</span></div><h1>Property.java</h1><pre class="source lang-java linenums">package es.uclm.Nester.domain;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = &quot;properties&quot;)
+public class Property {
+
+<span class="fc" id="L30">    public enum PropertyType {</span>
+<span class="fc" id="L31">        PISO,</span>
+<span class="fc" id="L32">        CASA,</span>
+<span class="fc" id="L33">        HABITACION</span>
+    }
+
+<span class="fc" id="L36">    public enum Complement {</span>
+<span class="fc" id="L37">        WIFI,</span>
+<span class="fc" id="L38">        LAVADORA,</span>
+<span class="fc" id="L39">        AIRE_ACONDICIONADO</span>
+    }
+
+<span class="fc" id="L42">    public enum BookingMode {</span>
+<span class="fc" id="L43">        DIRECT,</span>
+<span class="fc" id="L44">        REQUEST,</span>
+<span class="fc" id="L45">        BOTH</span>
+    }
+
+<span class="fc" id="L48">    public enum PoliticaCancelacion {</span>
+<span class="fc" id="L49">        NO_REEMBOLSABLE,</span>
+<span class="fc" id="L50">        REEMBOLSABLE,</span>
+<span class="fc" id="L51">        REEMBOLSABLE_90_PER</span>
+    }
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String title;
+
+    @Column(nullable = false)
+    private String country;
+
+    @Column(nullable = false)
+    private String city;
+
+    @Column(nullable = false)
+    private String postalCode;
+
+    @Column(nullable = false)
+    private String address;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PropertyType type;
+
+    @Column(nullable = false)
+    private int bedrooms;
+
+    @Column(nullable = false)
+    private int beds;
+
+    @Column(nullable = false)
+    private int bathrooms;
+
+    @Column(nullable = false)
+    private int guestCapacity;
+
+<span class="fc" id="L89">    @ElementCollection</span>
+    @CollectionTable(
+            name = &quot;property_complements&quot;,
+            joinColumns = @JoinColumn(name = &quot;property_id&quot;)
+    )
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;complement&quot;)
+    private Set&lt;Complement&gt; complements = new LinkedHashSet&lt;&gt;();
+
+    @Column(nullable = false, length = 2000)
+    private String description;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal pricePerNight;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;booking_mode&quot;, nullable = false)
+    private BookingMode bookingMode;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;politica_cancelacion&quot;, nullable = false)
+    private PoliticaCancelacion politicaCancelacion;
+
+    @ManyToOne
+    @JoinColumn(name = &quot;owner_id&quot;, nullable = false)
+    private User owner;
+
+<span class="fc" id="L116">    @OneToMany(mappedBy = &quot;property&quot;, cascade = CascadeType.ALL, orphanRemoval = true)</span>
+    private List&lt;PropertyRoom&gt; rooms = new ArrayList&lt;&gt;();
+
+<span class="fc" id="L119">    protected Property() {</span>
+<span class="fc" id="L120">    }</span>
+
+    public Property(
+            String title,
+            String country,
+            String city,
+            String postalCode,
+            String address,
+            PropertyType type,
+            int bedrooms,
+            int beds,
+            int bathrooms,
+            int guestCapacity,
+            Set&lt;Complement&gt; complements,
+            String description,
+            BigDecimal pricePerNight,
+            User owner,
+            BookingMode bookingMode,
+<span class="fc" id="L138">            PoliticaCancelacion politicaCancelacion) {</span>
+<span class="fc" id="L139">        this.title = title;</span>
+<span class="fc" id="L140">        this.country = country;</span>
+<span class="fc" id="L141">        this.city = city;</span>
+<span class="fc" id="L142">        this.postalCode = postalCode;</span>
+<span class="fc" id="L143">        this.address = address;</span>
+<span class="fc" id="L144">        this.type = type;</span>
+<span class="fc" id="L145">        this.bedrooms = bedrooms;</span>
+<span class="fc" id="L146">        this.beds = beds;</span>
+<span class="fc" id="L147">        this.bathrooms = bathrooms;</span>
+<span class="fc" id="L148">        this.guestCapacity = guestCapacity;</span>
+<span class="pc bpc" id="L149" title="1 of 2 branches missed.">        this.complements = complements == null</span>
+<span class="nc" id="L150">                ? new LinkedHashSet&lt;&gt;()</span>
+<span class="fc" id="L151">                : new LinkedHashSet&lt;&gt;(complements);</span>
+<span class="fc" id="L152">        this.description = description;</span>
+<span class="fc" id="L153">        this.pricePerNight = pricePerNight;</span>
+<span class="fc" id="L154">        this.owner = owner;</span>
+<span class="fc" id="L155">        this.bookingMode = Objects.requireNonNull(</span>
+                bookingMode,
+                &quot;El modo de reserva es obligatorio.&quot;);
+<span class="fc" id="L158">        this.politicaCancelacion = Objects.requireNonNull(</span>
+                politicaCancelacion,
+                &quot;La política de cancelación es obligatoria.&quot;);
+<span class="fc" id="L161">    }</span>
+
+    public Property(
+            String title,
+            String country,
+            String city,
+            String postalCode,
+            String address,
+            PropertyType type,
+            int bedrooms,
+            int beds,
+            int bathrooms,
+            int guestCapacity,
+            Set&lt;Complement&gt; complements,
+            String description,
+            BigDecimal pricePerNight,
+            User owner,
+            BookingMode bookingMode) {
+<span class="fc" id="L179">        this(</span>
+                title,
+                country,
+                city,
+                postalCode,
+                address,
+                type,
+                bedrooms,
+                beds,
+                bathrooms,
+                guestCapacity,
+                complements,
+                description,
+                pricePerNight,
+                owner,
+                bookingMode,
+                PoliticaCancelacion.REEMBOLSABLE);
+<span class="fc" id="L196">    }</span>
+
+    /**
+     * Constructor compatible con el booleano anterior:
+     * true permite solicitud y reserva directa; false solo solicitud.
+     */
+    public Property(
+            String title,
+            String country,
+            String city,
+            String postalCode,
+            String address,
+            PropertyType type,
+            int bedrooms,
+            int beds,
+            int bathrooms,
+            int guestCapacity,
+            Set&lt;Complement&gt; complements,
+            String description,
+            BigDecimal pricePerNight,
+            boolean immediateReservationAllowed,
+            User owner) {
+<span class="nc" id="L218">        this(</span>
+                title,
+                country,
+                city,
+                postalCode,
+                address,
+                type,
+                bedrooms,
+                beds,
+                bathrooms,
+                guestCapacity,
+                complements,
+                description,
+                pricePerNight,
+                owner,
+<span class="nc bnc" id="L233" title="All 2 branches missed.">                immediateReservationAllowed ? BookingMode.BOTH : BookingMode.REQUEST);</span>
+<span class="nc" id="L234">    }</span>
+
+    public Long getId() {
+<span class="fc" id="L237">        return id;</span>
+    }
+
+    public String getTitle() {
+<span class="fc" id="L241">        return title;</span>
+    }
+
+    public String getCountry() {
+<span class="fc" id="L245">        return country;</span>
+    }
+
+    public String getCity() {
+<span class="fc" id="L249">        return city;</span>
+    }
+
+    public String getPostalCode() {
+<span class="fc" id="L253">        return postalCode;</span>
+    }
+
+    public String getAddress() {
+<span class="fc" id="L257">        return address;</span>
+    }
+
+    public PropertyType getType() {
+<span class="fc" id="L261">        return type;</span>
+    }
+
+    public int getBedrooms() {
+<span class="fc" id="L265">        return bedrooms;</span>
+    }
+
+    public int getBeds() {
+<span class="fc" id="L269">        return beds;</span>
+    }
+
+    public int getBathrooms() {
+<span class="fc" id="L273">        return bathrooms;</span>
+    }
+
+    public int getGuestCapacity() {
+<span class="fc" id="L277">        return guestCapacity;</span>
+    }
+
+    public Set&lt;Complement&gt; getComplements() {
+<span class="fc" id="L281">        return complements;</span>
+    }
+
+    public String getDescription() {
+<span class="fc" id="L285">        return description;</span>
+    }
+
+    public BigDecimal getPricePerNight() {
+<span class="fc" id="L289">        return pricePerNight;</span>
+    }
+
+    public BookingMode getBookingMode() {
+<span class="fc" id="L293">        return bookingMode;</span>
+    }
+
+    public PoliticaCancelacion getPoliticaCancelacion() {
+<span class="nc" id="L297">        return politicaCancelacion;</span>
+    }
+
+    public User getOwner() {
+<span class="fc" id="L301">        return owner;</span>
+    }
+
+    public List&lt;PropertyRoom&gt; getRooms() {
+<span class="fc" id="L305">        return Collections.unmodifiableList(rooms);</span>
+    }
+
+    public void addRoom(
+            String name,
+            int roomGuestCapacity,
+            BigDecimal roomPricePerNight) {
+<span class="nc bnc" id="L312" title="All 4 branches missed.">        if (name == null || name.isBlank()) {</span>
+<span class="nc" id="L313">            throw new IllegalArgumentException(</span>
+                    &quot;El nombre de la habitación es obligatorio.&quot;);
+        }
+<span class="nc bnc" id="L316" title="All 2 branches missed.">        if (roomGuestCapacity &lt; 1) {</span>
+<span class="nc" id="L317">            throw new IllegalArgumentException(</span>
+                    &quot;La capacidad de cada habitación debe ser al menos 1.&quot;);
+        }
+<span class="nc bnc" id="L320" title="All 4 branches missed.">        if (roomPricePerNight == null || roomPricePerNight.signum() &lt;= 0) {</span>
+<span class="nc" id="L321">            throw new IllegalArgumentException(</span>
+                    &quot;El precio de cada habitación debe ser positivo.&quot;);
+        }
+
+<span class="nc" id="L325">        rooms.add(new PropertyRoom(</span>
+                this,
+<span class="nc" id="L327">                name.trim(),</span>
+                roomGuestCapacity,
+                roomPricePerNight));
+<span class="nc" id="L330">    }</span>
+
+    public boolean removeRoom(PropertyRoom room) {
+<span class="nc" id="L333">        return rooms.remove(room);</span>
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+<span class="nc bnc" id="L338" title="All 2 branches missed.">        if (this == obj) {</span>
+<span class="nc" id="L339">            return true;</span>
+        }
+<span class="nc bnc" id="L341" title="All 2 branches missed.">        if (!(obj instanceof Property other)) {</span>
+<span class="nc" id="L342">            return false;</span>
+        }
+<span class="nc bnc" id="L344" title="All 4 branches missed.">        return id != null &amp;&amp; id.equals(other.id);</span>
+    }
+
+    @Override
+    public int hashCode() {
+<span class="fc" id="L349">        return getClass().hashCode();</span>
+    }
+  
+    public boolean isImmediateReservationAllowed() {
+<span class="nc bnc" id="L353" title="All 4 branches missed.">        return bookingMode == BookingMode.DIRECT</span>
+                || bookingMode == BookingMode.BOTH;
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

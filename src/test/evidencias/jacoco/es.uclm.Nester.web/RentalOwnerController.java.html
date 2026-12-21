@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RentalOwnerController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">es.uclm.Nester.web</a> &gt; <span class="el_source">RentalOwnerController.java</span></div><h1>RentalOwnerController.java</h1><pre class="source lang-java linenums">package es.uclm.Nester.web;
+
+import jakarta.servlet.http.HttpSession;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import es.uclm.Nester.domain.User;
+import es.uclm.Nester.domain.User.UserRole;
+import es.uclm.Nester.service.RentalRequestService;
+import es.uclm.Nester.service.AuthenticatedUserService;
+
+@Controller
+public class RentalOwnerController {
+
+    private final RentalRequestService rentalRequestService;
+    private final AuthenticatedUserService authenticatedUserService;
+
+    public RentalOwnerController(
+            RentalRequestService rentalRequestService,
+<span class="fc" id="L25">            AuthenticatedUserService authenticatedUserService) {</span>
+<span class="fc" id="L26">        this.rentalRequestService = rentalRequestService;</span>
+<span class="fc" id="L27">        this.authenticatedUserService = authenticatedUserService;</span>
+<span class="fc" id="L28">    }</span>
+
+    @GetMapping(&quot;/propietario/solicitudes&quot;)
+    public String showRequests(HttpSession session, Model model) {
+<span class="nc" id="L32">        User owner = authenticatedUserService.findUser(session).orElse(null);</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">        if (owner == null) {</span>
+<span class="nc" id="L34">            return &quot;redirect:/login&quot;;</span>
+        }
+
+<span class="nc bnc" id="L37" title="All 2 branches missed.">        if (owner.getRole() != UserRole.PROPIETARIO) {</span>
+<span class="nc" id="L38">            return &quot;redirect:/&quot;;</span>
+        }
+
+<span class="nc" id="L41">        var solicitudes = rentalRequestService.getRequestsForOwner(owner);</span>
+<span class="nc" id="L42">        model.addAttribute(&quot;solicitudes&quot;, solicitudes);</span>
+<span class="nc" id="L43">        model.addAttribute(</span>
+                &quot;tiempoRestantePorSolicitud&quot;,
+<span class="nc" id="L45">                PaymentDeadlineCountdown.secondsRemaining(solicitudes));</span>
+
+<span class="nc" id="L47">        return &quot;solicitudes&quot;;</span>
+    }
+
+    @PostMapping(&quot;/propietario/solicitudes/{requestId}/aprobar&quot;)
+    public String approve(
+            @PathVariable Long requestId,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+<span class="nc" id="L55">        User owner = authenticatedUserService.findUser(session).orElse(null);</span>
+<span class="nc bnc" id="L56" title="All 2 branches missed.">        if (owner == null) {</span>
+<span class="nc" id="L57">            return &quot;redirect:/login&quot;;</span>
+        }
+
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        if (owner.getRole() != UserRole.PROPIETARIO) {</span>
+<span class="nc" id="L61">            return &quot;redirect:/&quot;;</span>
+        }
+
+        try {
+<span class="nc" id="L65">            rentalRequestService.approveRental(requestId, owner);</span>
+<span class="nc" id="L66">            redirectAttributes.addFlashAttribute(</span>
+                    &quot;success&quot;,
+                    &quot;Solicitud aprobada.&quot;);
+<span class="nc" id="L69">        } catch (IllegalArgumentException exception) {</span>
+<span class="nc" id="L70">            redirectAttributes.addFlashAttribute(</span>
+                    &quot;error&quot;,
+<span class="nc" id="L72">                    exception.getMessage());</span>
+<span class="nc" id="L73">        }</span>
+
+<span class="nc" id="L75">        return &quot;redirect:/propietario/solicitudes&quot;;</span>
+    }
+
+    @PostMapping(&quot;/propietario/solicitudes/{requestId}/rechazar&quot;)
+    public String reject(
+            @PathVariable Long requestId,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+<span class="nc" id="L83">        User owner = authenticatedUserService.findUser(session).orElse(null);</span>
+<span class="nc bnc" id="L84" title="All 2 branches missed.">        if (owner == null) {</span>
+<span class="nc" id="L85">            return &quot;redirect:/login&quot;;</span>
+        }
+
+<span class="nc bnc" id="L88" title="All 2 branches missed.">        if (owner.getRole() != UserRole.PROPIETARIO) {</span>
+<span class="nc" id="L89">            return &quot;redirect:/&quot;;</span>
+        }
+
+        try {
+<span class="nc" id="L93">            rentalRequestService.rejectRental(requestId, owner);</span>
+<span class="nc" id="L94">            redirectAttributes.addFlashAttribute(</span>
+                    &quot;success&quot;,
+                    &quot;Solicitud rechazada.&quot;);
+<span class="nc" id="L97">        } catch (IllegalArgumentException exception) {</span>
+<span class="nc" id="L98">            redirectAttributes.addFlashAttribute(</span>
+                    &quot;error&quot;,
+<span class="nc" id="L100">                    exception.getMessage());</span>
+<span class="nc" id="L101">        }</span>
+
+<span class="nc" id="L103">        return &quot;redirect:/propietario/solicitudes&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

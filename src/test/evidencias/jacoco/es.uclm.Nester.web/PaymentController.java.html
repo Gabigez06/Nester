@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PaymentController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">es.uclm.Nester.web</a> &gt; <span class="el_source">PaymentController.java</span></div><h1>PaymentController.java</h1><pre class="source lang-java linenums">package es.uclm.Nester.web;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+import jakarta.servlet.http.HttpSession;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import es.uclm.Nester.domain.Payment;
+import es.uclm.Nester.domain.RentalRequest;
+import es.uclm.Nester.domain.User;
+import es.uclm.Nester.domain.User.UserRole;
+import es.uclm.Nester.service.PaymentDataValidationException;
+import es.uclm.Nester.service.PaymentService;
+import es.uclm.Nester.service.AuthenticatedUserService;
+
+@Controller
+public class PaymentController {
+
+<span class="fc" id="L27">    private static final DateTimeFormatter PAYMENT_DEADLINE_FORMAT =</span>
+<span class="fc" id="L28">            DateTimeFormatter.ofPattern(&quot;dd/MM/yyyy HH:mm&quot;);</span>
+
+    private final PaymentService paymentService;
+    private final AuthenticatedUserService authenticatedUserService;
+
+    public PaymentController(
+            PaymentService paymentService,
+<span class="fc" id="L35">            AuthenticatedUserService authenticatedUserService) {</span>
+<span class="fc" id="L36">        this.paymentService = paymentService;</span>
+<span class="fc" id="L37">        this.authenticatedUserService = authenticatedUserService;</span>
+<span class="fc" id="L38">    }</span>
+
+    @GetMapping(&quot;/pagos/{requestId}&quot;)
+    public String showPayment(
+            @PathVariable Long requestId,
+            HttpSession session,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+<span class="nc" id="L46">        User tenant = getTenantFromSession(session);</span>
+<span class="nc bnc" id="L47" title="All 2 branches missed.">        if (tenant == null) {</span>
+<span class="nc" id="L48">            return &quot;redirect:/login&quot;;</span>
+        }
+
+        try {
+<span class="nc" id="L52">            populatePaymentPage(requestId, tenant, model, new PaymentForm());</span>
+<span class="nc" id="L53">            return &quot;pago&quot;;</span>
+<span class="nc" id="L54">        } catch (IllegalArgumentException exception) {</span>
+<span class="nc" id="L55">            redirectAttributes.addFlashAttribute(&quot;error&quot;, exception.getMessage());</span>
+<span class="nc" id="L56">            return &quot;redirect:/notificaciones&quot;;</span>
+        }
+    }
+
+    @PostMapping(&quot;/pagos/{requestId}&quot;)
+    public String pay(
+            @PathVariable Long requestId,
+            @ModelAttribute(&quot;form&quot;) PaymentForm form,
+            HttpSession session,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+<span class="nc" id="L67">        User tenant = getTenantFromSession(session);</span>
+<span class="nc bnc" id="L68" title="All 2 branches missed.">        if (tenant == null) {</span>
+<span class="nc" id="L69">            return &quot;redirect:/login&quot;;</span>
+        }
+
+        try {
+            Payment.Method method;
+            try {
+<span class="nc" id="L75">                method = Payment.Method.valueOf(form.getMethod());</span>
+<span class="nc" id="L76">            } catch (IllegalArgumentException | NullPointerException exception) {</span>
+<span class="nc" id="L77">                throw new PaymentDataValidationException(&quot;Selecciona un método de pago.&quot;);</span>
+<span class="nc" id="L78">            }</span>
+
+<span class="nc" id="L80">            Payment payment = paymentService.pay(</span>
+                    requestId,
+                    tenant,
+                    method,
+<span class="nc" id="L84">                    form.getCardholder(),</span>
+<span class="nc" id="L85">                    form.getCardNumber(),</span>
+<span class="nc" id="L86">                    form.getCardExpiry(),</span>
+<span class="nc" id="L87">                    form.getCardSecurityCode(),</span>
+<span class="nc" id="L88">                    form.getPaypalEmail());</span>
+<span class="nc bnc" id="L89" title="All 2 branches missed.">            if (payment.getStatus() == Payment.Status.FALLIDO) {</span>
+<span class="nc" id="L90">                model.addAttribute(</span>
+                        &quot;error&quot;,
+                        &quot;La pasarela simulada ha rechazado el pago. Puedes revisar los datos e intentarlo de nuevo.&quot;);
+<span class="nc" id="L93">                populatePaymentPage(requestId, tenant, model, form);</span>
+<span class="nc" id="L94">                return &quot;pago&quot;;</span>
+            }
+
+<span class="nc" id="L97">            redirectAttributes.addFlashAttribute(</span>
+                    &quot;success&quot;,
+                    &quot;Pago completado. Tu reserva está confirmada.&quot;);
+<span class="nc" id="L100">            return &quot;redirect:/notificaciones&quot;;</span>
+<span class="nc" id="L101">        } catch (PaymentDataValidationException exception) {</span>
+<span class="nc" id="L102">            model.addAttribute(&quot;error&quot;, exception.getMessage());</span>
+            try {
+<span class="nc" id="L104">                populatePaymentPage(requestId, tenant, model, form);</span>
+<span class="nc" id="L105">                return &quot;pago&quot;;</span>
+<span class="nc" id="L106">            } catch (IllegalArgumentException pageException) {</span>
+<span class="nc" id="L107">                redirectAttributes.addFlashAttribute(&quot;error&quot;, pageException.getMessage());</span>
+<span class="nc" id="L108">                return &quot;redirect:/notificaciones&quot;;</span>
+            }
+<span class="nc" id="L110">        } catch (IllegalArgumentException exception) {</span>
+<span class="nc" id="L111">            redirectAttributes.addFlashAttribute(&quot;error&quot;, exception.getMessage());</span>
+<span class="nc" id="L112">            return &quot;redirect:/pagos/&quot; + requestId;</span>
+        }
+    }
+
+    private void populatePaymentPage(
+            Long requestId,
+            User tenant,
+            Model model,
+            PaymentForm form) {
+<span class="nc" id="L121">        RentalRequest request = paymentService.getRequestForPaymentPage(requestId, tenant);</span>
+<span class="nc" id="L122">        model.addAttribute(&quot;solicitud&quot;, request);</span>
+<span class="nc" id="L123">        model.addAttribute(</span>
+                &quot;fechaLimitePago&quot;,
+<span class="nc bnc" id="L125" title="All 2 branches missed.">                request.getPaymentDeadline() == null</span>
+<span class="nc" id="L126">                        ? null</span>
+<span class="nc" id="L127">                        : request.getPaymentDeadline().format(PAYMENT_DEADLINE_FORMAT));</span>
+<span class="nc" id="L128">        model.addAttribute(&quot;metodosPago&quot;, Payment.Method.values());</span>
+<span class="nc" id="L129">        model.addAttribute(&quot;pago&quot;, paymentService.getPaymentForRequest(requestId).orElse(null));</span>
+<span class="nc" id="L130">        model.addAttribute(</span>
+                &quot;plazoPagoVencido&quot;,
+<span class="nc bnc" id="L132" title="All 2 branches missed.">                request.getStatus() == RentalRequest.Status.PENDIENTE_PAGO</span>
+<span class="nc bnc" id="L133" title="All 2 branches missed.">                        &amp;&amp; (request.getPaymentDeadline() == null</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">                                || !request.getPaymentDeadline().isAfter(LocalDateTime.now())));</span>
+<span class="nc" id="L135">        model.addAttribute(&quot;form&quot;, form);</span>
+<span class="nc" id="L136">    }</span>
+
+    private User getTenantFromSession(HttpSession session) {
+<span class="nc" id="L139">        User user = authenticatedUserService.findUser(session).orElse(null);</span>
+<span class="nc bnc" id="L140" title="All 2 branches missed.">        if (user != null</span>
+<span class="nc bnc" id="L141" title="All 2 branches missed.">                &amp;&amp; user.getRole() == UserRole.INQUILINO) {</span>
+<span class="nc" id="L142">            return user;</span>
+        }
+<span class="nc" id="L144">        return null;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

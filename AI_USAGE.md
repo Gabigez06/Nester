@@ -50,3 +50,11 @@ Este documento recoge los usos relevantes de inteligencia artificial realizados 
 - **Herramienta utilizada:** Asistente de IA (Codex).
 - **Qué se revisó y adaptó:** Se añadió la opción de reserva inmediata al modelo `Property` y al formulario de publicación. Se incorporaron validaciones para que solo un inquilino pueda reservar propiedades habilitadas, con fechas disponibles y dentro de la capacidad permitida. La reserva se guarda como pendiente de pago y se muestra en «Mis reservas», manteniendo el flujo existente de solicitudes con aprobación del propietario. No se modificó el procesamiento del pago.
 - **Verificación:** Revisión del código, las rutas y las validaciones. Queda pendiente la prueba manual local del flujo completo.
+
+## Hito 3 - Detalle de notificaciones (Issue #108)
+
+- **Tarea** Diagnosticar por qué se pierde el enlace al iniciar sesión y guardar el estado de lectura al abrir el detalle.
+- **Herramienta** Codex.
+- **Revisión** El usuario aprobó la propuesta antes de editar. Se comprobó que el controlador ya resolvía la sesión y que `verifyLogin` ya devolvía al inicio cuando no había una notificación pendiente. Se ajustó la regla de acceso para que el controlador pueda guardar el identificador y se limitó la lectura al destinatario.
+- **Verificación** Dos pruebas reprodujeron los defectos antes del cambio. Después, `.\mvnw.cmd clean verify` terminó con 17 pruebas correctas. [Plan de pruebas](docs/testing/TESTS_PLAN.md#9-ejecución-reproducible-del-conjunto-de-pruebas).
+- **Evidencia en navegador** Con cuentas ficticias y un servidor SMTP local, Edge abrió el enlace del correo, completó la verificación y mostró el detalle como **Leída**. La captura y los informes de la ejecución están en [src/test/evidencias](src/test/evidencias/).

@@ -1,17 +1,21 @@
 package es.uclm.Nester.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import java.math.BigDecimal;
 import java.net.URI;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Set;
@@ -45,9 +49,13 @@ import org.springframework.web.util.UriComponentsBuilder;
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.User.UserRole;
 import es.uclm.Nester.domain.Property;
+import es.uclm.Nester.domain.RentalRequest;
+import es.uclm.Nester.domain.UserNotification;
 import es.uclm.Nester.config.AuthenticatedUserSession;
 import es.uclm.Nester.repository.UserRepository;
 import es.uclm.Nester.repository.PropertyRepository;
+import es.uclm.Nester.repository.RentalRequestRepository;
+import es.uclm.Nester.repository.UserNotificationRepository;
 import es.uclm.Nester.service.PropertyService;
 import es.uclm.Nester.service.UserService;
 
@@ -67,6 +75,8 @@ class AccountFlowTest {
     private static final String VERIFICATION = "/login/verificar";
     private static final String RESEND = "/login/reenviar";
     private static final String RESERVATIONS = "/inquilino/reservas";
+    private static final String NOTIFICATIONS = "/notificaciones";
+    private static final String NOTIFICATION_MESSAGE = "Tu solicitud de alojamiento ha sido rechazada.";
     private static final String RECOVERY = "/recuperar-contrasena";
     private static final String RESET = "/restablecer-contrasena";
     private static final String RECOVERY_MESSAGE =
@@ -84,6 +94,12 @@ class AccountFlowTest {
 
     @Autowired
     private PropertyRepository properties;
+
+    @Autowired
+    private RentalRequestRepository rentalRequests;
+
+    @Autowired
+    private UserNotificationRepository notifications;
 
     @Autowired
     private PropertyService propertyService;
@@ -199,6 +215,53 @@ class AccountFlowTest {
 
         mvc.perform(get("/propietario/solicitudes").session(signedIn))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void authenticatedRecipientOpensNotificationAndMarksItAsRead() throws Exception {
+        User recipient = createAccount();
+        UserNotification notification = createUnreadNotification(recipient);
+        MockHttpSession browser = new MockHttpSession();
+        MockHttpSession signedIn = confirmLogin(browser, requestLoginCode(browser, recipient.getEmail(), PASSWORD));
+
+        assertReadNotificationDetail(signedIn, notification);
+    }
+
+    @Test
+    void anonymousRecipientReturnsToNotificationAfterVerifyingLogin() throws Exception {
+        User recipient = createAccount();
+        UserNotification notification = createUnreadNotification(recipient);
+        String detail = NOTIFICATIONS + "/" + notification.getId();
+
+        MvcResult anonymousAccess = mvc.perform(get(detail))
+                .andExpect(redirectedUrl(LOGIN))
+                .andReturn();
+        MockHttpSession browser = (MockHttpSession) anonymousAccess.getRequest().getSession(false);
+        assertThat(browser).isNotNull();
+        assertThat(browser.getAttribute(UserNotificationController.PENDING_NOTIFICATION_ID))
+                .isEqualTo(notification.getId());
+        assertThat(notifications.findById(notification.getId())).map(UserNotification::isRead).contains(false);
+
+        String code = requestLoginCode(browser, recipient.getEmail(), PASSWORD);
+        MvcResult verified = mvc.perform(form(VERIFICATION, VERIFICATION, browser).param("code", code))
+                .andExpect(redirectedUrl(detail))
+                .andReturn();
+        MockHttpSession signedIn = (MockHttpSession) verified.getRequest().getSession(false);
+        assertThat(signedIn.getAttribute(UserNotificationController.PENDING_NOTIFICATION_ID)).isNull();
+
+        assertReadNotificationDetail(signedIn, notification);
+    }
+
+    @Test
+    void anotherAccountCannotOpenOrMarkNotificationAsRead() throws Exception {
+        UserNotification notification = createUnreadNotification(createAccount());
+        User otherAccount = createAccount();
+        MockHttpSession browser = new MockHttpSession();
+        MockHttpSession signedIn = confirmLogin(browser, requestLoginCode(browser, otherAccount.getEmail(), PASSWORD));
+
+        mvc.perform(get(NOTIFICATIONS + "/" + notification.getId()).session(signedIn))
+                .andExpect(status().isNotFound());
+        assertThat(notifications.findById(notification.getId())).map(UserNotification::isRead).contains(false);
     }
 
     @Test
@@ -336,6 +399,30 @@ class AccountFlowTest {
 
     private User createAccount() {
         return userService.register("Ana", "Demo", newEmail(), "612345678", PASSWORD, UserRole.INQUILINO);
+    }
+
+    private UserNotification createUnreadNotification(User recipient) {
+        User owner = userService.register(
+                "Pablo", "Demo", newEmail(), "612345678", PASSWORD, UserRole.PROPIETARIO);
+        Property accommodation = properties.save(property(owner, "Alojamiento de prueba", "Madrid"));
+        LocalDate checkIn = LocalDate.now().plusDays(1);
+        RentalRequest request = new RentalRequest(
+                accommodation, recipient, checkIn, checkIn.plusDays(2), 1, new BigDecimal("50.00"));
+        request.reject();
+        return notifications.save(new UserNotification(recipient, rentalRequests.save(request),
+                UserNotification.Type.SOLICITUD_RECHAZADA, NOTIFICATION_MESSAGE));
+    }
+
+    private void assertReadNotificationDetail(MockHttpSession browser, UserNotification notification)
+            throws Exception {
+        mvc.perform(get(NOTIFICATIONS + "/" + notification.getId()).session(browser))
+                .andExpect(status().isOk())
+                .andExpect(view().name("notificaciones"))
+                .andExpect(model().attribute("detalleNotificacion", true))
+                .andExpect(model().attribute("notificacionesNoLeidas", 0L))
+                .andExpect(content().string(containsString(NOTIFICATION_MESSAGE)))
+                .andExpect(content().string(containsString("Leída")));
+        assertThat(notifications.findById(notification.getId())).map(UserNotification::isRead).contains(true);
     }
 
     private static Property property(User owner, String title, String city) {

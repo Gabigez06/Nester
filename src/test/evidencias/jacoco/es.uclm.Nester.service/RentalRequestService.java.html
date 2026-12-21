@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RentalRequestService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">es.uclm.Nester.service</a> &gt; <span class="el_source">RentalRequestService.java</span></div><h1>RentalRequestService.java</h1><pre class="source lang-java linenums">package es.uclm.Nester.service;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.Objects;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import es.uclm.Nester.domain.Property;
+import es.uclm.Nester.domain.PropertyRoom;
+import es.uclm.Nester.domain.Payment;
+import es.uclm.Nester.domain.RentalRequest;
+import es.uclm.Nester.domain.RentalRequest.Status;
+import es.uclm.Nester.domain.User;
+import es.uclm.Nester.domain.User.UserRole;
+import es.uclm.Nester.repository.PaymentRepository;
+import es.uclm.Nester.repository.PropertyRepository;
+import es.uclm.Nester.repository.PropertyRoomRepository;
+import es.uclm.Nester.repository.RentalRequestRepository;
+import es.uclm.Nester.web.dto.OccupiedPeriodResponse;
+
+@Service
+public class RentalRequestService {
+
+<span class="fc" id="L29">    private static final List&lt;Status&gt; STATUSES_BLOCKING_DATES = List.of(</span>
+            Status.PENDIENTE_PAGO,
+            Status.CONFIRMADA);
+
+    private final RentalRequestRepository rentalRequestRepository;
+    private final PropertyRepository propertyRepository;
+    private final PropertyRoomRepository propertyRoomRepository;
+    private final PaymentRepository paymentRepository;
+    private final UserNotificationService userNotificationService;
+
+    public RentalRequestService(
+            RentalRequestRepository rentalRequestRepository,
+            PropertyRepository propertyRepository,
+            PropertyRoomRepository propertyRoomRepository,
+            PaymentRepository paymentRepository,
+<span class="fc" id="L44">            UserNotificationService userNotificationService) {</span>
+<span class="fc" id="L45">        this.rentalRequestRepository = rentalRequestRepository;</span>
+<span class="fc" id="L46">        this.propertyRepository = propertyRepository;</span>
+<span class="fc" id="L47">        this.propertyRoomRepository = propertyRoomRepository;</span>
+<span class="fc" id="L48">        this.paymentRepository = paymentRepository;</span>
+<span class="fc" id="L49">        this.userNotificationService = userNotificationService;</span>
+<span class="fc" id="L50">    }</span>
+
+    @Transactional 
+    public RentalRequest requestRental(
+            Long propertyId,
+            Long roomId,
+            User tenant,
+            LocalDate checkIn,
+            LocalDate checkOut,
+            int guests) {
+
+<span class="nc bnc" id="L61" title="All 4 branches missed.">        if (tenant == null || tenant.getRole() != UserRole.INQUILINO) {</span>
+<span class="nc" id="L62">            throw new IllegalArgumentException(</span>
+                    &quot;Solo un inquilino puede solicitar un alquiler.&quot;);
+        }
+
+<span class="nc" id="L66">        Property property = propertyRepository.findById(propertyId)</span>
+<span class="nc" id="L67">                .orElseThrow(() -&gt; new IllegalArgumentException(</span>
+                        &quot;No se ha encontrado el inmueble.&quot;));
+
+<span class="nc bnc" id="L70" title="All 2 branches missed.">        PropertyRoom room = roomId == null</span>
+<span class="nc" id="L71">                ? null</span>
+<span class="nc" id="L72">                : propertyRoomRepository.findByIdAndPropertyId(roomId, propertyId)</span>
+<span class="nc" id="L73">                        .orElseThrow(() -&gt; new IllegalArgumentException(</span>
+                                &quot;La habitación no pertenece a este inmueble.&quot;));
+
+<span class="nc bnc" id="L76" title="All 2 branches missed.">        if (Objects.equals(property.getOwner().getId(), tenant.getId())) {</span>
+<span class="nc" id="L77">            throw new IllegalArgumentException(</span>
+                    &quot;No puedes solicitar tu propio inmueble.&quot;);
+        }
+
+<span class="nc bnc" id="L81" title="All 4 branches missed.">        if (checkIn == null || checkOut == null</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">                || checkIn.isBefore(LocalDate.now())</span>
+<span class="nc bnc" id="L83" title="All 2 branches missed.">                || !checkOut.isAfter(checkIn)) {</span>
+<span class="nc" id="L84">            throw new IllegalArgumentException(</span>
+                    &quot;Selecciona fechas válidas de entrada y salida.&quot;);
+        }
+
+<span class="nc" id="L88">        if (rentalRequestRepository</span>
+<span class="nc bnc" id="L89" title="All 2 branches missed.">                .existsByProperty_IdAndTenant_IdAndStatusAndCheckInLessThanAndCheckOutGreaterThan(</span>
+                        propertyId,
+<span class="nc" id="L91">                        tenant.getId(),</span>
+                        Status.SOLICITADA,
+                        checkOut,
+                        checkIn)) {
+<span class="nc" id="L95">            throw new IllegalArgumentException(</span>
+                    &quot;Ya tienes una solicitud pendiente para este inmueble en esas fechas.&quot;);
+        }
+
+<span class="nc bnc" id="L99" title="All 2 branches missed.">        int guestCapacity = room == null</span>
+<span class="nc" id="L100">                ? property.getGuestCapacity()</span>
+<span class="nc" id="L101">                : room.getGuestCapacity();</span>
+<span class="nc bnc" id="L102" title="All 4 branches missed.">        if (guests &lt; 1 || guests &gt; guestCapacity) {</span>
+<span class="nc" id="L103">            throw new IllegalArgumentException(</span>
+                    &quot;El número de huéspedes supera la capacidad del inmueble.&quot;);
+        }
+
+<span class="nc bnc" id="L107" title="All 2 branches missed.">        if (hasConflictingRequest(propertyId, roomId, checkIn, checkOut)) {</span>
+<span class="nc" id="L108">            throw new IllegalArgumentException(</span>
+<span class="nc bnc" id="L109" title="All 2 branches missed.">                    room == null</span>
+<span class="nc" id="L110">                            ? &quot;El inmueble o alguna de sus habitaciones ya está ocupado en esas fechas.&quot;</span>
+<span class="nc" id="L111">                            : &quot;La habitación ya está ocupada en esas fechas.&quot;);</span>
+        }
+
+<span class="nc" id="L114">        long nights = ChronoUnit.DAYS.between(checkIn, checkOut);</span>
+<span class="nc bnc" id="L115" title="All 2 branches missed.">        BigDecimal nightlyPrice = room == null</span>
+<span class="nc" id="L116">                ? property.getPricePerNight()</span>
+<span class="nc" id="L117">                : room.getPricePerNight();</span>
+<span class="nc" id="L118">        BigDecimal totalPrice = nightlyPrice</span>
+<span class="nc" id="L119">                .multiply(BigDecimal.valueOf(nights));</span>
+
+<span class="nc" id="L121">        RentalRequest request = new RentalRequest(</span>
+                property,
+                room,
+                tenant,
+                checkIn,
+                checkOut,
+                guests,
+                totalPrice);
+
+<span class="nc bnc" id="L130" title="All 2 branches missed.">        if (property.getBookingMode() == Property.BookingMode.DIRECT) {</span>
+<span class="nc" id="L131">            request.startPaymentPeriod();</span>
+        }
+
+<span class="nc" id="L134">        RentalRequest savedRequest = rentalRequestRepository.save(request);</span>
+<span class="nc bnc" id="L135" title="All 2 branches missed.">        if (savedRequest.getStatus() == Status.SOLICITADA) {</span>
+<span class="nc" id="L136">            userNotificationService.notifyOwnerOfRequest(savedRequest);</span>
+        }
+<span class="nc" id="L138">        return savedRequest;</span>
+    }
+
+    @Transactional
+    public RentalRequest reserveImmediately(
+            Long propertyId,
+            Long roomId,
+            User tenant,
+            LocalDate checkIn,
+            LocalDate checkOut,
+            int guests) {
+
+<span class="nc bnc" id="L150" title="All 4 branches missed.">        if (tenant == null || tenant.getRole() != UserRole.INQUILINO) {</span>
+<span class="nc" id="L151">            throw new IllegalArgumentException(</span>
+                    &quot;Solo un inquilino puede reservar un inmueble.&quot;);
+        }
+
+<span class="nc" id="L155">        Property property = propertyRepository.findById(propertyId)</span>
+<span class="nc" id="L156">                .orElseThrow(() -&gt; new IllegalArgumentException(</span>
+                        &quot;No se ha encontrado el inmueble.&quot;));
+
+<span class="nc bnc" id="L159" title="All 2 branches missed.">        PropertyRoom room = roomId == null</span>
+<span class="nc" id="L160">                ? null</span>
+<span class="nc" id="L161">                : propertyRoomRepository.findByIdAndPropertyId(roomId, propertyId)</span>
+<span class="nc" id="L162">                        .orElseThrow(() -&gt; new IllegalArgumentException(</span>
+                                &quot;La habitación no pertenece a este inmueble.&quot;));
+
+<span class="nc bnc" id="L165" title="All 2 branches missed.">        if (!property.isImmediateReservationAllowed()) {</span>
+<span class="nc" id="L166">            throw new IllegalArgumentException(</span>
+                    &quot;Este inmueble no permite reserva inmediata.&quot;);
+        }
+
+<span class="nc bnc" id="L170" title="All 2 branches missed.">        if (Objects.equals(property.getOwner().getId(), tenant.getId())) {</span>
+<span class="nc" id="L171">            throw new IllegalArgumentException(</span>
+                    &quot;No puedes reservar tu propio inmueble.&quot;);
+        }
+
+<span class="nc bnc" id="L175" title="All 4 branches missed.">        if (checkIn == null || checkOut == null</span>
+<span class="nc bnc" id="L176" title="All 2 branches missed.">                || checkIn.isBefore(LocalDate.now())</span>
+<span class="nc bnc" id="L177" title="All 2 branches missed.">                || !checkOut.isAfter(checkIn)) {</span>
+<span class="nc" id="L178">            throw new IllegalArgumentException(</span>
+                    &quot;Selecciona fechas válidas de entrada y salida.&quot;);
+        }
+
+<span class="nc bnc" id="L182" title="All 2 branches missed.">        int guestCapacity = room == null</span>
+<span class="nc" id="L183">                ? property.getGuestCapacity()</span>
+<span class="nc" id="L184">                : room.getGuestCapacity();</span>
+
+<span class="nc bnc" id="L186" title="All 4 branches missed.">        if (guests &lt; 1 || guests &gt; guestCapacity) {</span>
+<span class="nc" id="L187">            throw new IllegalArgumentException(</span>
+                    &quot;El número de huéspedes supera la capacidad del inmueble.&quot;);
+        }
+
+<span class="nc bnc" id="L191" title="All 2 branches missed.">        if (hasConflictingRequest(propertyId, roomId, checkIn, checkOut)) {</span>
+<span class="nc" id="L192">            throw new IllegalArgumentException(</span>
+<span class="nc bnc" id="L193" title="All 2 branches missed.">                    room == null</span>
+<span class="nc" id="L194">                            ? &quot;El inmueble o alguna de sus habitaciones ya está ocupado en esas fechas.&quot;</span>
+<span class="nc" id="L195">                            : &quot;La habitación ya está ocupada en esas fechas.&quot;);</span>
+        }
+
+<span class="nc" id="L198">        long nights = ChronoUnit.DAYS.between(checkIn, checkOut);</span>
+<span class="nc bnc" id="L199" title="All 2 branches missed.">        BigDecimal nightlyPrice = room == null</span>
+<span class="nc" id="L200">                ? property.getPricePerNight()</span>
+<span class="nc" id="L201">                : room.getPricePerNight();</span>
+<span class="nc" id="L202">        BigDecimal totalPrice = nightlyPrice</span>
+<span class="nc" id="L203">                .multiply(BigDecimal.valueOf(nights));</span>
+
+<span class="nc" id="L205">        RentalRequest reservation = new RentalRequest(</span>
+                property,
+                room,
+                tenant,
+                checkIn,
+                checkOut,
+                guests,
+                totalPrice);
+
+<span class="nc" id="L214">        reservation.startPaymentPeriod();</span>
+
+<span class="nc" id="L216">        return rentalRequestRepository.save(reservation);</span>
+    }
+
+    public List&lt;OccupiedPeriodResponse&gt; getOccupiedPeriods(
+            Long propertyId,
+            Long roomId) {
+<span class="nc bnc" id="L222" title="All 2 branches missed.">        if (!propertyRepository.existsById(propertyId)) {</span>
+<span class="nc" id="L223">            throw new IllegalArgumentException(&quot;No se ha encontrado el inmueble.&quot;);</span>
+        }
+
+<span class="nc bnc" id="L226" title="All 2 branches missed.">        if (roomId != null</span>
+<span class="nc" id="L227">                &amp;&amp; propertyRoomRepository.findByIdAndPropertyId(roomId, propertyId)</span>
+<span class="nc bnc" id="L228" title="All 2 branches missed.">                        .isEmpty()) {</span>
+<span class="nc" id="L229">            throw new IllegalArgumentException(</span>
+                    &quot;La habitación no pertenece a este inmueble.&quot;);
+        }
+
+<span class="nc" id="L233">        return STATUSES_BLOCKING_DATES.stream()</span>
+<span class="nc" id="L234">                .flatMap(status -&gt; rentalRequestRepository.findOccupiedRequests(</span>
+                        propertyId,
+                        status,
+<span class="nc" id="L237">                        roomId).stream())</span>
+<span class="nc" id="L238">                .map(request -&gt; new OccupiedPeriodResponse(</span>
+<span class="nc" id="L239">                        request.getCheckIn(),</span>
+<span class="nc" id="L240">                        request.getCheckOut()))</span>
+<span class="nc" id="L241">                .toList();</span>
+    }
+
+    public List&lt;RentalRequest&gt; getRequestsForOwner(User owner) {
+<span class="nc bnc" id="L245" title="All 4 branches missed.">        if (owner == null || owner.getRole() != UserRole.PROPIETARIO) {</span>
+<span class="nc" id="L246">            throw new IllegalArgumentException(</span>
+                    &quot;Solo un propietario puede consultar estas solicitudes.&quot;);
+        }
+
+<span class="nc" id="L250">        return rentalRequestRepository</span>
+<span class="nc" id="L251">                .findByProperty_Owner_IdOrderByRequestedAtDesc(owner.getId());</span>
+    }
+
+    @Transactional
+    public RentalRequest approveRental(Long requestId, User owner) {
+<span class="nc" id="L256">        RentalRequest request = getPendingRequestForOwner(requestId, owner);</span>
+
+<span class="nc bnc" id="L258" title="All 2 branches missed.">        if (hasConflictingRequest(</span>
+<span class="nc" id="L259">                request.getProperty().getId(),</span>
+<span class="nc bnc" id="L260" title="All 2 branches missed.">                request.getRoom() == null ? null : request.getRoom().getId(),</span>
+<span class="nc" id="L261">                request.getCheckIn(),</span>
+<span class="nc" id="L262">                request.getCheckOut())) {</span>
+<span class="nc" id="L263">            throw new IllegalArgumentException(</span>
+<span class="nc bnc" id="L264" title="All 2 branches missed.">                    request.getRoom() == null</span>
+<span class="nc" id="L265">                            ? &quot;El inmueble o alguna de sus habitaciones ya está reservado en esas fechas.&quot;</span>
+<span class="nc" id="L266">                            : &quot;La habitación ya está reservada en esas fechas.&quot;);</span>
+        }
+
+<span class="nc" id="L269">        request.startPaymentPeriod();</span>
+<span class="nc" id="L270">        RentalRequest savedRequest = rentalRequestRepository.save(request);</span>
+<span class="nc" id="L271">        userNotificationService.notifyTenantOfDecision(savedRequest);</span>
+
+<span class="nc" id="L273">        return savedRequest;</span>
+    }
+
+    private boolean hasConflictingRequest(
+            Long propertyId,
+            Long roomId,
+            LocalDate checkIn,
+            LocalDate checkOut) {
+<span class="nc" id="L281">        return STATUSES_BLOCKING_DATES.stream().anyMatch(status -&gt;</span>
+<span class="nc" id="L282">                !rentalRequestRepository.findConflictingRequests(</span>
+                        propertyId,
+                        status,
+                        checkOut,
+                        checkIn,
+<span class="nc bnc" id="L287" title="All 2 branches missed.">                        roomId).isEmpty());</span>
+    }
+
+    @Transactional
+    public RentalRequest rejectRental(Long requestId, User owner) {
+<span class="nc" id="L292">        RentalRequest request = getPendingRequestForOwner(requestId, owner);</span>
+<span class="nc" id="L293">        request.reject();</span>
+
+<span class="nc" id="L295">        RentalRequest savedRequest = rentalRequestRepository.save(request);</span>
+<span class="nc" id="L296">        userNotificationService.notifyTenantOfDecision(savedRequest);</span>
+
+<span class="nc" id="L298">        return savedRequest;</span>
+    }
+
+    private RentalRequest getPendingRequestForOwner(
+            Long requestId,
+            User owner) {
+<span class="nc bnc" id="L304" title="All 4 branches missed.">        if (owner == null || owner.getRole() != UserRole.PROPIETARIO) {</span>
+<span class="nc" id="L305">            throw new IllegalArgumentException(</span>
+                    &quot;Solo un propietario puede gestionar solicitudes.&quot;);
+        }
+
+<span class="nc" id="L309">        RentalRequest request = rentalRequestRepository.findByIdForUpdate(requestId)</span>
+<span class="nc" id="L310">                .orElseThrow(() -&gt; new IllegalArgumentException(</span>
+                        &quot;No se ha encontrado la solicitud.&quot;));
+
+<span class="nc bnc" id="L313" title="All 2 branches missed.">        if (!Objects.equals(</span>
+<span class="nc" id="L314">                request.getProperty().getOwner().getId(),</span>
+<span class="nc" id="L315">                owner.getId())) {</span>
+<span class="nc" id="L316">            throw new IllegalArgumentException(</span>
+                    &quot;Esta solicitud no pertenece a tus inmuebles.&quot;);
+        }
+
+<span class="nc bnc" id="L320" title="All 2 branches missed.">        if (request.getStatus() != Status.SOLICITADA) {</span>
+<span class="nc" id="L321">            throw new IllegalArgumentException(</span>
+                    &quot;La solicitud ya ha sido gestionada.&quot;);
+        }
+
+<span class="nc" id="L325">        return request;</span>
+    }
+
+    public List&lt;RentalRequest&gt; getUpcomingReservationsForTenant(User tenant) {
+<span class="pc bpc" id="L329" title="2 of 4 branches missed.">        if (tenant == null || tenant.getRole() != UserRole.INQUILINO) {</span>
+<span class="nc" id="L330">            throw new IllegalArgumentException(</span>
+                    &quot;Solo un inquilino puede consultar sus reservas.&quot;);
+        }
+
+<span class="fc" id="L334">        return rentalRequestRepository</span>
+<span class="fc" id="L335">                .findByTenant_IdAndStatusInAndCheckInAfterOrderByCheckInAsc(</span>
+<span class="fc" id="L336">                        tenant.getId(),</span>
+<span class="fc" id="L337">                        List.of(</span>
+                                Status.SOLICITADA,
+                                Status.PENDIENTE_PAGO,
+                                Status.CONFIRMADA),
+<span class="fc" id="L341">                        LocalDate.now());</span>
+    }
+
+@Transactional
+public RentalRequest cancelRental(Long requestId, User tenant) {
+<span class="nc bnc" id="L346" title="All 4 branches missed.">    if (tenant == null || tenant.getRole() != UserRole.INQUILINO) {</span>
+<span class="nc" id="L347">        throw new IllegalArgumentException(</span>
+                &quot;Solo un inquilino puede cancelar una reserva.&quot;);
+    }
+
+<span class="nc" id="L351">    RentalRequest request = rentalRequestRepository.findByIdForUpdate(requestId)</span>
+<span class="nc" id="L352">            .orElseThrow(() -&gt; new IllegalArgumentException(</span>
+                    &quot;No se ha encontrado la reserva.&quot;));
+
+<span class="nc bnc" id="L355" title="All 2 branches missed.">    if (!Objects.equals(request.getTenant().getId(), tenant.getId())) {</span>
+<span class="nc" id="L356">        throw new IllegalArgumentException(</span>
+                &quot;Esta reserva no pertenece a tu cuenta.&quot;);
+    }
+
+<span class="nc" id="L360">    Status requestStatus = request.getStatus();</span>
+<span class="nc bnc" id="L361" title="All 6 branches missed.">    if (requestStatus != Status.SOLICITADA</span>
+                &amp;&amp; requestStatus != Status.PENDIENTE_PAGO
+                &amp;&amp; requestStatus != Status.CONFIRMADA) {
+<span class="nc" id="L364">            throw new IllegalArgumentException(</span>
+                    &quot;Solo se pueden cancelar solicitudes pendientes o reservas confirmadas.&quot;);
+        }
+
+<span class="nc bnc" id="L368" title="All 2 branches missed.">    if (!request.getCheckIn().isAfter(LocalDate.now())) {</span>
+<span class="nc" id="L369">        throw new IllegalArgumentException(</span>
+                &quot;Solo se puede cancelar antes del día de entrada.&quot;);
+    }
+
+<span class="nc" id="L373">    Payment refundedPayment = null;</span>
+<span class="nc bnc" id="L374" title="All 2 branches missed.">    if (requestStatus == Status.CONFIRMADA) {</span>
+<span class="nc" id="L375">        refundedPayment = paymentRepository.findByRentalRequestId(requestId)</span>
+<span class="nc" id="L376">                .orElseThrow(() -&gt; new IllegalArgumentException(</span>
+                        &quot;No se ha encontrado el pago de esta reserva.&quot;));
+<span class="nc bnc" id="L378" title="All 2 branches missed.">        if (refundedPayment.getStatus() != Payment.Status.COMPLETADO) {</span>
+<span class="nc" id="L379">            throw new IllegalArgumentException(</span>
+                    &quot;Solo se puede reembolsar un pago completado.&quot;);
+        }
+<span class="nc" id="L382">        refundedPayment.refund();</span>
+<span class="nc" id="L383">        paymentRepository.save(refundedPayment);</span>
+<span class="nc" id="L384">        request.cancelAfterPayment();</span>
+    } else {
+<span class="nc" id="L386">        request.cancelBeforePayment();</span>
+    }
+
+<span class="nc" id="L389">    RentalRequest savedRequest = rentalRequestRepository.save(request);</span>
+<span class="nc" id="L390">    userNotificationService.notifyOwnerOfCancellation(savedRequest);</span>
+<span class="nc bnc" id="L391" title="All 2 branches missed.">    if (refundedPayment != null) {</span>
+<span class="nc" id="L392">        userNotificationService.notifyTenantOfRefund(</span>
+                savedRequest,
+<span class="nc" id="L394">                refundedPayment.getAmount());</span>
+    }
+
+<span class="nc" id="L397">    return savedRequest;</span>
+
+}
+
+@Transactional
+public boolean cancelExpiredPayment(Long requestId) {
+<span class="nc" id="L403">    RentalRequest request = rentalRequestRepository</span>
+<span class="nc" id="L404">            .findByIdForUpdate(requestId)</span>
+<span class="nc" id="L405">            .orElse(null);</span>
+
+<span class="nc bnc" id="L407" title="All 2 branches missed.">    if (request == null</span>
+<span class="nc bnc" id="L408" title="All 2 branches missed.">            || request.getStatus() != Status.PENDIENTE_PAGO</span>
+<span class="nc bnc" id="L409" title="All 2 branches missed.">            || request.getPaymentDeadline() == null</span>
+<span class="nc bnc" id="L410" title="All 2 branches missed.">            || request.getPaymentDeadline().isAfter(LocalDateTime.now())) {</span>
+<span class="nc" id="L411">        return false;</span>
+    }
+
+<span class="nc" id="L414">    request.expirePaymentDeadline(LocalDateTime.now());</span>
+<span class="nc" id="L415">    RentalRequest savedRequest = rentalRequestRepository.save(request);</span>
+<span class="nc" id="L416">    userNotificationService.notifyTenantOfPaymentExpiration(savedRequest);</span>
+<span class="nc" id="L417">    return true;</span>
+}
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

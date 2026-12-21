@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SimulatedPaymentGateway.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">es.uclm.Nester.service</a> &gt; <span class="el_source">SimulatedPaymentGateway.java</span></div><h1>SimulatedPaymentGateway.java</h1><pre class="source lang-java linenums">package es.uclm.Nester.service;
+
+import java.time.YearMonth;
+import java.util.Locale;
+
+import org.springframework.stereotype.Service;
+
+import es.uclm.Nester.domain.Payment.Method;
+import es.uclm.Nester.domain.Payment.SimulatedResult;
+
+@Service
+<span class="fc" id="L12">public class SimulatedPaymentGateway {</span>
+
+    private static final String APPROVED_TEST_CARD = &quot;0000000000000001&quot;;
+    private static final String DECLINED_TEST_CARD = &quot;0000000000000002&quot;;
+    private static final String APPROVED_PAYPAL_EMAIL = &quot;aprobado@nester.test&quot;;
+    private static final String DECLINED_PAYPAL_EMAIL = &quot;rechazado@nester.test&quot;;
+
+    public SimulatedResult process(
+            Method method,
+            String cardholder,
+            String cardNumber,
+            String cardExpiry,
+            String cardSecurityCode,
+            String paypalEmail) {
+<span class="nc bnc" id="L26" title="All 2 branches missed.">        if (method == null) {</span>
+<span class="nc" id="L27">            throw new PaymentDataValidationException(&quot;Selecciona un método de pago.&quot;);</span>
+        }
+
+<span class="nc bnc" id="L30" title="All 2 branches missed.">        if (method == Method.PAYPAL) {</span>
+<span class="nc" id="L31">            return processPayPal(paypalEmail);</span>
+        }
+
+<span class="nc" id="L34">        validateCardDetails(cardholder, cardNumber, cardExpiry, cardSecurityCode);</span>
+<span class="nc" id="L35">        String normalizedCardNumber = cardNumber.replaceAll(&quot;\\s&quot;, &quot;&quot;);</span>
+<span class="nc bnc" id="L36" title="All 2 branches missed.">        if (APPROVED_TEST_CARD.equals(normalizedCardNumber)) {</span>
+<span class="nc" id="L37">            return SimulatedResult.APROBADO;</span>
+        }
+<span class="nc bnc" id="L39" title="All 2 branches missed.">        if (DECLINED_TEST_CARD.equals(normalizedCardNumber)) {</span>
+<span class="nc" id="L40">            return SimulatedResult.FALLIDO;</span>
+        }
+
+<span class="nc" id="L43">        throw new PaymentDataValidationException(</span>
+                &quot;Usa uno de los números de tarjeta ficticios indicados en el formulario.&quot;);
+    }
+
+    private SimulatedResult processPayPal(String paypalEmail) {
+<span class="nc bnc" id="L48" title="All 2 branches missed.">        String normalizedEmail = paypalEmail == null</span>
+<span class="nc" id="L49">                ? &quot;&quot;</span>
+<span class="nc" id="L50">                : paypalEmail.trim().toLowerCase(Locale.ROOT);</span>
+
+<span class="nc bnc" id="L52" title="All 2 branches missed.">        if (APPROVED_PAYPAL_EMAIL.equals(normalizedEmail)) {</span>
+<span class="nc" id="L53">            return SimulatedResult.APROBADO;</span>
+        }
+<span class="nc bnc" id="L55" title="All 2 branches missed.">        if (DECLINED_PAYPAL_EMAIL.equals(normalizedEmail)) {</span>
+<span class="nc" id="L56">            return SimulatedResult.FALLIDO;</span>
+        }
+
+<span class="nc" id="L59">        throw new PaymentDataValidationException(</span>
+                &quot;Usa uno de los correos PayPal ficticios indicados en el formulario.&quot;);
+    }
+
+    private void validateCardDetails(
+            String cardholder,
+            String cardNumber,
+            String cardExpiry,
+            String cardSecurityCode) {
+<span class="nc bnc" id="L68" title="All 4 branches missed.">        if (cardholder == null || cardholder.isBlank()) {</span>
+<span class="nc" id="L69">            throw new PaymentDataValidationException(</span>
+                    &quot;Introduce el nombre ficticio del titular de la tarjeta.&quot;);
+        }
+
+<span class="nc bnc" id="L73" title="All 2 branches missed.">        String normalizedCardNumber = cardNumber == null</span>
+<span class="nc" id="L74">                ? &quot;&quot;</span>
+<span class="nc" id="L75">                : cardNumber.replaceAll(&quot;\\s&quot;, &quot;&quot;);</span>
+<span class="nc bnc" id="L76" title="All 2 branches missed.">        if (!normalizedCardNumber.matches(&quot;\\d{16}&quot;)) {</span>
+<span class="nc" id="L77">            throw new PaymentDataValidationException(</span>
+                    &quot;El número de tarjeta de prueba debe tener 16 dígitos.&quot;);
+        }
+
+<span class="nc bnc" id="L81" title="All 4 branches missed.">        if (cardExpiry == null || cardExpiry.isBlank()) {</span>
+<span class="nc" id="L82">            throw new PaymentDataValidationException(</span>
+                    &quot;Introduce la fecha de caducidad de prueba.&quot;);
+        }
+
+<span class="nc bnc" id="L86" title="All 2 branches missed.">        if (!cardExpiry.matches(&quot;(0[1-9]|1[0-2])/[0-9]{2}&quot;)) {</span>
+<span class="nc" id="L87">            throw new PaymentDataValidationException(</span>
+                    &quot;La fecha de caducidad debe tener el formato MM/AA, por ejemplo 08/28.&quot;);
+        }
+
+<span class="nc" id="L91">        int month = Integer.parseInt(cardExpiry.substring(0, 2));</span>
+<span class="nc" id="L92">        int year = 2000 + Integer.parseInt(cardExpiry.substring(3, 5));</span>
+<span class="nc" id="L93">        YearMonth expiry = YearMonth.of(year, month);</span>
+<span class="nc bnc" id="L94" title="All 2 branches missed.">        if (expiry.isBefore(YearMonth.now())) {</span>
+<span class="nc" id="L95">            throw new PaymentDataValidationException(</span>
+                    &quot;La fecha de caducidad de prueba debe ser actual o futura.&quot;);
+        }
+
+<span class="nc bnc" id="L99" title="All 2 branches missed.">        if (cardSecurityCode == null</span>
+<span class="nc bnc" id="L100" title="All 2 branches missed.">                || !cardSecurityCode.matches(&quot;\\d{3}&quot;)) {</span>
+<span class="nc" id="L101">            throw new PaymentDataValidationException(</span>
+                    &quot;El código de seguridad de prueba debe tener tres dígitos.&quot;);
+        }
+<span class="nc" id="L104">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

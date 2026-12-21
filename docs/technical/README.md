@@ -103,6 +103,14 @@ Nester comprueba la contraseña mediante BCrypt y envía un código de seis cifr
 
 El código caduca a los cinco minutos. Tras cinco intentos fallidos hay que volver a introducir el correo y la contraseña. El reenvío conserva los intentos restantes. El servicio `EmailLoginService` guarda un HMAC del código en la tabla `email_login_challenges` y mantiene la clave en la memoria del proceso.
 
+## Detalle de notificaciones
+
+El enlace **Ver notificación en Nester** del correo abre `GET /notificaciones/{notificationId}`. Spring Security permite que esa petición llegue al controlador antes de iniciar sesión. Si el usuario aún no ha entrado, el controlador guarda el identificador de la notificación en la sesión y redirige a `/login`. Al validar el código de correo, se consume el identificador y se vuelve al detalle. Si no había una notificación pendiente, se vuelve al inicio.
+
+El servicio busca la notificación por identificador y destinatario. El controlador devuelve un 404 si no existe o pertenece a otra cuenta. Cuando la encuentra, el servicio guarda el estado de lectura en la misma transacción y la vista muestra **Leída** con el contador de la cabecera actualizado. El listado y el formulario para marcar como leída requieren una sesión autenticada.
+
+Para comprobar el recorrido en local, crea una solicitud de alquiler con una cuenta de inquilino y abre el correo que recibe el propietario. Sigue el enlace en una ventana sin sesión, introduce las credenciales del propietario y verifica el código recibido en esa misma ventana. Comprueba que ves el mensaje de la solicitud, que figura como **Leída** y que ese estado se conserva al volver al listado.
+
 ## Recuperación de contraseña
 
 | Ruta | Comportamiento |

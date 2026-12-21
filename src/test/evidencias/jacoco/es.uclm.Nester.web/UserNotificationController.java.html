@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserNotificationController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">es.uclm.Nester.web</a> &gt; <span class="el_source">UserNotificationController.java</span></div><h1>UserNotificationController.java</h1><pre class="source lang-java linenums">package es.uclm.Nester.web;
+
+import java.util.List;
+
+import jakarta.servlet.http.HttpSession;
+
+import org.springframework.http.HttpStatus;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import es.uclm.Nester.domain.User;
+import es.uclm.Nester.domain.UserNotification;
+import es.uclm.Nester.service.UserNotificationService;
+import es.uclm.Nester.service.AuthenticatedUserService;
+
+@Controller
+public class UserNotificationController {
+
+    static final String PENDING_NOTIFICATION_ID = &quot;pendingNotificationId&quot;;
+
+    private final UserNotificationService notificationService;
+    private final AuthenticatedUserService authenticatedUserService;
+
+    public UserNotificationController(
+            UserNotificationService notificationService,
+<span class="fc" id="L32">            AuthenticatedUserService authenticatedUserService) {</span>
+<span class="fc" id="L33">        this.notificationService = notificationService;</span>
+<span class="fc" id="L34">        this.authenticatedUserService = authenticatedUserService;</span>
+<span class="fc" id="L35">    }</span>
+
+    @GetMapping(&quot;/notificaciones&quot;)
+    public String showNotifications(
+            HttpSession session,
+            Model model) {
+<span class="nc" id="L41">        User user = authenticatedUserService.findUser(session).orElse(null);</span>
+<span class="nc bnc" id="L42" title="All 2 branches missed.">        if (user == null) {</span>
+<span class="nc" id="L43">            return &quot;redirect:/login&quot;;</span>
+        }
+
+<span class="nc" id="L46">        return renderNotifications(notificationService.getNotificationsFor(user), model);</span>
+    }
+
+    @GetMapping(&quot;/notificaciones/{notificationId}&quot;)
+    public String showNotification(
+            @PathVariable Long notificationId,
+            HttpSession session,
+            Model model) {
+<span class="fc" id="L54">        User user = authenticatedUserService.findUser(session).orElse(null);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (user == null) {</span>
+<span class="fc" id="L56">            session.setAttribute(PENDING_NOTIFICATION_ID, notificationId);</span>
+<span class="fc" id="L57">            return &quot;redirect:/login&quot;;</span>
+        }
+
+<span class="fc" id="L60">        UserNotification notification = notificationService.openForRecipient(notificationId, user)</span>
+<span class="fc" id="L61">                .orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND));</span>
+<span class="fc" id="L62">        model.addAttribute(&quot;detalleNotificacion&quot;, true);</span>
+<span class="fc" id="L63">        model.addAttribute(&quot;notificacionesNoLeidas&quot;, notificationService.countUnreadFor(user));</span>
+<span class="fc" id="L64">        return renderNotifications(List.of(notification), model);</span>
+    }
+
+    private String renderNotifications(List&lt;UserNotification&gt; notificaciones, Model model) {
+<span class="fc" id="L68">        model.addAttribute(&quot;notificaciones&quot;, notificaciones);</span>
+<span class="fc" id="L69">        model.addAttribute(</span>
+                &quot;tiempoRestantePorSolicitud&quot;,
+<span class="fc" id="L71">                PaymentDeadlineCountdown.secondsRemaining(</span>
+<span class="fc" id="L72">                        notificaciones.stream()</span>
+<span class="fc" id="L73">                                .map(UserNotification::getRentalRequest)</span>
+<span class="fc" id="L74">                                .toList()));</span>
+
+<span class="fc" id="L76">        return &quot;notificaciones&quot;;</span>
+    }
+
+    @PostMapping(&quot;/notificaciones/{notificationId}/leer&quot;)
+    public String markAsRead(
+            @PathVariable Long notificationId,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+<span class="nc" id="L84">        User user = authenticatedUserService.findUser(session).orElse(null);</span>
+<span class="nc bnc" id="L85" title="All 2 branches missed.">        if (user == null) {</span>
+<span class="nc" id="L86">            return &quot;redirect:/login&quot;;</span>
+        }
+
+        try {
+<span class="nc" id="L90">            notificationService.markAsRead(notificationId, user);</span>
+<span class="nc" id="L91">        } catch (IllegalArgumentException exception) {</span>
+<span class="nc" id="L92">            redirectAttributes.addFlashAttribute(</span>
+                    &quot;error&quot;,
+<span class="nc" id="L94">                    exception.getMessage());</span>
+<span class="nc" id="L95">        }</span>
+
+<span class="nc" id="L97">        return &quot;redirect:/notificaciones&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

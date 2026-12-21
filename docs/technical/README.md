@@ -51,6 +51,10 @@ Al describir la seguridad, distinguir estas comprobaciones manuales de una polí
 - Pago simulado: `/pagos/{requestId}`.
 - Gestión de solicitudes del propietario: `/propietario/solicitudes`.
 
+Una vivienda también puede incluir habitaciones ofertables de forma independiente. Cada `PropertyRoom` pertenece a una vivienda y define su nombre, capacidad y precio por noche. Las solicitudes se asocian a una habitación concreta o a la vivienda completa; una reserva de vivienda completa ocupa todas sus habitaciones durante las fechas aprobadas.
+
+## Flujo y capas
+
 Consultar los controladores para el comportamiento vigente. Actualizar esta lista si cambian rutas o permisos.
 
 ## Ejecución

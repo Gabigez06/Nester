@@ -32,6 +32,25 @@ public class PropertyController {
         this.authenticatedUserService = authenticatedUserService;
     }
 
+    @GetMapping("/propietario/propiedades")
+    public String mostrarMisPropiedades(HttpSession session, Model model) {
+        User propietario = authenticatedUserService.findUser(session).orElse(null);
+
+        if (propietario == null) {
+            return "redirect:/login";
+        }
+
+        if (propietario.getRole() != UserRole.PROPIETARIO) {
+            return "redirect:/";
+        }
+
+        model.addAttribute(
+                "inmuebles",
+                propertyService.getPropertiesForOwner(propietario));
+
+        return "propiedades-propietario";
+    }
+
     @GetMapping("/propiedades/nueva")
     public String mostrarFormulario(HttpSession session, Model model) {
         User usuario = authenticatedUserService.findUser(session).orElse(null);

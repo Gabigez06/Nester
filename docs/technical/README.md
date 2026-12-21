@@ -136,6 +136,8 @@ H2 funciona en memoria y sus datos se pierden al detener la aplicación. La conf
 - Consulta de periodos ocupados: `/api/propiedades/{propertyId}/fechas-ocupadas`.
 - Pago simulado: `/pagos/{requestId}`.
 - Gestión de solicitudes del propietario: `/propietario/solicitudes`.
+- Catálogo público de inmuebles: `GET /lista`, muestra los inmuebles publicados.
+- Inmuebles del propietario: `GET /propietario/propiedades`, muestra solo los inmuebles del propietario autenticado.
 
 Una vivienda también puede incluir habitaciones ofertables de forma independiente. Cada `PropertyRoom` pertenece a una vivienda y define su nombre, capacidad y precio por noche. Las solicitudes se asocian a una habitación concreta o a la vivienda completa; una reserva de vivienda completa ocupa todas sus habitaciones durante las fechas aprobadas.
 

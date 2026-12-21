@@ -50,3 +50,10 @@ Este documento recoge los usos relevantes de inteligencia artificial realizados 
 - **Herramienta utilizada:** Asistente de IA (Codex).
 - **Qué se revisó y adaptó:** Se añadió la opción de reserva inmediata al modelo `Property` y al formulario de publicación. Se incorporaron validaciones para que solo un inquilino pueda reservar propiedades habilitadas, con fechas disponibles y dentro de la capacidad permitida. La reserva se guarda como pendiente de pago y se muestra en «Mis reservas», manteniendo el flujo existente de solicitudes con aprobación del propietario. No se modificó el procesamiento del pago.
 - **Verificación:** Revisión del código, las rutas y las validaciones. Queda pendiente la prueba manual local del flujo completo.
+
+## Implementación del Panel «Mis propiedades» del propietario (Issue #109)
+
+- **Tarea delegada:** Implementación de un panel donde cada propietario pueda consultar sus inmuebles publicados.
+- **Herramienta utilizada:** Asistente de IA (Codex).
+- **Qué se revisó y adaptó:** Se añadió la consulta de inmuebles por propietario, la validación del rol, la ruta protegida `/propietario/propiedades` y una vista con el estilo de las tarjetas de inmuebles. Se actualizó el enlace «Mis propiedades» del inicio. `/lista` se mantiene como catálogo público.
+- **Verificación:** `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS` y 14 pruebas aprobadas. Queda pendiente comprobar manualmente el acceso de propietario e inquilino.

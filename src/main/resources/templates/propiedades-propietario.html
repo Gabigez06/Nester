@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mis propiedades - Nester</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css">
+</head>
+<body>
+    <header th:replace="~{fragments/cabecera :: cabecera}"></header>
+
+    <main class="pagina-lista">
+        <h1>Mis propiedades publicadas</h1>
+
+        <p th:if="${#lists.isEmpty(inmuebles)}">
+            Todavía no has publicado ninguna propiedad.
+        </p>
+
+        <p>
+            <a class="boton" th:href="@{/propiedades/nueva}">
+                Publicar una propiedad
+            </a>
+        </p>
+
+        <section class="inmuebles lista-inmuebles"
+                 th:unless="${#lists.isEmpty(inmuebles)}">
+            <details class="tarjeta-inmueble"
+                     th:each="inmueble : ${inmuebles}">
+                <summary>
+                    <div class="resumen-cabecera">
+                        <div>
+                            <h3 th:text="${inmueble.title}">Título</h3>
+                            <p class="ubicacion"
+                               th:text="|${inmueble.city}, ${inmueble.country}|">
+                                Ciudad, país
+                            </p>
+                        </div>
+
+                        <p class="precio">
+                            <strong th:text="|${inmueble.pricePerNight} €|">80 €</strong>
+                            <span>por noche</span>
+                        </p>
+                    </div>
+
+                    <div class="resumen-datos">
+                        <span th:text="|Hasta ${inmueble.guestCapacity} huéspedes|">
+                            Capacidad
+                        </span>
+                        <span th:text="${inmueble.type}">Tipo</span>
+                    </div>
+                </summary>
+
+                <div class="detalles-inmueble">
+                    <p>
+                        <strong>Descripción:</strong>
+                        <span th:text="${inmueble.description}">Descripción</span>
+                    </p>
+                    <p>
+                        <strong>Dirección:</strong>
+                        <span th:text="${inmueble.address}">Dirección</span>
+                    </p>
+                    <p>
+                        <strong>Código postal:</strong>
+                        <span th:text="${inmueble.postalCode}">Código postal</span>
+                    </p>
+                    <p>
+                        <strong>Habitaciones:</strong>
+                        <span th:text="${inmueble.bedrooms}">0</span>
+                    </p>
+                    <p>
+                        <strong>Camas:</strong>
+                        <span th:text="${inmueble.beds}">0</span>
+                    </p>
+                    <p>
+                        <strong>Baños:</strong>
+                        <span th:text="${inmueble.bathrooms}">0</span>
+                    </p>
+                    <p>
+                        <strong>Complementos:</strong>
+                        <span th:if="${#sets.isEmpty(inmueble.complements)}">
+                            Ninguno
+                        </span>
+                        <span th:unless="${#sets.isEmpty(inmueble.complements)}"
+                              th:text="${#strings.setJoin(inmueble.complements, ', ')}">
+                        </span>
+                    </p>
+                </div>
+            </details>
+        </section>
+    </main>
+</body>
+</html>

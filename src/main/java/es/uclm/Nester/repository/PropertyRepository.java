@@ -35,6 +35,8 @@ public interface PropertyRepository extends JpaRepository<Property, Long> {
             @Param("complements") Set<Property.Complement> complements,
             @Param("complementCount") long complementCount);
 
+    List<Property> findByOwnerId(Long ownerId);
+
     default List<Property> buscarAlojamiento(
             String destino,
             Property.PropertyType type) {

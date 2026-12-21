@@ -12,10 +12,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.uclm.Nester.domain.Property;
 import es.uclm.Nester.domain.PropertyRoom;
+import es.uclm.Nester.domain.Payment;
 import es.uclm.Nester.domain.RentalRequest;
 import es.uclm.Nester.domain.RentalRequest.Status;
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.User.UserRole;
+import es.uclm.Nester.repository.PaymentRepository;
 import es.uclm.Nester.repository.PropertyRepository;
 import es.uclm.Nester.repository.PropertyRoomRepository;
 import es.uclm.Nester.repository.RentalRequestRepository;
@@ -31,16 +33,19 @@ public class RentalRequestService {
     private final RentalRequestRepository rentalRequestRepository;
     private final PropertyRepository propertyRepository;
     private final PropertyRoomRepository propertyRoomRepository;
+    private final PaymentRepository paymentRepository;
     private final UserNotificationService userNotificationService;
 
     public RentalRequestService(
             RentalRequestRepository rentalRequestRepository,
             PropertyRepository propertyRepository,
             PropertyRoomRepository propertyRoomRepository,
+            PaymentRepository paymentRepository,
             UserNotificationService userNotificationService) {
         this.rentalRequestRepository = rentalRequestRepository;
         this.propertyRepository = propertyRepository;
         this.propertyRoomRepository = propertyRoomRepository;
+        this.paymentRepository = paymentRepository;
         this.userNotificationService = userNotificationService;
     }
 
@@ -347,9 +352,11 @@ public RentalRequest cancelRental(Long requestId, User tenant) {
                 "Esta reserva no pertenece a tu cuenta.");
     }
 
-    if (request.getStatus() != Status.PENDIENTE_PAGO) {
+    Status requestStatus = request.getStatus();
+    if (requestStatus != Status.PENDIENTE_PAGO
+            && requestStatus != Status.CONFIRMADA) {
         throw new IllegalArgumentException(
-                "Solo se pueden cancelar solicitudes aprobadas que todavía no se han pagado.");
+                "Solo se pueden cancelar reservas pendientes o confirmadas.");
     }
 
     if (!request.getCheckIn().isAfter(LocalDate.now())) {
@@ -357,9 +364,29 @@ public RentalRequest cancelRental(Long requestId, User tenant) {
                 "Solo se puede cancelar antes del día de entrada.");
     }
 
-    request.cancelBeforePayment();
+    Payment refundedPayment = null;
+    if (requestStatus == Status.CONFIRMADA) {
+        refundedPayment = paymentRepository.findByRentalRequestId(requestId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No se ha encontrado el pago de esta reserva."));
+        if (refundedPayment.getStatus() != Payment.Status.COMPLETADO) {
+            throw new IllegalArgumentException(
+                    "Solo se puede reembolsar un pago completado.");
+        }
+        refundedPayment.refund();
+        paymentRepository.save(refundedPayment);
+        request.cancelAfterPayment();
+    } else {
+        request.cancelBeforePayment();
+    }
+
     RentalRequest savedRequest = rentalRequestRepository.save(request);
     userNotificationService.notifyOwnerOfCancellation(savedRequest);
+    if (refundedPayment != null) {
+        userNotificationService.notifyTenantOfRefund(
+                savedRequest,
+                refundedPayment.getAmount());
+    }
 
     return savedRequest;
 

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PropertyRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">es.uclm.Nester.repository</a> &gt; <span class="el_source">PropertyRepository.java</span></div><h1>PropertyRepository.java</h1><pre class="source lang-java linenums">package es.uclm.Nester.repository;
+
+import java.util.List;
+import java.util.Set;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import es.uclm.Nester.domain.Property;
+
+public interface PropertyRepository extends JpaRepository&lt;Property, Long&gt; {
+
+    @Query(&quot;&quot;&quot;
+            SELECT p FROM Property p
+            WHERE (:destino IS NULL
+                    OR LOWER(p.city) LIKE LOWER(CONCAT('%', :destino, '%')) ESCAPE '!'
+                    OR LOWER(p.country) LIKE LOWER(CONCAT('%', :destino, '%')) ESCAPE '!'
+                    OR LOWER(p.title) LIKE LOWER(CONCAT('%', :destino, '%')) ESCAPE '!')
+              AND (:type IS NULL OR p.type = :type)
+              AND p.bookingMode IN :bookingModes
+              AND (:politicaCancelacion IS NULL
+                    OR p.politicaCancelacion = :politicaCancelacion)
+              AND (:complementCount = 0 OR
+                    (SELECT COUNT(c)
+                     FROM Property p2 JOIN p2.complements c
+                     WHERE p2.id = p.id AND c IN :complements) = :complementCount)
+            &quot;&quot;&quot;)
+    List&lt;Property&gt; buscarAlojamiento(
+            @Param(&quot;destino&quot;) String destino,
+            @Param(&quot;type&quot;) Property.PropertyType type,
+            @Param(&quot;bookingModes&quot;) Set&lt;Property.BookingMode&gt; bookingModes,
+            @Param(&quot;politicaCancelacion&quot;)
+                    Property.PoliticaCancelacion politicaCancelacion,
+            @Param(&quot;complements&quot;) Set&lt;Property.Complement&gt; complements,
+            @Param(&quot;complementCount&quot;) long complementCount);
+
+    default List&lt;Property&gt; buscarAlojamiento(
+            String destino,
+            Property.PropertyType type) {
+<span class="nc" id="L41">        return buscarAlojamiento(</span>
+                destino,
+                type,
+<span class="nc" id="L44">                java.util.EnumSet.allOf(Property.BookingMode.class),</span>
+                null,
+<span class="nc" id="L46">                java.util.EnumSet.allOf(Property.Complement.class),</span>
+                0);
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

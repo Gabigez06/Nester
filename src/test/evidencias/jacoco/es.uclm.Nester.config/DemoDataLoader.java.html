@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DemoDataLoader.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">es.uclm.Nester.config</a> &gt; <span class="el_source">DemoDataLoader.java</span></div><h1>DemoDataLoader.java</h1><pre class="source lang-java linenums">package es.uclm.Nester.config;
+
+import java.math.BigDecimal;
+import java.util.Set;
+
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+
+import es.uclm.Nester.domain.Property;
+import es.uclm.Nester.domain.User;
+import es.uclm.Nester.domain.User.UserRole;
+import es.uclm.Nester.repository.PropertyRepository;
+import es.uclm.Nester.repository.UserRepository;
+
+@Component
+@Profile(&quot;dev&quot;)
+public class DemoDataLoader implements CommandLineRunner {
+
+    private final PropertyRepository propertyRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public DemoDataLoader(
+            PropertyRepository propertyRepository,
+            UserRepository userRepository,
+<span class="nc" id="L28">            PasswordEncoder passwordEncoder) {</span>
+<span class="nc" id="L29">        this.propertyRepository = propertyRepository;</span>
+<span class="nc" id="L30">        this.userRepository = userRepository;</span>
+<span class="nc" id="L31">        this.passwordEncoder = passwordEncoder;</span>
+<span class="nc" id="L32">    }</span>
+
+    @Override
+    public void run(String... args) {
+<span class="nc" id="L36">        User owner = userRepository.findByEmail(&quot;propietario@gmail.com&quot;)</span>
+<span class="nc" id="L37">                .orElseGet(() -&gt; userRepository.save(new User(</span>
+                        &quot;Propietario&quot;,
+                        &quot;Demo&quot;,
+                        &quot;propietario@gmail.com&quot;,
+                        &quot;600123456&quot;,
+<span class="nc" id="L42">                        passwordEncoder.encode(&quot;propietario&quot;),</span>
+                        UserRole.PROPIETARIO)));
+
+<span class="nc" id="L45">        userRepository.findByEmail(&quot;usuario@gmail.com&quot;)</span>
+<span class="nc" id="L46">                .orElseGet(() -&gt; userRepository.save(new User(</span>
+                        &quot;Usuario&quot;,
+                        &quot;Demo&quot;,
+                        &quot;usuario@gmail.com&quot;,
+                        &quot;600654321&quot;,
+<span class="nc" id="L51">                        passwordEncoder.encode(&quot;usuario&quot;),</span>
+                        UserRole.INQUILINO)));
+
+<span class="nc bnc" id="L54" title="All 2 branches missed.">        if (propertyRepository.count() &gt; 0) {</span>
+<span class="nc" id="L55">            return;</span>
+        }
+
+<span class="nc" id="L58">        Property property = new Property(</span>
+                &quot;Apartamento luminoso en el centro&quot;,
+                &quot;España&quot;,
+                &quot;Toledo&quot;,
+                &quot;45001&quot;,
+                &quot;Calle Mayor, 10&quot;,
+                Property.PropertyType.PISO,
+                2,
+                3,
+                1,
+                4,
+<span class="nc" id="L69">                Set.of(Property.Complement.WIFI, Property.Complement.LAVADORA),</span>
+                &quot;Apartamento de demostración, cómodo y bien situado.&quot;,
+                new BigDecimal(&quot;85.00&quot;),
+                owner,
+                Property.BookingMode.BOTH);
+
+<span class="nc" id="L75">        propertyRepository.save(property);</span>
+<span class="nc" id="L76">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

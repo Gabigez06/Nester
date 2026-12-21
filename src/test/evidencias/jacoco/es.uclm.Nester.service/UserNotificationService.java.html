@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserNotificationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">es.uclm.Nester.service</a> &gt; <span class="el_source">UserNotificationService.java</span></div><h1>UserNotificationService.java</h1><pre class="source lang-java linenums">package es.uclm.Nester.service;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import es.uclm.Nester.domain.RentalRequest;
+import es.uclm.Nester.domain.RentalRequest.Status;
+import es.uclm.Nester.domain.User;
+import es.uclm.Nester.domain.UserNotification;
+import es.uclm.Nester.domain.UserNotification.Type;
+import es.uclm.Nester.repository.UserNotificationRepository;
+import es.uclm.Nester.service.RentalNotificationEmailService.Notice;
+
+@Service
+public class UserNotificationService {
+
+    private final UserNotificationRepository notificationRepository;
+    private final ApplicationEventPublisher events;
+
+    public UserNotificationService(
+            UserNotificationRepository notificationRepository,
+<span class="fc" id="L28">            ApplicationEventPublisher events) {</span>
+<span class="fc" id="L29">        this.notificationRepository = notificationRepository;</span>
+<span class="fc" id="L30">        this.events = events;</span>
+<span class="fc" id="L31">    }</span>
+
+    public void notifyOwnerOfRequest(RentalRequest request) {
+<span class="nc" id="L34">        User owner = request.getProperty().getOwner();</span>
+
+<span class="nc" id="L36">        String message = request.getTenant().getName()</span>
+                + &quot; ha solicitado alquilar &quot;
+<span class="nc" id="L38">                + getRequestedUnit(request)</span>
+                + &quot; de &quot;
+<span class="nc" id="L40">                + request.getProperty().getTitle()</span>
+                + &quot;.&quot;;
+
+<span class="nc" id="L43">        saveAndSend(new UserNotification(owner, request, Type.SOLICITUD_RECIBIDA, message),</span>
+                &quot;Nueva solicitud de alquiler en Nester&quot;);
+<span class="nc" id="L45">    }</span>
+
+    public void notifyTenantOfDecision(RentalRequest request) {
+        Type type;
+        String message;
+
+<span class="nc bnc" id="L51" title="All 2 branches missed.">        if (request.getStatus() == Status.PENDIENTE_PAGO) {</span>
+<span class="nc" id="L52">            type = Type.SOLICITUD_APROBADA;</span>
+<span class="nc" id="L53">            message = &quot;El propietario ha aprobado tu solicitud para &quot;</span>
+<span class="nc" id="L54">                    + getRequestedUnit(request)</span>
+                    + &quot; de &quot;
+<span class="nc" id="L56">                    + request.getProperty().getTitle()</span>
+                    + &quot;. Completa el pago para confirmar la reserva.&quot;;
+<span class="nc bnc" id="L58" title="All 2 branches missed.">        } else if (request.getStatus() == Status.RECHAZADA) {</span>
+<span class="nc" id="L59">            type = Type.SOLICITUD_RECHAZADA;</span>
+<span class="nc" id="L60">            message = &quot;El propietario ha rechazado tu solicitud para &quot;</span>
+<span class="nc" id="L61">                    + getRequestedUnit(request)</span>
+                    + &quot; de &quot;
+<span class="nc" id="L63">                    + request.getProperty().getTitle()</span>
+                    + &quot;.&quot;;
+        } else {
+<span class="nc" id="L66">            throw new IllegalArgumentException(</span>
+                    &quot;La solicitud todavía no tiene una decisión.&quot;);
+        }
+
+<span class="nc" id="L70">        UserNotification notification = new UserNotification(request.getTenant(), request, type, message);</span>
+<span class="nc bnc" id="L71" title="All 2 branches missed.">        if (type == Type.SOLICITUD_APROBADA) {</span>
+<span class="nc" id="L72">            saveAndSend(notification, &quot;Solicitud de alquiler aceptada en Nester&quot;);</span>
+        } else {
+<span class="nc" id="L74">            notificationRepository.save(notification);</span>
+        }
+<span class="nc" id="L76">    }</span>
+
+    public void notifyOfConfirmation(RentalRequest request) {
+<span class="nc" id="L79">        String unit = getRequestedUnit(request) + &quot; de &quot; + request.getProperty().getTitle();</span>
+<span class="nc" id="L80">        String subject = &quot;Reserva confirmada en Nester&quot;;</span>
+<span class="nc" id="L81">        saveAndSend(new UserNotification(</span>
+<span class="nc" id="L82">                request.getProperty().getOwner(),</span>
+                request,
+                Type.RESERVA_CONFIRMADA,
+<span class="nc" id="L85">                request.getTenant().getName() + &quot; ha confirmado su reserva de &quot; + unit + &quot;.&quot;),</span>
+                subject);
+<span class="nc" id="L87">        saveAndSend(new UserNotification(</span>
+<span class="nc" id="L88">                request.getTenant(),</span>
+                request,
+                Type.RESERVA_CONFIRMADA,
+                &quot;Tu reserva de &quot; + unit + &quot; está confirmada.&quot;),
+                subject);
+<span class="nc" id="L93">    }</span>
+
+    private void saveAndSend(UserNotification notification, String subject) {
+<span class="nc" id="L96">        UserNotification saved = notificationRepository.save(notification);</span>
+<span class="nc" id="L97">        RentalRequest request = saved.getRentalRequest();</span>
+<span class="nc" id="L98">        events.publishEvent(new Notice(</span>
+<span class="nc" id="L99">                saved.getId(),</span>
+<span class="nc" id="L100">                saved.getRecipient().getEmail(),</span>
+                subject,
+<span class="nc" id="L102">                saved.getMessage(),</span>
+<span class="nc" id="L103">                saved.getCreatedAt(),</span>
+<span class="nc" id="L104">                request.getStatus(),</span>
+<span class="nc" id="L105">                request.getCheckIn(),</span>
+<span class="nc" id="L106">                request.getCheckOut(),</span>
+<span class="nc" id="L107">                request.getPaymentDeadline()));</span>
+<span class="nc" id="L108">    }</span>
+
+    public void notifyOwnerOfConfirmedReservation(RentalRequest request) {
+<span class="nc" id="L111">        User owner = request.getProperty().getOwner();</span>
+
+<span class="nc" id="L113">        String message = request.getTenant().getName()</span>
+                + &quot; ha confirmado la reserva de &quot;
+<span class="nc" id="L115">                + getRequestedUnit(request)</span>
+                + &quot; de &quot;
+<span class="nc" id="L117">                + request.getProperty().getTitle()</span>
+                + &quot;.&quot;;
+
+<span class="nc" id="L120">        notificationRepository.save(new UserNotification(</span>
+                owner,
+                request,
+                Type.RESERVA_CONFIRMADA,
+                message));
+<span class="nc" id="L125">    }</span>
+
+    public void notifyOwnerOfCancellation(RentalRequest request) {
+<span class="nc" id="L128">        User owner = request.getProperty().getOwner();</span>
+
+<span class="nc" id="L130">        String message = request.getTenant().getName()</span>
+                + &quot; ha cancelado la reserva de &quot;
+<span class="nc" id="L132">                + getRequestedUnit(request)</span>
+                + &quot; de &quot;
+<span class="nc" id="L134">                + request.getProperty().getTitle()</span>
+                + &quot;.&quot;;
+
+<span class="nc" id="L137">        notificationRepository.save(new UserNotification(</span>
+                owner,
+                request,
+                Type.RESERVA_CANCELADA,
+                message));
+<span class="nc" id="L142">    }</span>
+
+    public void notifyTenantOfRefund(
+            RentalRequest request,
+            BigDecimal amount) {
+<span class="nc" id="L147">        String message = &quot;Se ha cancelado tu reserva de &quot;</span>
+<span class="nc" id="L148">                + getRequestedUnit(request)</span>
+                + &quot; de &quot;
+<span class="nc" id="L150">                + request.getProperty().getTitle()</span>
+                + &quot;. Se ha registrado un reembolso simulado de &quot;
+                + amount
+                + &quot; €.&quot;;
+
+<span class="nc" id="L155">        notificationRepository.save(new UserNotification(</span>
+<span class="nc" id="L156">                request.getTenant(),</span>
+                request,
+                Type.REEMBOLSO_REALIZADO,
+                message));
+<span class="nc" id="L160">    }</span>
+
+    private String getRequestedUnit(RentalRequest request) {
+<span class="nc bnc" id="L163" title="All 2 branches missed.">        return request.getRoom() == null</span>
+<span class="nc" id="L164">                ? &quot;la vivienda completa&quot;</span>
+<span class="nc" id="L165">                : &quot;la habitación &quot; + request.getRoom().getName();</span>
+    }
+
+    public void notifyTenantOfPaymentExpiration(RentalRequest request) {
+<span class="nc" id="L169">        String message = &quot;La solicitud para &quot;</span>
+<span class="nc" id="L170">                + request.getProperty().getTitle()</span>
+                + &quot; se ha cancelado automáticamente porque el plazo de tres días para pagar ha vencido.&quot;;
+
+<span class="nc" id="L173">        notificationRepository.save(new UserNotification(</span>
+<span class="nc" id="L174">                request.getTenant(),</span>
+                request,
+                Type.PAGO_CADUCADO,
+                message));
+<span class="nc" id="L178">    }</span>
+
+    public List&lt;UserNotification&gt; getNotificationsFor(User recipient) {
+<span class="nc" id="L181">        return notificationRepository</span>
+<span class="nc" id="L182">                .findByRecipientIdOrderByCreatedAtDesc(recipient.getId());</span>
+    }
+
+    @Transactional
+    public Optional&lt;UserNotification&gt; openForRecipient(Long notificationId, User recipient) {
+<span class="fc" id="L187">        Optional&lt;UserNotification&gt; notification =</span>
+<span class="fc" id="L188">                notificationRepository.findByIdAndRecipientId(notificationId, recipient.getId());</span>
+<span class="fc" id="L189">        notification.ifPresent(UserNotification::markAsRead);</span>
+<span class="fc" id="L190">        return notification;</span>
+    }
+
+    public long countUnreadFor(User recipient) {
+<span class="fc" id="L194">        return notificationRepository</span>
+<span class="fc" id="L195">                .countByRecipientIdAndReadFalse(recipient.getId());</span>
+    }
+
+    public void markAsRead(Long notificationId, User recipient) {
+<span class="nc" id="L199">        UserNotification notification = notificationRepository</span>
+<span class="nc" id="L200">                .findById(notificationId)</span>
+<span class="nc" id="L201">                .orElseThrow(() -&gt; new IllegalArgumentException(</span>
+                        &quot;No se ha encontrado la notificación.&quot;));
+
+<span class="nc bnc" id="L204" title="All 2 branches missed.">        if (!Objects.equals(</span>
+<span class="nc" id="L205">                notification.getRecipient().getId(),</span>
+<span class="nc" id="L206">                recipient.getId())) {</span>
+<span class="nc" id="L207">            throw new IllegalArgumentException(</span>
+                    &quot;No puedes modificar la notificación de otro usuario.&quot;);
+        }
+
+<span class="nc" id="L211">        notification.markAsRead();</span>
+<span class="nc" id="L212">        notificationRepository.save(notification);</span>
+<span class="nc" id="L213">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

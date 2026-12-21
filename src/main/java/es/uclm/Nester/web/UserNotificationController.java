@@ -57,9 +57,10 @@ public class UserNotificationController {
             return "redirect:/login";
         }
 
-        UserNotification notification = notificationService.findForRecipient(notificationId, user)
+        UserNotification notification = notificationService.openForRecipient(notificationId, user)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("detalleNotificacion", true);
+        model.addAttribute("notificacionesNoLeidas", notificationService.countUnreadFor(user));
         return renderNotifications(List.of(notification), model);
     }
 

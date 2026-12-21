@@ -7,6 +7,7 @@ import java.util.Optional;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import es.uclm.Nester.domain.RentalRequest;
 import es.uclm.Nester.domain.RentalRequest.Status;
@@ -181,8 +182,12 @@ public class UserNotificationService {
                 .findByRecipientIdOrderByCreatedAtDesc(recipient.getId());
     }
 
-    public Optional<UserNotification> findForRecipient(Long notificationId, User recipient) {
-        return notificationRepository.findByIdAndRecipientId(notificationId, recipient.getId());
+    @Transactional
+    public Optional<UserNotification> openForRecipient(Long notificationId, User recipient) {
+        Optional<UserNotification> notification =
+                notificationRepository.findByIdAndRecipientId(notificationId, recipient.getId());
+        notification.ifPresent(UserNotification::markAsRead);
+        return notification;
     }
 
     public long countUnreadFor(User recipient) {

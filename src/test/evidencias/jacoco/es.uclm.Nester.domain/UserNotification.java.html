@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserNotification.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">es.uclm.Nester.domain</a> &gt; <span class="el_source">UserNotification.java</span></div><h1>UserNotification.java</h1><pre class="source lang-java linenums">package es.uclm.Nester.domain;
+
+import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = &quot;user_notifications&quot;)
+public class UserNotification {
+
+<span class="fc" id="L20">    public enum Type {</span>
+<span class="fc" id="L21">        SOLICITUD_RECIBIDA,</span>
+<span class="fc" id="L22">        SOLICITUD_APROBADA,</span>
+<span class="fc" id="L23">        SOLICITUD_RECHAZADA,</span>
+<span class="fc" id="L24">        RESERVA_CONFIRMADA,</span>
+<span class="fc" id="L25">        RESERVA_CANCELADA,</span>
+<span class="fc" id="L26">        REEMBOLSO_REALIZADO,</span>
+<span class="fc" id="L27">        PAGO_CADUCADO</span>
+    }
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = &quot;recipient_id&quot;, nullable = false)
+    private User recipient;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = &quot;rental_request_id&quot;, nullable = false)
+    private RentalRequest rentalRequest;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Type type;
+
+    @Column(nullable = false, length = 1024)
+    private String message;
+
+    @Column(name = &quot;is_read&quot;, nullable = false)
+    private boolean read;
+
+    @Column(nullable = false)
+    private LocalDateTime createdAt;
+
+<span class="fc" id="L55">    protected UserNotification() {</span>
+<span class="fc" id="L56">    }</span>
+
+    public UserNotification(
+            User recipient,
+            RentalRequest rentalRequest,
+            Type type,
+<span class="fc" id="L62">            String message) {</span>
+<span class="fc" id="L63">        this.recipient = recipient;</span>
+<span class="fc" id="L64">        this.rentalRequest = rentalRequest;</span>
+<span class="fc" id="L65">        this.type = type;</span>
+<span class="fc" id="L66">        this.message = message;</span>
+<span class="fc" id="L67">        this.read = false;</span>
+<span class="fc" id="L68">        this.createdAt = LocalDateTime.now();</span>
+<span class="fc" id="L69">    }</span>
+
+    public Long getId() {
+<span class="fc" id="L72">        return id;</span>
+    }
+
+    public User getRecipient() {
+<span class="nc" id="L76">        return recipient;</span>
+    }
+
+    public RentalRequest getRentalRequest() {
+<span class="fc" id="L80">        return rentalRequest;</span>
+    }
+
+    public Type getType() {
+<span class="fc" id="L84">        return type;</span>
+    }
+
+    public String getMessage() {
+<span class="fc" id="L88">        return message;</span>
+    }
+
+    public boolean isRead() {
+<span class="fc" id="L92">        return read;</span>
+    }
+
+    public LocalDateTime getCreatedAt() {
+<span class="fc" id="L96">        return createdAt;</span>
+    }
+
+    public void markAsRead() {
+<span class="fc" id="L100">        this.read = true;</span>
+<span class="fc" id="L101">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

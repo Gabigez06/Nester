@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RentalRequestController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">es.uclm.Nester.web</a> &gt; <span class="el_source">RentalRequestController.java</span></div><h1>RentalRequestController.java</h1><pre class="source lang-java linenums">package es.uclm.Nester.web;
+
+import java.time.LocalDate;
+
+import jakarta.servlet.http.HttpSession;
+
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import es.uclm.Nester.domain.RentalRequest;
+import es.uclm.Nester.domain.User;
+import es.uclm.Nester.domain.User.UserRole;
+import es.uclm.Nester.service.RentalRequestService;
+import es.uclm.Nester.service.AuthenticatedUserService;
+
+@Controller
+public class RentalRequestController {
+
+    private final RentalRequestService rentalRequestService;
+    private final AuthenticatedUserService authenticatedUserService;
+
+    public RentalRequestController(
+            RentalRequestService rentalRequestService,
+<span class="fc" id="L30">            AuthenticatedUserService authenticatedUserService) {</span>
+<span class="fc" id="L31">        this.rentalRequestService = rentalRequestService;</span>
+<span class="fc" id="L32">        this.authenticatedUserService = authenticatedUserService;</span>
+<span class="fc" id="L33">    }</span>
+
+    @PostMapping(&quot;/alquileres/solicitar&quot;)
+    public String requestRental(
+            @RequestParam Long propertyId,
+            @RequestParam(required = false) Long roomId,
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate checkIn,
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate checkOut,
+            @RequestParam int guests,
+            @RequestParam(required = false) String origen,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+<span class="nc" id="L50">        User tenant = authenticatedUserService.findUser(session).orElse(null);</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">        if (tenant == null) {</span>
+<span class="nc" id="L52">            return &quot;redirect:/login&quot;;</span>
+        }
+
+<span class="nc bnc" id="L55" title="All 2 branches missed.">        if (tenant.getRole() != UserRole.INQUILINO) {</span>
+<span class="nc" id="L56">            return &quot;redirect:/&quot;;</span>
+        }
+
+<span class="nc bnc" id="L59" title="All 2 branches missed.">        String destino = &quot;lista&quot;.equals(origen)</span>
+<span class="nc" id="L60">                ? &quot;redirect:/lista&quot;</span>
+<span class="nc" id="L61">                : &quot;redirect:/&quot;;</span>
+
+        try {
+<span class="nc" id="L64">            RentalRequest request = rentalRequestService.requestRental(</span>
+                    propertyId,
+                    roomId,
+                    tenant,
+                    checkIn,
+                    checkOut,
+                    guests);
+<span class="nc bnc" id="L71" title="All 2 branches missed.">            if (request.getStatus() == RentalRequest.Status.PENDIENTE_PAGO) {</span>
+<span class="nc" id="L72">                return &quot;redirect:/pagos/&quot; + request.getId();</span>
+            }
+<span class="nc" id="L74">            redirectAttributes.addFlashAttribute(</span>
+                    &quot;success&quot;,
+                    &quot;Solicitud de alquiler enviada al propietario.&quot;);
+<span class="nc" id="L77">        } catch (IllegalArgumentException exception) {</span>
+<span class="nc" id="L78">            redirectAttributes.addFlashAttribute(</span>
+                    &quot;error&quot;,
+<span class="nc" id="L80">                    exception.getMessage());</span>
+<span class="nc" id="L81">        }</span>
+
+<span class="nc" id="L83">        return destino;</span>
+    }
+
+    @PostMapping(&quot;/alquileres/reservar&quot;)
+    public String reserveImmediately(
+            @RequestParam Long propertyId,
+            @RequestParam(required = false) Long roomId,
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate checkIn,
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate checkOut,
+            @RequestParam int guests,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+<span class="nc" id="L100">        User tenant = authenticatedUserService.findUser(session).orElse(null);</span>
+<span class="nc bnc" id="L101" title="All 2 branches missed.">        if (tenant == null) {</span>
+<span class="nc" id="L102">            return &quot;redirect:/login&quot;;</span>
+        }
+
+<span class="nc bnc" id="L105" title="All 2 branches missed.">        if (tenant.getRole() != UserRole.INQUILINO) {</span>
+<span class="nc" id="L106">            return &quot;redirect:/&quot;;</span>
+        }
+
+        try {
+<span class="nc" id="L110">            RentalRequest reservation = rentalRequestService.reserveImmediately(</span>
+                    propertyId,
+                    roomId,
+                    tenant,
+                    checkIn,
+                    checkOut,
+                    guests);
+
+<span class="nc" id="L118">            return &quot;redirect:/pagos/&quot; + reservation.getId();</span>
+<span class="nc" id="L119">        } catch (IllegalArgumentException exception) {</span>
+<span class="nc" id="L120">            redirectAttributes.addFlashAttribute(</span>
+                    &quot;error&quot;,
+<span class="nc" id="L122">                    exception.getMessage());</span>
+<span class="nc" id="L123">            return &quot;redirect:/&quot;;</span>
+        }
+    }
+
+    @GetMapping(&quot;/inquilino/reservas&quot;)
+public String showReservations(HttpSession session, Model model) {
+<span class="fc" id="L129">    User tenant = authenticatedUserService.findUser(session).orElse(null);</span>
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">    if (tenant == null) {</span>
+<span class="nc" id="L131">        return &quot;redirect:/login&quot;;</span>
+    }
+
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">    if (tenant.getRole() != UserRole.INQUILINO) {</span>
+<span class="nc" id="L135">        return &quot;redirect:/&quot;;</span>
+    }
+
+<span class="fc" id="L138">    var reservas = rentalRequestService.getUpcomingReservationsForTenant(tenant);</span>
+<span class="fc" id="L139">    model.addAttribute(&quot;reservas&quot;, reservas);</span>
+<span class="fc" id="L140">    model.addAttribute(</span>
+            &quot;tiempoRestantePorSolicitud&quot;,
+<span class="fc" id="L142">            PaymentDeadlineCountdown.secondsRemaining(reservas));</span>
+
+<span class="fc" id="L144">    return &quot;mis-reservas&quot;;</span>
+}
+
+@PostMapping(&quot;/inquilino/reservas/{requestId}/cancelar&quot;)
+public String cancelReservation(
+        @PathVariable Long requestId,
+        HttpSession session,
+        RedirectAttributes redirectAttributes) {
+<span class="nc" id="L152">    User tenant = authenticatedUserService.findUser(session).orElse(null);</span>
+<span class="nc bnc" id="L153" title="All 2 branches missed.">    if (tenant == null) {</span>
+<span class="nc" id="L154">        return &quot;redirect:/login&quot;;</span>
+    }
+
+<span class="nc bnc" id="L157" title="All 2 branches missed.">    if (tenant.getRole() != UserRole.INQUILINO) {</span>
+<span class="nc" id="L158">        return &quot;redirect:/&quot;;</span>
+    }
+
+    try {
+<span class="nc" id="L162">        rentalRequestService.cancelRental(requestId, tenant);</span>
+<span class="nc" id="L163">        redirectAttributes.addFlashAttribute(</span>
+                &quot;success&quot;,
+                &quot;Reserva cancelada. Si estaba pagada, se ha registrado el reembolso simulado.&quot;);
+<span class="nc" id="L166">    } catch (IllegalArgumentException exception) {</span>
+<span class="nc" id="L167">        redirectAttributes.addFlashAttribute(</span>
+                &quot;error&quot;,
+<span class="nc" id="L169">                exception.getMessage());</span>
+<span class="nc" id="L170">    }</span>
+
+<span class="nc" id="L172">    return &quot;redirect:/inquilino/reservas&quot;;</span>
+}
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

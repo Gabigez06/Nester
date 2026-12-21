@@ -136,6 +136,23 @@
                 </select>
             </label>
 
+            <label>
+                Política de cancelación
+                <select name="politicaCancelacion" required>
+                    <option value="" disabled selected>
+                        Selecciona una política
+                    </option>
+                    <option th:each="politica : ${politicasCancelacion}"
+                            th:value="${politica}"
+                            th:text="${politica.name() == 'NO_REEMBOLSABLE'
+                                ? 'No reembolsable'
+                                : (politica.name() == 'REEMBOLSABLE_90_PER'
+                                    ? 'Reembolsable al 90%'
+                                    : 'Reembolsable')}">
+                    </option>
+                </select>
+            </label>
+
             <button type="submit">Publicar inmueble</button>
         </form>
 

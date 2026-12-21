@@ -23,6 +23,7 @@ public class UserNotification {
         SOLICITUD_RECHAZADA,
         RESERVA_CONFIRMADA,
         RESERVA_CANCELADA,
+        REEMBOLSO_REALIZADO,
         PAGO_CADUCADO
     }
 

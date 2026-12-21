@@ -3,6 +3,7 @@ package es.uclm.Nester.service;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.EnumSet;
 import java.util.Set;
 
 import org.springframework.stereotype.Service;
@@ -23,6 +24,20 @@ public class PropertyService {
     public Property publish(Property property) {
         if (property == null) {
             throw new IllegalArgumentException("El inmueble es obligatorio.");
+        }
+
+        requireText(property.getTitle(), "El título");
+        requireText(property.getCountry(), "El país");
+        requireText(property.getCity(), "La ciudad");
+        requireText(property.getPostalCode(), "El código postal");
+        requireText(property.getAddress(), "La dirección");
+        requireText(property.getDescription(), "La descripción");
+        requirePositive(property.getBedrooms(), "El número de habitaciones");
+        requirePositive(property.getBeds(), "El número de camas");
+        requirePositive(property.getBathrooms(), "El número de baños");
+        requirePositive(property.getGuestCapacity(), "La capacidad de huéspedes");
+        if (property.getPricePerNight() == null || property.getPricePerNight().signum() <= 0) {
+            throw new IllegalArgumentException("El precio por noche debe ser mayor que cero.");
         }
 
         if (property.getOwner() == null
@@ -54,11 +69,72 @@ public class PropertyService {
         return propertyRepository.save(property);
     }
 
+    private static void requireText(String value, String fieldName) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(fieldName + " es obligatorio.");
+        }
+    }
+
+    private static void requirePositive(int value, String fieldName) {
+        if (value <= 0) {
+            throw new IllegalArgumentException(fieldName + " debe ser mayor que cero.");
+        }
+    }
+
     public List<Property> obtenerTodos() {
         return propertyRepository.findAll();
     }
-        public List<Property> buscarAlojamiento(String destino, Property.PropertyType type) {
-        String searchDestino = (destino != null && !destino.trim().isEmpty()) ? destino.trim() : null;
-        return propertyRepository.buscarAlojamiento(searchDestino, type);
+    public List<Property> buscarAlojamiento(
+            String destino,
+            Property.PropertyType type) {
+        return buscarAlojamiento(destino, type, null, null, Set.of());
+    }
+
+    public List<Property> buscarAlojamiento(
+            String destino,
+            Property.PropertyType type,
+            Property.BookingMode bookingMode,
+            Property.PoliticaCancelacion politicaCancelacion,
+            Set<Property.Complement> complements) {
+        String searchDestino = destino == null || destino.isBlank()
+                ? null
+                : escapeLikeWildcards(destino.trim());
+
+        Set<Property.BookingMode> bookingModes = bookingModesFor(bookingMode);
+        Set<Property.Complement> selectedComplements =
+                complements == null || complements.isEmpty()
+                        ? EnumSet.allOf(Property.Complement.class)
+                        : Set.copyOf(complements);
+        long complementCount = complements == null ? 0 : complements.size();
+
+        return propertyRepository.buscarAlojamiento(
+                searchDestino,
+                type,
+                bookingModes,
+                politicaCancelacion,
+                selectedComplements,
+                complementCount);
+    }
+
+    private static String escapeLikeWildcards(String value) {
+        return value.replace("!", "!!").replace("%", "!%").replace("_", "!_");
+    }
+
+    private Set<Property.BookingMode> bookingModesFor(
+            Property.BookingMode bookingMode) {
+        if (bookingMode == null) {
+            return EnumSet.allOf(Property.BookingMode.class);
+        }
+        if (bookingMode == Property.BookingMode.DIRECT) {
+            return EnumSet.of(
+                    Property.BookingMode.DIRECT,
+                    Property.BookingMode.BOTH);
+        }
+        if (bookingMode == Property.BookingMode.REQUEST) {
+            return EnumSet.of(
+                    Property.BookingMode.REQUEST,
+                    Property.BookingMode.BOTH);
+        }
+        return Set.of(Property.BookingMode.BOTH);
     }
 }

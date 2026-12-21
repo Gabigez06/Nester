@@ -33,35 +33,84 @@
              th:text="${error}">
         </div>
 
-        <div class="buscador-wrapper">
+                <div class="buscador-wrapper">
             <form th:action="@{/}" method="get" class="form-busqueda">
 
-                <div class="campo-busqueda">
-                    <label for="destino">Destino</label>
-                    <input type="text"
-                           id="destino"
-                           name="destino"
-                           placeholder="¿A dónde vas?"
-                           th:value="${destinoBuscado}">
+                <div class="busqueda-principal">
+                    <div class="campo-busqueda">
+                        <label for="destino">Destino</label>
+                        <input type="text"
+                               id="destino"
+                               name="destino"
+                               placeholder="¿A dónde vas?"
+                               th:value="${destinoBuscado}">
+                    </div>
+
+                    <div class="separador-busqueda"></div>
+
+                    <div class="campo-busqueda">
+                        <label for="type">Tipo de inmueble</label>
+                        <select id="type" name="type">
+                            <option value="">Cualquier tipo</option>
+                            <option th:each="tipo : ${tipos}"
+                                    th:value="${tipo}"
+                                    th:text="${tipo}"
+                                    th:selected="${tipo == tipoBuscado}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="boton-buscar">Buscar</button>
                 </div>
 
-                <div class="separador-busqueda"></div>
+                <details class="filtros-avanzados">
+                    <summary>Filtros avanzados</summary>
 
-                <div class="campo-busqueda">
-                    <label for="type">Tipo de inmueble</label>
-                    <select id="type" name="type">
-                        <option value="">Cualquier tipo</option>
-                        <option th:each="tipo : ${tipos}"
-                                th:value="${tipo}"
-                                th:text="${tipo}"
-                                th:selected="${tipo == tipoBuscado}">
-                        </option>
-                    </select>
-                </div>
+                    <div class="filtros-avanzados-contenido">
+                        <label class="filtro-checkbox">
+                            <input type="checkbox"
+                                   name="bookingMode"
+                                   value="DIRECT"
+                                   th:checked="${bookingModeBuscado != null
+                                       and bookingModeBuscado.name() == 'DIRECT'}">
+                            <span>Solo reserva inmediata</span>
+                        </label>
 
-                <button type="submit" class="boton-buscar">
-                    Buscar
-                </button>
+                        <label class="filtro-select">
+                            Política de cancelación
+                            <select name="politicaCancelacion">
+                                <option value="">Cualquier política</option>
+                                <option th:each="politica : ${politicasCancelacion}"
+                                        th:value="${politica}"
+                                        th:selected="${politica == politicaCancelacionBuscada}"
+                                        th:text="${politica.name() == 'NO_REEMBOLSABLE'
+                                            ? 'No reembolsable'
+                                            : (politica.name() == 'REEMBOLSABLE_90_PER'
+                                                ? 'Reembolsable al 90%'
+                                                : 'Reembolsable')}">
+                                </option>
+                            </select>
+                        </label>
+
+                        <fieldset class="filtro-comodidades">
+                            <legend>Comodidades</legend>
+                            <div class="filtro-comodidades-opciones">
+                                <label th:each="complemento : ${complementosDisponibles}">
+                                    <input type="checkbox"
+                                           name="complements"
+                                           th:value="${complemento}"
+                                           th:checked="${complementosBuscados.contains(complemento)}">
+                                    <span th:text="${complemento.name() == 'WIFI'
+                                        ? 'Wifi'
+                                        : (complemento.name() == 'LAVADORA'
+                                            ? 'Lavadora'
+                                            : 'Aire acondicionado')}">
+                                    </span>
+                                </label>
+                            </div>
+                        </fieldset>
+                    </div>
+                </details>
             </form>
         </div>
 
@@ -187,7 +236,7 @@
                             </span>
                         </button>
 
-                        <form th:if="${hayUsuarioLogueado and !idsEnListaDeseos.contains(inmueble.id)}"
+                        <form th:if="${esInquilino and !idsEnListaDeseos.contains(inmueble.id)}"
                               th:action="@{/lista-deseos/{id}/agregar(id=${inmueble.id})}"
                               method="post">
                             <button class="boton boton-secundario" type="submit">
@@ -195,7 +244,7 @@
                             </button>
                         </form>
 
-                        <form th:if="${hayUsuarioLogueado and idsEnListaDeseos.contains(inmueble.id)}"
+                        <form th:if="${esInquilino and idsEnListaDeseos.contains(inmueble.id)}"
                               th:action="@{/lista-deseos/{id}/quitar(id=${inmueble.id})}"
                               method="post">
                             <button class="boton boton-secundario" type="submit">

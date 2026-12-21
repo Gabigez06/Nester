@@ -17,21 +17,25 @@ import es.uclm.Nester.domain.Property;
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.User.UserRole;
 import es.uclm.Nester.service.PropertyService;
+import es.uclm.Nester.service.AuthenticatedUserService;
 
 @Controller
 public class PropertyController {
 
     private final PropertyService propertyService;
+    private final AuthenticatedUserService authenticatedUserService;
 
-    public PropertyController(PropertyService propertyService) {
+    public PropertyController(
+            PropertyService propertyService,
+            AuthenticatedUserService authenticatedUserService) {
         this.propertyService = propertyService;
+        this.authenticatedUserService = authenticatedUserService;
     }
 
     @GetMapping("/propiedades/nueva")
     public String mostrarFormulario(HttpSession session, Model model) {
-        Object usuarioSesion = session.getAttribute("usuarioLogueado");
-
-        if (!(usuarioSesion instanceof User usuario)) {
+        User usuario = authenticatedUserService.findUser(session).orElse(null);
+        if (usuario == null) {
             return "redirect:/login";
         }
 
@@ -44,6 +48,9 @@ public class PropertyController {
                 "complementosDisponibles",
                 Property.Complement.values());
         model.addAttribute("modosReserva", Property.BookingMode.values());
+        model.addAttribute(
+                "politicasCancelacion",
+                Property.PoliticaCancelacion.values());
 
         return "publicar";
     }
@@ -68,12 +75,12 @@ public class PropertyController {
             @RequestParam(required = false) List<Integer> roomCapacities,
             @RequestParam(required = false) List<BigDecimal> roomPrices,
             @RequestParam Property.BookingMode bookingMode,
+            @RequestParam Property.PoliticaCancelacion politicaCancelacion,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
-        Object usuarioSesion = session.getAttribute("usuarioLogueado");
-
-        if (!(usuarioSesion instanceof User usuario)) {
+        User usuario = authenticatedUserService.findUser(session).orElse(null);
+        if (usuario == null) {
             return "redirect:/login";
         }
 
@@ -110,7 +117,8 @@ public class PropertyController {
                     description,
                     pricePerNight,
                     usuario,
-                    bookingMode);
+                    bookingMode,
+                    politicaCancelacion);
 
             if (!noRooms) {
                 for (int i = 0; i < roomNames.size(); i++) {

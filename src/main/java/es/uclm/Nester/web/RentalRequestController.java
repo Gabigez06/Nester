@@ -17,15 +17,19 @@ import es.uclm.Nester.domain.RentalRequest;
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.User.UserRole;
 import es.uclm.Nester.service.RentalRequestService;
+import es.uclm.Nester.service.AuthenticatedUserService;
 
 @Controller
 public class RentalRequestController {
 
     private final RentalRequestService rentalRequestService;
+    private final AuthenticatedUserService authenticatedUserService;
 
     public RentalRequestController(
-            RentalRequestService rentalRequestService) {
+            RentalRequestService rentalRequestService,
+            AuthenticatedUserService authenticatedUserService) {
         this.rentalRequestService = rentalRequestService;
+        this.authenticatedUserService = authenticatedUserService;
     }
 
     @PostMapping("/alquileres/solicitar")
@@ -43,9 +47,8 @@ public class RentalRequestController {
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
-        Object usuarioSesion = session.getAttribute("usuarioLogueado");
-
-        if (!(usuarioSesion instanceof User tenant)) {
+        User tenant = authenticatedUserService.findUser(session).orElse(null);
+        if (tenant == null) {
             return "redirect:/login";
         }
 
@@ -94,9 +97,8 @@ public class RentalRequestController {
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
-        Object usuarioSesion = session.getAttribute("usuarioLogueado");
-
-        if (!(usuarioSesion instanceof User tenant)) {
+        User tenant = authenticatedUserService.findUser(session).orElse(null);
+        if (tenant == null) {
             return "redirect:/login";
         }
 
@@ -124,9 +126,8 @@ public class RentalRequestController {
 
     @GetMapping("/inquilino/reservas")
 public String showReservations(HttpSession session, Model model) {
-    Object usuarioSesion = session.getAttribute("usuarioLogueado");
-
-    if (!(usuarioSesion instanceof User tenant)) {
+    User tenant = authenticatedUserService.findUser(session).orElse(null);
+    if (tenant == null) {
         return "redirect:/login";
     }
 
@@ -148,9 +149,8 @@ public String cancelReservation(
         @PathVariable Long requestId,
         HttpSession session,
         RedirectAttributes redirectAttributes) {
-    Object usuarioSesion = session.getAttribute("usuarioLogueado");
-
-    if (!(usuarioSesion instanceof User tenant)) {
+    User tenant = authenticatedUserService.findUser(session).orElse(null);
+    if (tenant == null) {
         return "redirect:/login";
     }
 
@@ -162,7 +162,7 @@ public String cancelReservation(
         rentalRequestService.cancelRental(requestId, tenant);
         redirectAttributes.addFlashAttribute(
                 "success",
-                "Reserva cancelada correctamente.");
+                "Reserva cancelada. Si estaba pagada, se ha registrado el reembolso simulado.");
     } catch (IllegalArgumentException exception) {
         redirectAttributes.addFlashAttribute(
                 "error",

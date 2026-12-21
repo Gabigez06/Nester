@@ -12,10 +12,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.uclm.Nester.domain.Property;
 import es.uclm.Nester.domain.PropertyRoom;
+import es.uclm.Nester.domain.Payment;
 import es.uclm.Nester.domain.RentalRequest;
 import es.uclm.Nester.domain.RentalRequest.Status;
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.User.UserRole;
+import es.uclm.Nester.repository.PaymentRepository;
 import es.uclm.Nester.repository.PropertyRepository;
 import es.uclm.Nester.repository.PropertyRoomRepository;
 import es.uclm.Nester.repository.RentalRequestRepository;
@@ -31,16 +33,19 @@ public class RentalRequestService {
     private final RentalRequestRepository rentalRequestRepository;
     private final PropertyRepository propertyRepository;
     private final PropertyRoomRepository propertyRoomRepository;
+    private final PaymentRepository paymentRepository;
     private final UserNotificationService userNotificationService;
 
     public RentalRequestService(
             RentalRequestRepository rentalRequestRepository,
             PropertyRepository propertyRepository,
             PropertyRoomRepository propertyRoomRepository,
+            PaymentRepository paymentRepository,
             UserNotificationService userNotificationService) {
         this.rentalRequestRepository = rentalRequestRepository;
         this.propertyRepository = propertyRepository;
         this.propertyRoomRepository = propertyRoomRepository;
+        this.paymentRepository = paymentRepository;
         this.userNotificationService = userNotificationService;
     }
 
@@ -123,7 +128,7 @@ public class RentalRequestService {
                 totalPrice);
 
         if (property.getBookingMode() == Property.BookingMode.DIRECT) {
-            request.startDirectBookingPayment();
+            request.startPaymentPeriod();
         }
 
         RentalRequest savedRequest = rentalRequestRepository.save(request);
@@ -206,13 +211,9 @@ public class RentalRequestService {
                 guests,
                 totalPrice);
 
-        reservation.reserveImmediately();
+        reservation.startPaymentPeriod();
 
         return rentalRequestRepository.save(reservation);
-    }
-
-    public List<OccupiedPeriodResponse> getOccupiedPeriods(Long propertyId) {
-        return getOccupiedPeriods(propertyId, null);
     }
 
     public List<OccupiedPeriodResponse> getOccupiedPeriods(
@@ -240,18 +241,6 @@ public class RentalRequestService {
                 .toList();
     }
 
-    public List<RentalRequest> getPendingRequestsForOwner(User owner) {
-        if (owner == null || owner.getRole() != UserRole.PROPIETARIO) {
-            throw new IllegalArgumentException(
-                    "Solo un propietario puede consultar estas solicitudes.");
-        }
-
-        return rentalRequestRepository
-                .findByProperty_Owner_IdAndStatusOrderByRequestedAtDesc(
-                        owner.getId(),
-                        Status.SOLICITADA);
-    }
-
     public List<RentalRequest> getRequestsForOwner(User owner) {
         if (owner == null || owner.getRole() != UserRole.PROPIETARIO) {
             throw new IllegalArgumentException(
@@ -277,7 +266,7 @@ public class RentalRequestService {
                             : "La habitación ya está reservada en esas fechas.");
         }
 
-        request.approveForPayment();
+        request.startPaymentPeriod();
         RentalRequest savedRequest = rentalRequestRepository.save(request);
         userNotificationService.notifyTenantOfDecision(savedRequest);
 
@@ -368,20 +357,42 @@ public RentalRequest cancelRental(Long requestId, User tenant) {
                 "Esta reserva no pertenece a tu cuenta.");
     }
 
-    if (request.getStatus() != Status.PENDIENTE_PAGO
-            && request.getStatus() != Status.SOLICITADA) {
-        throw new IllegalArgumentException(
-                "Solo se pueden cancelar solicitudes pendientes o reservas pendientes de pago.");
-    }
+    Status requestStatus = request.getStatus();
+    if (requestStatus != Status.SOLICITADA
+                && requestStatus != Status.PENDIENTE_PAGO
+                && requestStatus != Status.CONFIRMADA) {
+            throw new IllegalArgumentException(
+                    "Solo se pueden cancelar solicitudes pendientes o reservas confirmadas.");
+        }
 
     if (!request.getCheckIn().isAfter(LocalDate.now())) {
         throw new IllegalArgumentException(
                 "Solo se puede cancelar antes del día de entrada.");
     }
 
-    request.cancelBeforePayment();
+    Payment refundedPayment = null;
+    if (requestStatus == Status.CONFIRMADA) {
+        refundedPayment = paymentRepository.findByRentalRequestId(requestId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No se ha encontrado el pago de esta reserva."));
+        if (refundedPayment.getStatus() != Payment.Status.COMPLETADO) {
+            throw new IllegalArgumentException(
+                    "Solo se puede reembolsar un pago completado.");
+        }
+        refundedPayment.refund();
+        paymentRepository.save(refundedPayment);
+        request.cancelAfterPayment();
+    } else {
+        request.cancelBeforePayment();
+    }
+
     RentalRequest savedRequest = rentalRequestRepository.save(request);
     userNotificationService.notifyOwnerOfCancellation(savedRequest);
+    if (refundedPayment != null) {
+        userNotificationService.notifyTenantOfRefund(
+                savedRequest,
+                refundedPayment.getAmount());
+    }
 
     return savedRequest;
 

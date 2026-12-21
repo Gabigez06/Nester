@@ -155,21 +155,7 @@ public class RentalRequest {
         this.status = status;
     }
 
-    public void approveForPayment() {
-        requireStatus(Status.SOLICITADA);
-        LocalDateTime approvedAt = LocalDateTime.now();
-        this.paymentDeadline = approvedAt.plusDays(PAYMENT_DEADLINE_DAYS);
-        this.status = Status.PENDIENTE_PAGO;
-    }
-    
-    public void reserveImmediately() {
-        requireStatus(Status.SOLICITADA);
-        LocalDateTime reservedAt = LocalDateTime.now();
-        this.paymentDeadline = reservedAt.plusDays(PAYMENT_DEADLINE_DAYS);
-        this.status = Status.PENDIENTE_PAGO;
-    }
-
-    public void startDirectBookingPayment() {
+    public void startPaymentPeriod() {
         requireStatus(Status.SOLICITADA);
         this.paymentDeadline = LocalDateTime.now().plusDays(PAYMENT_DEADLINE_DAYS);
         this.status = Status.PENDIENTE_PAGO;
@@ -194,6 +180,11 @@ public class RentalRequest {
             throw new IllegalStateException(
                     "Solo se pueden cancelar solicitudes pendientes o reservas pendientes de pago.");
         }
+        this.status = Status.CANCELADA;
+    }
+
+    public void cancelAfterPayment() {
+        requireStatus(Status.CONFIRMADA);
         this.status = Status.CANCELADA;
     }
 

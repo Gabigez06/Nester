@@ -12,22 +12,25 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.User.UserRole;
 import es.uclm.Nester.service.RentalRequestService;
+import es.uclm.Nester.service.AuthenticatedUserService;
 
 @Controller
 public class RentalOwnerController {
 
     private final RentalRequestService rentalRequestService;
+    private final AuthenticatedUserService authenticatedUserService;
 
     public RentalOwnerController(
-            RentalRequestService rentalRequestService) {
+            RentalRequestService rentalRequestService,
+            AuthenticatedUserService authenticatedUserService) {
         this.rentalRequestService = rentalRequestService;
+        this.authenticatedUserService = authenticatedUserService;
     }
 
     @GetMapping("/propietario/solicitudes")
     public String showRequests(HttpSession session, Model model) {
-        Object usuarioSesion = session.getAttribute("usuarioLogueado");
-
-        if (!(usuarioSesion instanceof User owner)) {
+        User owner = authenticatedUserService.findUser(session).orElse(null);
+        if (owner == null) {
             return "redirect:/login";
         }
 
@@ -49,9 +52,8 @@ public class RentalOwnerController {
             @PathVariable Long requestId,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
-        Object usuarioSesion = session.getAttribute("usuarioLogueado");
-
-        if (!(usuarioSesion instanceof User owner)) {
+        User owner = authenticatedUserService.findUser(session).orElse(null);
+        if (owner == null) {
             return "redirect:/login";
         }
 
@@ -78,9 +80,8 @@ public class RentalOwnerController {
             @PathVariable Long requestId,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
-        Object usuarioSesion = session.getAttribute("usuarioLogueado");
-
-        if (!(usuarioSesion instanceof User owner)) {
+        User owner = authenticatedUserService.findUser(session).orElse(null);
+        if (owner == null) {
             return "redirect:/login";
         }
 

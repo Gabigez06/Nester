@@ -2,6 +2,7 @@ package es.uclm.Nester.domain;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -26,10 +27,6 @@ import jakarta.persistence.Table;
 @Table(name = "properties")
 public class Property {
 
-    public void setRooms(List<PropertyRoom> rooms) {
-        this.rooms = rooms;
-    }
-
     public enum PropertyType {
         PISO,
         CASA,
@@ -46,6 +43,12 @@ public class Property {
         DIRECT,
         REQUEST,
         BOTH
+    }
+
+    public enum PoliticaCancelacion {
+        NO_REEMBOLSABLE,
+        REEMBOLSABLE,
+        REEMBOLSABLE_90_PER
     }
 
     @Id
@@ -102,6 +105,10 @@ public class Property {
     @Column(name = "booking_mode", nullable = false)
     private BookingMode bookingMode;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "politica_cancelacion", nullable = false)
+    private PoliticaCancelacion politicaCancelacion;
+
     @ManyToOne
     @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
@@ -127,7 +134,8 @@ public class Property {
             String description,
             BigDecimal pricePerNight,
             User owner,
-            BookingMode bookingMode) {
+            BookingMode bookingMode,
+            PoliticaCancelacion politicaCancelacion) {
         this.title = title;
         this.country = country;
         this.city = city;
@@ -147,6 +155,44 @@ public class Property {
         this.bookingMode = Objects.requireNonNull(
                 bookingMode,
                 "El modo de reserva es obligatorio.");
+        this.politicaCancelacion = Objects.requireNonNull(
+                politicaCancelacion,
+                "La política de cancelación es obligatoria.");
+    }
+
+    public Property(
+            String title,
+            String country,
+            String city,
+            String postalCode,
+            String address,
+            PropertyType type,
+            int bedrooms,
+            int beds,
+            int bathrooms,
+            int guestCapacity,
+            Set<Complement> complements,
+            String description,
+            BigDecimal pricePerNight,
+            User owner,
+            BookingMode bookingMode) {
+        this(
+                title,
+                country,
+                city,
+                postalCode,
+                address,
+                type,
+                bedrooms,
+                beds,
+                bathrooms,
+                guestCapacity,
+                complements,
+                description,
+                pricePerNight,
+                owner,
+                bookingMode,
+                PoliticaCancelacion.REEMBOLSABLE);
     }
 
     /**
@@ -247,12 +293,16 @@ public class Property {
         return bookingMode;
     }
 
+    public PoliticaCancelacion getPoliticaCancelacion() {
+        return politicaCancelacion;
+    }
+
     public User getOwner() {
         return owner;
     }
 
     public List<PropertyRoom> getRooms() {
-        return rooms;
+        return Collections.unmodifiableList(rooms);
     }
 
     public void addRoom(
@@ -277,6 +327,10 @@ public class Property {
                 name.trim(),
                 roomGuestCapacity,
                 roomPricePerNight));
+    }
+
+    public boolean removeRoom(PropertyRoom room) {
+        return rooms.remove(room);
     }
 
     @Override

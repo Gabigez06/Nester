@@ -105,18 +105,15 @@ public class PaymentService {
             payment.startRetry(method);
         }
 
-        paymentRepository.save(payment);
-
         if (result == SimulatedResult.FALLIDO) {
             payment.fail();
-            return paymentRepository.save(payment);
+        } else {
+            payment.complete();
+            request.confirm();
+          rentalRequestRepository.save(request);
+          userNotificationService.notifyOwnerOfConfirmedReservation(request);
         }
 
-        // Pago simulado: la integración real con una pasarela queda fuera del alcance.
-        payment.complete();
-        request.confirm();
-        rentalRequestRepository.save(request);
-        userNotificationService.notifyOwnerOfConfirmedReservation(request);
         return paymentRepository.save(payment);
     }
 

@@ -55,7 +55,11 @@ public class EmailLoginService {
 
     @Transactional
     public PendingLogin start(User authenticatedByPassword) {
+        String verifiedPasswordHash = authenticatedByPassword.getPassword();
         User account = lockAccount(authenticatedByPassword.getId());
+        if (users.findPasswordHashById(account.getId()).filter(verifiedPasswordHash::equals).isEmpty()) {
+            throw new ChallengeUnavailableException("La contraseña ha cambiado. Vuelve a iniciar sesión.");
+        }
         EmailLoginChallenge challenge = challenges.findById(account.getId())
                 .orElseGet(() -> new EmailLoginChallenge(account.getId()));
 

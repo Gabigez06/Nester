@@ -78,3 +78,12 @@ Para crear una cuenta, Nester envía un enlace de confirmación al correo introd
 6. Comprueba que un código incorrecto deja el acceso pendiente y que el correcto abre la sesión.
 
 Consulta la [documentación técnica](docs/technical/README.md#gestión-de-inicio-de-sesión) para ver las rutas, la caducidad y los límites.
+
+### Recuperar la contraseña con Mailpit
+
+1. Desde http://localhost:8080/login, pulsa **¿Olvidaste tu contraseña?** e introduce el correo de la cuenta que creaste durante la demo.
+2. En http://localhost:8025, abre el mensaje de recuperación y pulsa el enlace. Caduca a los 20 minutos y se puede usar una sola vez.
+3. Escribe dos veces la contraseña nueva. Mailpit recibirá un aviso del cambio.
+4. Vuelve a iniciar sesión con la contraseña nueva y confirma el acceso con el código que llegue a Mailpit. Puedes comprobar que la contraseña anterior y el enlace usado quedan invalidados.
+
+Nester muestra el mismo mensaje al solicitar el enlace, tanto si el correo tiene cuenta como si no. Consulta las [rutas y detalles de recuperación](docs/technical/README.md#recuperación-de-contraseña).

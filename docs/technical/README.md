@@ -69,34 +69,35 @@ Para conectarse a la consola, se usa la URL jdbc:h2:mem:rentaldb;DB_CLOSE_ON_EXI
 
 # Gestión de inicio de sesión
 
-## Estado actual
-El registro básico de usuarios como inquilino o propietario ya está implementado.
-En esta iteración se ha implementado el **inicio de sesión (Login)**. Los permisos específicos según el tipo de usuario (que un Inquilino vea cosas distintas a un Propietario) siguen estando pendientes.
+Nester comprueba la contraseña mediante BCrypt y envía un código de seis cifras al correo guardado en la cuenta. El usuario completa el acceso en el navegador donde lo inició. La sesión se abre al validar el código y se guarda el usuario bajo `usuarioLogueado`.
 
-## Modelo
-Se reutiliza la entidad `User`, que se guarda en la tabla `users` e incluye nombre, apellidos, email, teléfono, contraseña y tipo de usuario. Los tipos posibles son INQUILINO y PROPIETARIO.
-Para el login, se utiliza el `email` (que es único) y la `password` (que está cifrada con BCrypt).
+| Ruta | Comportamiento |
+| --- | --- |
+| `GET /login` | Muestra el formulario de correo y contraseña. |
+| `POST /login` | Comprueba las credenciales y envía el código. |
+| `GET /login/verificar` | Muestra el formulario si hay un intento pendiente en el navegador. |
+| `POST /login/verificar` | Comprueba el código, lo consume y abre la sesión si es válido. |
+| `POST /login/reenviar` | Envía un código nuevo y sustituye el anterior. Se permite un envío por minuto por cuenta durante la verificación. |
+| `POST /logout` | Invalida la sesión. |
 
-## Flujo de inicio de sesión
-- **GET /login**: muestra el formulario de inicio de sesión.
-- **POST /login**: recibe los datos (email y contraseña), comprueba si el email existe y valida la contraseña.
-  - Si el login es correcto, se guarda el objeto `User` en la sesión (`HttpSession`) bajo la clave `usuarioLogueado` y se redirige a `/`.
-  - Si hay un error (el email no existe o la contraseña no coincide), se vuelve a `/login` y se muestra el mensaje correspondiente de forma controlada.
+El código caduca a los cinco minutos. Tras cinco intentos fallidos hay que volver a introducir el correo y la contraseña. El reenvío conserva los intentos restantes. El servicio `EmailLoginService` guarda un HMAC del código en la tabla `email_login_challenges` y mantiene la clave en la memoria del proceso.
 
-## Capas
-- `domain/User.java`: entidad y tipos de usuario.
-- `repository/UserRepository.java`: persistencia y consultas por email (método `findByEmail`).
-- `service/UserService.java`: lógica de inicio de sesión. Normaliza el email, busca al usuario, valida la contraseña usando el `PasswordEncoder` (BCrypt) y lanza una excepción controlada si falla.
-- `web/UserController.java`: rutas web (`GET /login` y `POST /login`).
-- `templates/login.html`: formulario de inicio de sesión (con protección CSRF usando `th:action`).
-- `config/SecurityConfig.java`: configuración de seguridad y definición del bean `BCryptPasswordEncoder`.
+## Recuperación de contraseña
+
+| Ruta | Comportamiento |
+| --- | --- |
+| `GET /recuperar-contrasena` | Muestra el formulario para solicitar el enlace. |
+| `POST /recuperar-contrasena` | Programa la solicitud en segundo plano y muestra el mismo mensaje exista o no la cuenta. |
+| `GET /restablecer-contrasena` | Comprueba el enlace y muestra el formulario de contraseña nueva. Abrir la página no consume el enlace. |
+| `POST /restablecer-contrasena` | Valida las dos contraseñas, actualiza el hash BCrypt, consume el enlace y elimina cualquier código de inicio de sesión pendiente. Redirige a `/login` y envía un aviso por correo. |
+
+`PasswordRecoveryController` gestiona las rutas y las vistas `recuperar-contrasena.html` y `restablecer-contrasena.html`. `PasswordRecoveryService` genera un token aleatorio y guarda solo su hash SHA-256 en `password_reset_requests`. El enlace caduca a los 20 minutos. Se puede solicitar uno nuevo tras esperar un minuto y el nuevo enlace sustituye al anterior. El cambio de contraseña, el consumo del enlace y la revocación del código pendiente se realizan en la misma transacción.
+
+`AuthenticatedSessionConfig` invalida las sesiones anteriores cuando vuelven a hacer una petición. El correo usa la misma configuración SMTP que el registro. En local, Mailpit captura los mensajes. Los enlaces se construyen a partir de `NESTER_PUBLIC_URL`, que debe usar HTTPS en un despliegue público.
 
 ## Base de datos
-Se usa H2 en memoria. La consola está disponible en `/h2-console` mientras la aplicación está arrancada. Para consultar los usuarios (y verificar que el login busca correctamente):
 
-`SELECT * FROM USERS;`
-
-Para conectarse a la consola, se usa la URL `jdbc:h2:mem:rentaldb;DB_CLOSE_ON_EXIT=FALSE`, el usuario `sa` y una contraseña vacía. Al detener la aplicación, los datos en memoria se pierden.
+H2 funciona en memoria y sus datos se pierden al detener la aplicación. La configuración de desarrollo permite consultar las tablas desde `/h2-console` con la URL `jdbc:h2:mem:rentaldb;DB_CLOSE_ON_EXIT=FALSE`, el usuario `sa` y una contraseña vacía.
 
 # Gestión de inmuebles
 

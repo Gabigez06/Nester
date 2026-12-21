@@ -105,7 +105,7 @@ public class RentalRequestController {
         }
 
         try {
-            rentalRequestService.reserveImmediately(
+            RentalRequest reservation = rentalRequestService.reserveImmediately(
                     propertyId,
                     roomId,
                     tenant,
@@ -113,11 +113,7 @@ public class RentalRequestController {
                     checkOut,
                     guests);
 
-            redirectAttributes.addFlashAttribute(
-                    "success",
-                    "Reserva creada. Ya puedes proceder al pago.");
-
-            return "redirect:/inquilino/reservas";
+            return "redirect:/pagos/" + reservation.getId();
         } catch (IllegalArgumentException exception) {
             redirectAttributes.addFlashAttribute(
                     "error",

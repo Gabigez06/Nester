@@ -58,3 +58,9 @@ Este documento recoge los usos relevantes de inteligencia artificial realizados 
 - **Revisión** El usuario aprobó la propuesta antes de editar. Se comprobó que el controlador ya resolvía la sesión y que `verifyLogin` ya devolvía al inicio cuando no había una notificación pendiente. Se ajustó la regla de acceso para que el controlador pueda guardar el identificador y se limitó la lectura al destinatario.
 - **Verificación** Dos pruebas reprodujeron los defectos antes del cambio. Después, `.\mvnw.cmd clean verify` terminó con 17 pruebas correctas. [Plan de pruebas](docs/testing/TESTS_PLAN.md#9-ejecución-reproducible-del-conjunto-de-pruebas).
 - **Evidencia en navegador** Con cuentas ficticias y un servidor SMTP local, Edge abrió el enlace del correo, completó la verificación y mostró el detalle como **Leída**. La captura y los informes de la ejecución están en [src/test/evidencias](src/test/evidencias/).
+## Implementación del Panel «Mis propiedades» del propietario (Issue #109)
+
+- **Tarea delegada:** Implementación de un panel donde cada propietario pueda consultar sus inmuebles publicados.
+- **Herramienta utilizada:** Asistente de IA (Codex).
+- **Qué se revisó y adaptó:** Se añadió la consulta de inmuebles por propietario, la validación del rol, la ruta protegida `/propietario/propiedades` y una vista con el estilo de las tarjetas de inmuebles. Se actualizó el enlace «Mis propiedades» del inicio. `/lista` se mantiene como catálogo público.
+- **Verificación:** `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS` y 14 pruebas aprobadas. Queda pendiente comprobar manualmente el acceso de propietario e inquilino.

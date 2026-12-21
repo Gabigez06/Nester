@@ -1,12 +1,17 @@
 package es.uclm.Nester.web;
 
+import java.util.List;
+
 import jakarta.servlet.http.HttpSession;
+
+import org.springframework.http.HttpStatus;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import es.uclm.Nester.domain.User;
@@ -16,6 +21,8 @@ import es.uclm.Nester.service.AuthenticatedUserService;
 
 @Controller
 public class UserNotificationController {
+
+    static final String PENDING_NOTIFICATION_ID = "pendingNotificationId";
 
     private final UserNotificationService notificationService;
     private final AuthenticatedUserService authenticatedUserService;
@@ -36,7 +43,26 @@ public class UserNotificationController {
             return "redirect:/login";
         }
 
-        var notificaciones = notificationService.getNotificationsFor(user);
+        return renderNotifications(notificationService.getNotificationsFor(user), model);
+    }
+
+    @GetMapping("/notificaciones/{notificationId}")
+    public String showNotification(
+            @PathVariable Long notificationId,
+            HttpSession session,
+            Model model) {
+        if (!(session.getAttribute("usuarioLogueado") instanceof User user)) {
+            session.setAttribute(PENDING_NOTIFICATION_ID, notificationId);
+            return "redirect:/login";
+        }
+
+        UserNotification notification = notificationService.findForRecipient(notificationId, user)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        model.addAttribute("detalleNotificacion", true);
+        return renderNotifications(List.of(notification), model);
+    }
+
+    private String renderNotifications(List<UserNotification> notificaciones, Model model) {
         model.addAttribute("notificaciones", notificaciones);
         model.addAttribute(
                 "tiempoRestantePorSolicitud",

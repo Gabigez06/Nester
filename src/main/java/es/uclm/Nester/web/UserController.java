@@ -236,13 +236,17 @@ public class UserController {
                 return VERIFY_LOGIN;
             }
 
+            Object notificationId = session.getAttribute(UserNotificationController.PENDING_NOTIFICATION_ID);
+            session.removeAttribute(UserNotificationController.PENDING_NOTIFICATION_ID);
+            session.removeAttribute(PENDING_LOGIN);
             request.changeSessionId();
             User verified = verifiedUser.get();
             request.getSession(true).setAttribute(
                     AUTHENTICATED_USER,
                     AuthenticatedUserSession.from(verified));
-            return "redirect:/";
-        }
+            if (notificationId instanceof Long id) {
+                return "redirect:/notificaciones/" + id;
+            }
     }
 
     @PostMapping("/login/reenviar")

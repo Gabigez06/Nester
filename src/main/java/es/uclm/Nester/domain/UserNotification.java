@@ -24,7 +24,8 @@ public class UserNotification {
         RESERVA_CONFIRMADA,
         RESERVA_CANCELADA,
         REEMBOLSO_REALIZADO,
-        PAGO_CADUCADO
+        PAGO_CADUCADO,
+        RESERVA_CONFIRMADA
     }
 
     @Id
@@ -43,7 +44,7 @@ public class UserNotification {
     @Column(nullable = false)
     private Type type;
 
-    @Column(nullable = false, length = 500)
+    @Column(nullable = false, length = 1024)
     private String message;
 
     @Column(name = "is_read", nullable = false)

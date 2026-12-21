@@ -3,7 +3,9 @@ package es.uclm.Nester.service;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import es.uclm.Nester.domain.RentalRequest;
@@ -12,15 +14,19 @@ import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.UserNotification;
 import es.uclm.Nester.domain.UserNotification.Type;
 import es.uclm.Nester.repository.UserNotificationRepository;
+import es.uclm.Nester.service.RentalNotificationEmailService.Notice;
 
 @Service
 public class UserNotificationService {
 
     private final UserNotificationRepository notificationRepository;
+    private final ApplicationEventPublisher events;
 
     public UserNotificationService(
-            UserNotificationRepository notificationRepository) {
+            UserNotificationRepository notificationRepository,
+            ApplicationEventPublisher events) {
         this.notificationRepository = notificationRepository;
+        this.events = events;
     }
 
     public void notifyOwnerOfRequest(RentalRequest request) {
@@ -33,11 +39,8 @@ public class UserNotificationService {
                 + request.getProperty().getTitle()
                 + ".";
 
-        notificationRepository.save(new UserNotification(
-                owner,
-                request,
-                Type.SOLICITUD_RECIBIDA,
-                message));
+        saveAndSend(new UserNotification(owner, request, Type.SOLICITUD_RECIBIDA, message),
+                "Nueva solicitud de alquiler en Nester");
     }
 
     public void notifyTenantOfDecision(RentalRequest request) {
@@ -63,11 +66,44 @@ public class UserNotificationService {
                     "La solicitud todavía no tiene una decisión.");
         }
 
-        notificationRepository.save(new UserNotification(
+        UserNotification notification = new UserNotification(request.getTenant(), request, type, message);
+        if (type == Type.SOLICITUD_APROBADA) {
+            saveAndSend(notification, "Solicitud de alquiler aceptada en Nester");
+        } else {
+            notificationRepository.save(notification);
+        }
+    }
+
+    public void notifyOfConfirmation(RentalRequest request) {
+        String unit = getRequestedUnit(request) + " de " + request.getProperty().getTitle();
+        String subject = "Reserva confirmada en Nester";
+        saveAndSend(new UserNotification(
+                request.getProperty().getOwner(),
+                request,
+                Type.RESERVA_CONFIRMADA,
+                request.getTenant().getName() + " ha confirmado su reserva de " + unit + "."),
+                subject);
+        saveAndSend(new UserNotification(
                 request.getTenant(),
                 request,
-                type,
-                message));
+                Type.RESERVA_CONFIRMADA,
+                "Tu reserva de " + unit + " está confirmada."),
+                subject);
+    }
+
+    private void saveAndSend(UserNotification notification, String subject) {
+        UserNotification saved = notificationRepository.save(notification);
+        RentalRequest request = saved.getRentalRequest();
+        events.publishEvent(new Notice(
+                saved.getId(),
+                saved.getRecipient().getEmail(),
+                subject,
+                saved.getMessage(),
+                saved.getCreatedAt(),
+                request.getStatus(),
+                request.getCheckIn(),
+                request.getCheckOut(),
+                request.getPaymentDeadline()));
     }
 
     public void notifyOwnerOfConfirmedReservation(RentalRequest request) {
@@ -143,6 +179,10 @@ public class UserNotificationService {
     public List<UserNotification> getNotificationsFor(User recipient) {
         return notificationRepository
                 .findByRecipientIdOrderByCreatedAtDesc(recipient.getId());
+    }
+
+    public Optional<UserNotification> findForRecipient(Long notificationId, User recipient) {
+        return notificationRepository.findByIdAndRecipientId(notificationId, recipient.getId());
     }
 
     public long countUnreadFor(User recipient) {

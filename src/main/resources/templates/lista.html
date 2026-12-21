@@ -49,7 +49,11 @@
                                     type="button"
                                     data-alquilar
                                     aria-expanded="false">
-                                <span th:text="${inmueble.bookingMode.name() == 'DIRECT' ? 'Reservar ahora' : 'Solicitar alquiler'}">
+                                <span th:text="${inmueble.bookingMode.name() == 'DIRECT'
+                                        ? 'Reservar ahora'
+                                        : (inmueble.bookingMode.name() == 'BOTH'
+                                            ? 'Ver opciones de reserva'
+                                            : 'Solicitar alquiler')}">
                                     Solicitar alquiler
                                 </span>
                             </button>
@@ -175,10 +179,16 @@
                                 </p>
 
                                 <button class="boton boton-solicitar"
-                                        type="submit">
-                                    <span th:text="${inmueble.bookingMode.name() == 'DIRECT' ? 'Ir al pago' : 'Enviar solicitud'}">
-                                        Enviar solicitud
-                                    </span>
+                                        type="submit"
+                                        th:if="${inmueble.bookingMode.name() != 'DIRECT'}">
+                                    Enviar solicitud
+                                </button>
+
+                                <button class="boton boton-reservar"
+                                        type="submit"
+                                        th:formaction="@{/alquileres/reservar}"
+                                        th:if="${inmueble.bookingMode.name() != 'REQUEST'}">
+                                    Reservar directamente
                                 </button>
                             </form>
                         </section>

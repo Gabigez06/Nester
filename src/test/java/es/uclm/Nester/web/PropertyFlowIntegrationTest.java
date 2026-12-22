@@ -21,7 +21,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
@@ -253,7 +252,7 @@ class PropertyFlowIntegrationTest {
         String delete = OWNER_PROPERTIES + "/" + property.getId() + "/borrar";
         String permissionError = "No tienes permiso para modificar este inmueble.";
 
-        mvc.perform(get(PUBLISH)).andExpect(redirectedUrlPattern("**/login"));
+        mvc.perform(get(PUBLISH)).andExpect(redirectedUrl("/login"));
         mvc.perform(get(OWNER_PROPERTIES).session(tenant.session())).andExpect(status().isForbidden());
         mvc.perform(form(PUBLISH, tenant, "Vivienda del inquilino", CASA)
                         .param("pricePerNight", "100"))
@@ -388,6 +387,7 @@ class PropertyFlowIntegrationTest {
 
         request.cancelBeforePayment();
         rentals.saveAndFlush(request);
+        reload();
         mvc.perform(post(delete).session(browser.session())
                         .param(browser.csrf().getParameterName(), browser.csrf().getToken()))
                 .andExpect(redirectedUrl(OWNER_PROPERTIES))

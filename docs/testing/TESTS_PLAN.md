@@ -117,6 +117,18 @@ La comprobación local de la #144 ejercitó estos tres casos en Chrome sin inter
 | CP-12 | Edición de propiedad | Restringir la edición al propietario | Inválido | Intentar modificar una propiedad de otro propietario | Se rechaza la actualización | Alta |
 | CP-13 | Edición de propiedad | Rechazar una propiedad inexistente | Inválido | Intentar editar un identificador inexistente | Se rechaza la actualización | Alta |
 
+### Casos web de reservas (issue #133)
+
+| ID | Criterio protegido | Tipo de caso | Entrada / situación | Resultado esperado | Prioridad |
+|---|---|---|---|---|---|
+| CP-28 | Rechazar fechas ocupadas y permitir la entrada el día de salida | Límite | Solicitar fechas solapadas y después entrar el día en que sale otra reserva | El solape se rechaza; la reserva contigua llega al pago | Alta |
+| CP-29 | Exigir una habitación libre del inmueble y aplicar su precio | Inválido / Válido | Reservar sin habitación, con una de otro inmueble, con una ocupada y con una libre | Solo se acepta la habitación libre del inmueble, con su tarifa | Alta |
+| CP-30 | Validar fechas, capacidad, duplicados y modo de reserva | Inválido | Enviar estancias no válidas, demasiados huéspedes, una solicitud repetida o una reserva directa no permitida | Se muestra el error y no se guarda la solicitud | Alta |
+| CP-31 | Cancelar solo los pagos caducados y liberar sus fechas | Límite | Ejecutar la caducidad antes y después del vencimiento | Solo se cancela el pago vencido, se avisa al inquilino y las fechas quedan libres | Alta |
+| CP-32 | Aprobar una sola vez y solo por el propietario | Válido / Inválido | Aprobar una solicitud pagada desde otra cuenta, desde la propietaria y de nuevo | Solo la primera aprobación de la cuenta propietaria confirma la reserva | Alta |
+| CP-33 | Reembolsar al rechazar una solicitud pagada | Válido | El propietario rechaza la solicitud | Queda `RECHAZADA` y el pago `REEMBOLSADO` por el importe total | Alta |
+| CP-34 | Cancelar solo desde la cuenta que reservó | Inválido / Válido | Cancelar desde otra cuenta y desde la propia | Solo la cuenta que reservó puede cancelar | Alta |
+
 ---
 
 ## 5. Particiones de equivalencia y valores límite
@@ -191,6 +203,18 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 
 Estas pruebas cubren reglas del servicio. No cubren todavía las rutas web, las redirecciones ni el renderizado del formulario de edición.
 
+### Pruebas web de reservas (issue #133)
+
+| ID caso | Clase / método JUnit | Tipo | Estado |
+|---|---|---|---|
+| CP-28 | `ReservationFlowIntegrationTest.occupiedDatesAreRejectedButTheCheckoutDayIsAvailable` | Integración web | Implementada |
+| CP-29 | `ReservationFlowIntegrationTest.roomBookingRequiresAFreeRoomOfThatPropertyAndUsesItsPrice` | Integración web | Implementada |
+| CP-30 | `ReservationFlowIntegrationTest.invalidStaysAndDisallowedDirectReservationsAreRejected` | Integración web | Implementada |
+| CP-31 | `ReservationFlowIntegrationTest.onlyExpiredPaymentsAreCancelledAndTheirDatesReleased` | Integración web | Implementada |
+| CP-32 | `ReservationFlowIntegrationTest.ownerApprovesAPaidRequestOnlyOnceAndOtherOwnersCannotManageIt` | Integración web | Implementada |
+| CP-33 | `ReservationFlowIntegrationTest.rejectingAPaidRequestRefundsTheTenant` | Integración web | Implementada |
+| CP-34 | `ReservationFlowIntegrationTest.onlyTheTenantCanCancelAReservation` | Integración web | Implementada |
+
 ---
 
 ## 7. Revisión de calidad de las pruebas
@@ -257,7 +281,7 @@ Estas pruebas cubren reglas del servicio. No cubren todavía las rutas web, las 
 ### Estado actual
 
 - [x] El conjunto de pruebas puede ejecutarse desde Maven.
-- [ ] El build completo finaliza correctamente.
+- [x] El build completo finaliza correctamente.
 - [x] Los fallos existentes están identificados y documentados.
 - [x] No se han deshabilitado ni eliminado pruebas para obtener un build verde.
 
@@ -279,7 +303,15 @@ Estas pruebas cubren reglas del servicio. No cubren todavía las rutas web, las 
 >
 > **Importante:** la cobertura y Sonar aportan evidencias complementarias, pero no sustituyen el diseño de buenos casos de prueba. El **Hito 2** se cierra en **S7** con pruebas y verificación automatizada; Sonar pertenece a la dimensión de **Calidad** y prepara información para el mantenimiento posterior.
 
-### Última ejecución verificada (22/12/2026)
+### Verificación de la issue #133 (22/12/2026)
+
+- Rama `caracteristicas/133-documentar-sonarqube`, sobre `7ae6e2c` con los cambios de esta entrega.
+- La suite se ejecutó con `mvn -B clean verify` en dos partes independientes: 134 pruebas, 0 fallos, 0 errores y 0 omitidas.
+- Antes de esta entrega fallaban 3 de 127 pruebas. Dos esperaban `**/login` y ahora comprueban la ruta exacta `/login`. La de borrado de inmuebles conservaba entidades obsoletas en el contexto de persistencia y ahora lo recarga.
+- JaCoCo, uniendo ambas partes: 2001 de 2280 líneas y 641 de 911 ramas (82,8 % combinado; antes, 77,9 %). Son datos del código completo, no de código nuevo.
+- Pendiente: confirmar en Sonar el objetivo del 75 % en código nuevo con el mismo periodo y Quality Gate.
+
+### Ejecución anterior con fallos (22/12/2026)
 
 - Comando: `mvn --% -Dmaven.repo.local=C:\Users\adria\.m2\repository clean verify`. Se uso Maven instalado porque `mvnw.cmd` fallo al evaluar `icm` en PowerShell.
 - Compilacion correcta; Surefire ejecuto 56 pruebas: 2 fallos, 8 errores y 0 omitidas. Resultado: `BUILD FAILURE`.
@@ -375,7 +407,7 @@ El plan debe actualizarse cuando:
 > Completar en 3–5 líneas y mantenerlo actualizado.
 
 - **Principales comportamientos protegidos:** acceso y cuentas, publicación y búsqueda avanzada de inmuebles, pago al solicitar, aprobación/rechazo con reembolso, solicitudes por habitación y concurrencia.
-- **Pruebas automatizadas relevantes:** 48 pruebas en total (`AccountFlowTest`, `PropertyServiceTest`, `PaymentServiceIntegrationTest`, `RentalRequestConcurrencyIntegrationTest`, `SeleniumPageSmokeTest`, entre otras).
+- **Pruebas automatizadas relevantes:** 134 pruebas en total (`ReservationFlowIntegrationTest`, `PaymentWebIntegrationTest`, `PropertyFlowIntegrationTest`, `WishlistIntegrationTest`, `AccountFlowTest`, `PropertyServiceTest`, `PaymentServiceIntegrationTest`, `RentalRequestConcurrencyIntegrationTest`, `SeleniumPageSmokeTest`, entre otras).
 - **Carencias actuales:** pruebas de navegador limitadas a páginas de acceso; evidencia Sonar pendiente de autenticación.
 - **Próxima prioridad de pruebas:** ampliar Selenium a reserva/pago y consolidar evidencia Sonar antes/después.
 - **Estado general:** Suficiente para la iteración.

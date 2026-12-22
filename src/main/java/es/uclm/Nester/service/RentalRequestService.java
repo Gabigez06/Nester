@@ -105,6 +105,9 @@ public class RentalRequestService {
 
         validateTenant(tenant, immediateReservation);
         Property property = findProperty(propertyId);
+        if (property.isRoomOnly() && roomId == null) {
+            throw new IllegalArgumentException("Selecciona una habitación para continuar.");
+        }
         PropertyRoom room = findRoom(roomId, propertyId);
         validateReservationMode(property, immediateReservation);
         validateNotOwner(property, tenant, immediateReservation);

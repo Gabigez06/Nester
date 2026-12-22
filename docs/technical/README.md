@@ -147,7 +147,7 @@ H2 funciona en memoria y sus datos se pierden al detener la aplicación. La conf
 - Gestión de solicitudes del propietario: `/propietario/solicitudes`.
 - Inmuebles del propietario: `GET /propietario/propiedades`, muestra solo los inmuebles del propietario autenticado.
 
-Una vivienda también puede incluir habitaciones ofertables de forma independiente. Cada `PropertyRoom` pertenece a una vivienda y define su nombre, capacidad y precio por noche. Las solicitudes se asocian a una habitación concreta o a la vivienda completa; una reserva de vivienda completa ocupa todas sus habitaciones durante las fechas aprobadas.
+Cada `PropertyRoom` pertenece a un inmueble y tiene su propio nombre, capacidad y precio por noche. Las publicaciones nuevas ofrecen la vivienda completa o habitaciones individuales según el tipo seleccionado. Una reserva de vivienda completa en un inmueble anterior con oferta mixta ocupa todas sus habitaciones durante las fechas aprobadas.
 
 ## Búsqueda avanzada del catálogo (Issue #111)
 
@@ -167,7 +167,8 @@ Reglas aplicadas en `PropertyService.buscarAlojamiento`:
 - Si se envían ambas fechas se exige `checkOut > checkIn`; si solo llega una, se ignora el filtro de fechas.
 - `minPrice` y `maxPrice` deben ser no negativos y, si coinciden ambos, `minPrice <= maxPrice`.
 - `guests`, si se informa, debe ser al menos 1.
-- La consulta excluye inmuebles con alguna `RentalRequest` en estado bloqueante que se solape con el rango solicitado.
+- En viviendas completas, la consulta excluye inmuebles con una solicitud o reserva en estado bloqueante que se solape con el rango solicitado.
+- En ofertas solo por habitaciones, la consulta devuelve una sola ficha si al menos una misma habitación cumple los filtros de precio, capacidad y fechas. Un periodo bloqueante para la vivienda completa también impide reservar cualquiera de sus habitaciones.
 
 En `home.html`, las fechas y los huéspedes se muestran en la barra principal y el rango de precio dentro de «Filtros avanzados». El bloque de filtros avanzados se abre automáticamente cuando hay algún filtro avanzado activo y todos los valores se conservan tras enviar el formulario. La búsqueda sigue siendo accesible sin iniciar sesión.
 
@@ -216,6 +217,13 @@ Los conflictos de fechas se comprueban por habitación cuando se reserva una hab
 - Al crear una solicitud de alquiler, `RentalRequestService` comprueba los conflictos y construye la solicitud con su requisito de aprobación. Las solicitudes que requieren aprobación se notifican al propietario; el periodo de pago empieza cuando este las aprueba. Las reservas directas inician el pago al crearse.
 
 En edición, el propietario puede marcar imágenes concretas para eliminarlas y añadir otras. Las imágenes no seleccionadas se conservan; el total final debe ser como máximo cinco. Solo se aceptan rutas que ya pertenecen a la propiedad. Los archivos nuevos se eliminan si falla la actualización y los archivos retirados se borran después de guardar.
+
+### Publicación según el tipo de alojamiento (issue #144)
+
+- **Habitación** abre «Alquilar habitaciones» y deshabilita el precio de vivienda completa. El propietario puede ofertar entre una habitación y el total declarado. Cada una requiere nombre, capacidad y precio positivo por noche. El inmueble se guarda con `pricePerNight` vacío en H2 y las tarifas quedan en sus habitaciones.
+- **Casa** y **Piso** exigen un precio positivo por noche para la vivienda completa. El formulario deshabilita los campos de habitación al cambiar a estos tipos, de modo que quedan fuera del envío. El código postal se guarda como texto compuesto por dígitos, incluidos los ceros iniciales.
+- En el catálogo y en la lista de deseos, cada inmueble publicado solo por habitaciones ocupa una ficha con el precio de la habitación más barata precedido de «Desde». Para ver el calendario y reservar hay que elegir una habitación. El servidor calcula el total con su tarifa y la duración de la estancia.
+- Las ofertas mixtas anteriores se conservan al editar sin cambiar el tipo Casa o Piso. Al guardar una edición de tipo Habitación se aplican las reglas de oferta por habitaciones. La edición conserva el identificador de las habitaciones que mantienen su nombre y rechaza retirar una habitación con solicitudes o reservas asociadas.
 
 La cabecera compartida ordena primero las acciones del rol, después el cierre de sesión y al final las notificaciones. El botón de cierre de sesión comparte tipografía y tamaño con los enlaces. Los estilos de formulario solo se aplican al contenido de `main`; los avisos de éxito, error y estado se centran. El botón para publicar desde «Mis propiedades» también queda centrado.
 

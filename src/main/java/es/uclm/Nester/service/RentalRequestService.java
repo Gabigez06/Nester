@@ -172,10 +172,13 @@ public class RentalRequestService {
 
     private static void validateDates(LocalDate checkIn, LocalDate checkOut) {
         if (checkIn == null || checkOut == null
-                || checkIn.isBefore(LocalDate.now())
                 || !checkOut.isAfter(checkIn)) {
             throw new IllegalArgumentException(
                     "Selecciona fechas válidas de entrada y salida.");
+        }
+        if (checkIn.isBefore(LocalDate.now().plusDays(2))) {
+            throw new IllegalArgumentException(
+                    "La fecha de entrada debe ser, como mínimo, pasado mañana.");
         }
     }
 

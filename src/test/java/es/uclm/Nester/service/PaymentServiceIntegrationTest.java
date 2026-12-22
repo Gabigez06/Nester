@@ -38,6 +38,7 @@ import es.uclm.Nester.repository.PropertyRepository;
 import es.uclm.Nester.repository.RentalRequestRepository;
 import es.uclm.Nester.repository.UserNotificationRepository;
 import es.uclm.Nester.repository.UserRepository;
+import es.uclm.Nester.service.WishlistService;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
@@ -78,6 +79,9 @@ class PaymentServiceIntegrationTest {
 
     @Autowired
     private UserNotificationRepository userNotificationRepository;
+
+    @Autowired
+    private WishlistService wishlistService;
 
     @Test
     void approvedPaymentLeavesRequestPendingDecisionAndNotifiesOwner() {
@@ -312,12 +316,13 @@ class PaymentServiceIntegrationTest {
         mvc.perform(post("/alquileres/reservar")
                         .session(session)
                         .param(csrfToken.getParameterName(), csrfToken.getToken())
+                        .param("origen", "deseos")
                         .param(
                                 "propertyId",
                                 reservation.request().getProperty().getId().toString())
                         .param("guests", "1"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/"))
+                .andExpect(redirectedUrl("/lista-deseos"))
                 .andExpect(flash().attributeExists("error"));
     }
 
@@ -341,6 +346,7 @@ class PaymentServiceIntegrationTest {
         mvc.perform(post("/alquileres/reservar")
                         .session(session)
                         .param(csrfToken.getParameterName(), csrfToken.getToken())
+                        .param("origen", "deseos")
                         .param(
                                 "propertyId",
                                 reservation.request().getProperty().getId().toString())
@@ -378,6 +384,26 @@ class PaymentServiceIntegrationTest {
                         .param("checkOut", checkOut.toString())
                         .param("guests", "1"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void wishlistShowsBookingOptionsForSavedProperty() throws Exception {
+        Reservation reservation = createReservation(Property.BookingMode.BOTH);
+        wishlistService.addProperty(
+                reservation.tenant(),
+                reservation.request().getProperty().getId());
+
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(
+                "usuarioLogueado",
+                AuthenticatedUserSession.from(reservation.tenant()));
+
+        mvc.perform(get("/lista-deseos").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("data-alquilar")))
+                .andExpect(content().string(containsString("data-formulario-alquiler")))
+                .andExpect(content().string(containsString("Reservar directamente")))
+                .andExpect(content().string(containsString("/js/calendario-alquiler.js")));
     }
 
     private Reservation createReservation(Property.BookingMode bookingMode) {

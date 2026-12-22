@@ -33,7 +33,7 @@
              th:text="${error}">
         </div>
 
-                <div class="buscador-wrapper">
+        <div class="buscador-wrapper">
             <form th:action="@{/}" method="get" class="form-busqueda">
 
                 <div class="busqueda-principal">
@@ -60,10 +60,46 @@
                         </select>
                     </div>
 
+                    <div class="separador-busqueda"></div>
+
+                    <div class="campo-busqueda campo-fechas">
+                        <label for="checkIn">Fechas de estancia</label>
+                        <div class="rango-fechas">
+                            <input type="date"
+                                   id="checkIn"
+                                   name="checkIn"
+                                   aria-label="Fecha de entrada"
+                                   th:value="${checkInBuscado}">
+                            <span class="guion-fecha" aria-hidden="true">—</span>
+                            <input type="date"
+                                   id="checkOut"
+                                   name="checkOut"
+                                   aria-label="Fecha de salida"
+                                   th:value="${checkOutBuscado}">
+                        </div>
+                    </div>
+
+                    <div class="separador-busqueda"></div>
+
+                    <div class="campo-busqueda campo-huespedes">
+                        <label for="guests">Huéspedes</label>
+                        <input type="number"
+                               id="guests"
+                               name="guests"
+                               min="1"
+                               placeholder="Cualquiera"
+                               th:value="${guestsBuscados}">
+                    </div>
+
                     <button type="submit" class="boton-buscar">Buscar</button>
                 </div>
 
-                <details class="filtros-avanzados">
+                <details class="filtros-avanzados"
+                         th:open="${bookingModeBuscado != null
+                                    or politicaCancelacionBuscada != null
+                                    or minPriceBuscado != null
+                                    or maxPriceBuscado != null
+                                    or !#sets.isEmpty(complementosBuscados)}">
                     <summary>Filtros avanzados</summary>
 
                     <div class="filtros-avanzados-contenido">
@@ -90,6 +126,24 @@
                                                 : 'Reembolsable')}">
                                 </option>
                             </select>
+                        </label>
+
+                        <label class="filtro-select">
+                            Precio mínimo (€)
+                            <input type="number"
+                                   name="minPrice"
+                                   min="0"
+                                   step="0.01"
+                                   th:value="${minPriceBuscado}">
+                        </label>
+
+                        <label class="filtro-select">
+                            Precio máximo (€)
+                            <input type="number"
+                                   name="maxPrice"
+                                   min="0"
+                                   step="0.01"
+                                   th:value="${maxPriceBuscado}">
                         </label>
 
                         <fieldset class="filtro-comodidades">

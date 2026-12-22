@@ -1,5 +1,9 @@
 package es.uclm.Nester.repository;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Collection;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -12,6 +16,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import es.uclm.Nester.domain.Property;
+import es.uclm.Nester.domain.RentalRequest;
 
 public interface PropertyRepository extends JpaRepository<Property, Long> {
 
@@ -34,6 +39,16 @@ public interface PropertyRepository extends JpaRepository<Property, Long> {
                     (SELECT COUNT(c)
                      FROM Property p2 JOIN p2.complements c
                      WHERE p2.id = p.id AND c IN :complements) = :complementCount)
+              AND (:minPrice IS NULL OR p.pricePerNight >= :minPrice)
+              AND (:maxPrice IS NULL OR p.pricePerNight <= :maxPrice)
+              AND (:guests IS NULL OR p.guestCapacity >= :guests)
+              AND (:checkIn IS NULL OR :checkOut IS NULL OR NOT EXISTS (
+                    SELECT r FROM RentalRequest r
+                    WHERE r.property.id = p.id
+                      AND r.status IN :blockingStatuses
+                      AND r.checkIn < :checkOut
+                      AND r.checkOut > :checkIn
+              ))
             """)
     List<Property> buscarAlojamiento(
             @Param("destino") String destino,
@@ -42,7 +57,14 @@ public interface PropertyRepository extends JpaRepository<Property, Long> {
             @Param("politicaCancelacion")
                     Property.PoliticaCancelacion politicaCancelacion,
             @Param("complements") Set<Property.Complement> complements,
-            @Param("complementCount") long complementCount);
+            @Param("complementCount") long complementCount,
+            @Param("minPrice") BigDecimal minPrice,
+            @Param("maxPrice") BigDecimal maxPrice,
+            @Param("guests") Integer guests,
+            @Param("checkIn") LocalDate checkIn,
+            @Param("checkOut") LocalDate checkOut,
+            @Param("blockingStatuses")
+                    Collection<RentalRequest.Status> blockingStatuses);
 
     List<Property> findByOwnerId(Long ownerId);
 
@@ -52,9 +74,16 @@ public interface PropertyRepository extends JpaRepository<Property, Long> {
         return buscarAlojamiento(
                 destino,
                 type,
-                java.util.EnumSet.allOf(Property.BookingMode.class),
+                EnumSet.allOf(Property.BookingMode.class),
                 null,
-                java.util.EnumSet.allOf(Property.Complement.class),
-                0);
+                EnumSet.allOf(Property.Complement.class),
+                0,
+                null,
+                null,
+                null,
+                null,
+                null,
+                List.of(RentalRequest.Status.PENDIENTE_PAGO,
+                        RentalRequest.Status.CONFIRMADA));
     }
 }

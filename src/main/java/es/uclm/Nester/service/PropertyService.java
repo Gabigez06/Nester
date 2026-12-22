@@ -1,20 +1,27 @@
 package es.uclm.Nester.service;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.EnumSet;
 import java.util.Set;
 
 import org.springframework.stereotype.Service;
 
 import es.uclm.Nester.domain.Property;
-import es.uclm.Nester.domain.User.UserRole;
+import es.uclm.Nester.domain.RentalRequest;
 import es.uclm.Nester.domain.User;
+import es.uclm.Nester.domain.User.UserRole;
 import es.uclm.Nester.repository.PropertyRepository;
 
 @Service
 public class PropertyService {
+
+    private static final List<RentalRequest.Status> STATUSES_BLOCKING_DATES = List.of(
+            RentalRequest.Status.PENDIENTE_PAGO,
+            RentalRequest.Status.CONFIRMADA);
 
     private final PropertyRepository propertyRepository;
 
@@ -87,6 +94,7 @@ public class PropertyService {
     public List<Property> obtenerTodos() {
         return propertyRepository.findAll();
     }
+
     public List<Property> buscarAlojamiento(
             String destino,
             Property.PropertyType type) {
@@ -99,6 +107,35 @@ public class PropertyService {
             Property.BookingMode bookingMode,
             Property.PoliticaCancelacion politicaCancelacion,
             Set<Property.Complement> complements) {
+        return buscarAlojamiento(
+                destino,
+                type,
+                bookingMode,
+                politicaCancelacion,
+                complements,
+                null,
+                null,
+                null,
+                null,
+                null);
+    }
+
+    public List<Property> buscarAlojamiento(
+            String destino,
+            Property.PropertyType type,
+            Property.BookingMode bookingMode,
+            Property.PoliticaCancelacion politicaCancelacion,
+            Set<Property.Complement> complements,
+            LocalDate checkIn,
+            LocalDate checkOut,
+            BigDecimal minPrice,
+            BigDecimal maxPrice,
+            Integer guests) {
+
+        validateDateRange(checkIn, checkOut);
+        validatePriceRange(minPrice, maxPrice);
+        validateGuests(guests);
+
         String searchDestino = destino == null || destino.isBlank()
                 ? null
                 : escapeLikeWildcards(destino.trim());
@@ -110,13 +147,53 @@ public class PropertyService {
                         : Set.copyOf(complements);
         long complementCount = complements == null ? 0 : complements.size();
 
+        LocalDate effectiveCheckIn = checkIn;
+        LocalDate effectiveCheckOut = checkOut;
+        if (effectiveCheckIn == null || effectiveCheckOut == null) {
+            effectiveCheckIn = null;
+            effectiveCheckOut = null;
+        }
+
         return propertyRepository.buscarAlojamiento(
                 searchDestino,
                 type,
                 bookingModes,
                 politicaCancelacion,
                 selectedComplements,
-                complementCount);
+                complementCount,
+                minPrice,
+                maxPrice,
+                guests,
+                effectiveCheckIn,
+                effectiveCheckOut,
+                STATUSES_BLOCKING_DATES);
+    }
+
+    private static void validateDateRange(LocalDate checkIn, LocalDate checkOut) {
+        if (checkIn != null && checkOut != null && !checkOut.isAfter(checkIn)) {
+            throw new IllegalArgumentException(
+                    "La fecha de salida debe ser posterior a la fecha de entrada.");
+        }
+    }
+
+    private static void validatePriceRange(BigDecimal minPrice, BigDecimal maxPrice) {
+        if (minPrice != null && minPrice.signum() < 0) {
+            throw new IllegalArgumentException("El precio mínimo no puede ser negativo.");
+        }
+        if (maxPrice != null && maxPrice.signum() < 0) {
+            throw new IllegalArgumentException("El precio máximo no puede ser negativo.");
+        }
+        if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) {
+            throw new IllegalArgumentException(
+                    "El precio mínimo no puede ser mayor que el máximo.");
+        }
+    }
+
+    private static void validateGuests(Integer guests) {
+        if (guests != null && guests < 1) {
+            throw new IllegalArgumentException(
+                    "El número de huéspedes debe ser al menos 1.");
+        }
     }
 
     private static String escapeLikeWildcards(String value) {

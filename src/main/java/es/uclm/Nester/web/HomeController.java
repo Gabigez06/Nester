@@ -1,9 +1,13 @@
 package es.uclm.Nester.web;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 
 import jakarta.servlet.http.HttpSession;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -48,6 +52,15 @@ public class HomeController {
                     Property.PoliticaCancelacion politicaCancelacion,
             @RequestParam(required = false)
                     Set<Property.Complement> complements,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+                    LocalDate checkIn,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+                    LocalDate checkOut,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(required = false) Integer guests,
             HttpSession session,
             Model model) {
 
@@ -55,14 +68,25 @@ public class HomeController {
                 ? Set.of()
                 : Set.copyOf(complements);
 
-        model.addAttribute(
-                "inmuebles",
-                propertyService.buscarAlojamiento(
-                        destino,
-                        type,
-                        bookingMode,
-                        politicaCancelacion,
-                        selectedComplements));
+        try {
+            model.addAttribute(
+                    "inmuebles",
+                    propertyService.buscarAlojamiento(
+                            destino,
+                            type,
+                            bookingMode,
+                            politicaCancelacion,
+                            selectedComplements,
+                            checkIn,
+                            checkOut,
+                            minPrice,
+                            maxPrice,
+                            guests));
+        } catch (IllegalArgumentException exception) {
+            model.addAttribute("error", exception.getMessage());
+            model.addAttribute("inmuebles", List.of());
+        }
+
         model.addAttribute("tipos", Property.PropertyType.values());
         model.addAttribute("destinoBuscado", destino);
         model.addAttribute("tipoBuscado", type);
@@ -71,13 +95,16 @@ public class HomeController {
         model.addAttribute(
                 "politicasCancelacion",
                 Property.PoliticaCancelacion.values());
-        model.addAttribute(
-                "politicaCancelacionBuscada",
-                politicaCancelacion);
+        model.addAttribute("politicaCancelacionBuscada", politicaCancelacion);
         model.addAttribute(
                 "complementosDisponibles",
                 Property.Complement.values());
         model.addAttribute("complementosBuscados", selectedComplements);
+        model.addAttribute("checkInBuscado", checkIn);
+        model.addAttribute("checkOutBuscado", checkOut);
+        model.addAttribute("minPriceBuscado", minPrice);
+        model.addAttribute("maxPriceBuscado", maxPrice);
+        model.addAttribute("guestsBuscados", guests);
         model.addAttribute("idsEnListaDeseos", getWishedIdsFromSession(session));
 
         return "home";

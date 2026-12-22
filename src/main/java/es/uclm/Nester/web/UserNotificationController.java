@@ -96,4 +96,25 @@ public class UserNotificationController {
 
         return "redirect:/notificaciones";
     }
+
+    @PostMapping("/notificaciones/{notificationId}/borrar")
+    public String deleteNotification(
+            @PathVariable Long notificationId,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+        User user = authenticatedUserService.findUser(session).orElse(null);
+        if (user == null) {
+            return "redirect:/login";
+        }
+
+        try {
+            notificationService.deleteForRecipient(notificationId, user);
+        } catch (IllegalArgumentException exception) {
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    exception.getMessage());
+        }
+
+        return "redirect:/notificaciones";
+    }
 }

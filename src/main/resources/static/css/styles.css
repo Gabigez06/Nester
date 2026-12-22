@@ -1,10 +1,10 @@
 /* Estilos comunes de Nester */
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; font-family: Arial, sans-serif; background: #f4f6f8; color: #202830; }
-.barra { display: flex; justify-content: space-between; align-items: center; min-height: 75px; padding: 1rem 2rem; background: white; box-shadow: 0 2px 8px #00000014; }
+.barra { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; align-items: center; min-height: 75px; padding: 1rem 2rem; background: white; box-shadow: 0 2px 8px #00000014; }
 .barra h1 { margin: 0; color: #176b5b; font-size: 1.5rem; }
 .barra h1 a { color: inherit; text-decoration: none; }
-.barra nav { display: flex; align-items: center; gap: 0.75rem; }
+.barra nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
 .boton { display: inline-block; padding: 0.7rem 1rem; border: 1px solid #176b5b; border-radius: 6px; background: #176b5b; color: white; text-decoration: none; }
 .boton:hover { background: #105244; }
 .boton-secundario { background: white; color: #176b5b; }
@@ -26,6 +26,31 @@ body { margin: 0; min-height: 100vh; font-family: Arial, sans-serif; background:
 .error { padding: 12px; border-radius: 6px; background: #fdeaea; color: #a12626; }
 .back-link { display: inline-block; margin-top: 8px; color: #176b5b; }
 @media (max-width: 480px) { .barra { padding: 1rem; } .barra nav { gap: 0.5rem; } .boton { padding: 0.6rem 0.7rem; font-size: 0.9rem; } .pagina-formulario form { padding: 20px; } }
+
+.pagina-formulario .verificacion-codigo {
+    display: grid;
+    gap: 12px;
+    padding: 28px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px #00000014;
+}
+
+.pagina-formulario .verificacion-codigo form {
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.verificacion-codigo form + form button {
+    margin-top: 0;
+}
+
+@media (max-width: 480px) {
+    .pagina-formulario .verificacion-codigo {
+        padding: 20px;
+    }
+}
 
 /* Tarjetas de inmuebles en la página de inicio */
 .pagina-home .inmuebles {

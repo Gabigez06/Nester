@@ -16,19 +16,21 @@
         <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
         <p role="status" th:if="${message}" th:text="${message}"></p>
 
-        <form th:action="@{/login/verificar}" method="post">
-            <label>Código
-                <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code"
-                       pattern="[0-9]{6}" maxlength="6" required>
-            </label>
-            <button type="submit">Confirmar inicio de sesión</button>
-        </form>
+        <div class="verificacion-codigo">
+            <form th:action="@{/login/verificar}" method="post">
+                <label>Código
+                    <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code"
+                           pattern="[0-9]{6}" maxlength="6" required>
+                </label>
+                <button type="submit">Confirmar inicio de sesión</button>
+            </form>
 
-        <form th:action="@{/login/reenviar}" method="post">
-            <button type="submit">Reenviar código</button>
-        </form>
+            <form th:action="@{/login/reenviar}" method="post">
+                <button type="submit">Reenviar código</button>
+            </form>
+        </div>
 
-        <p><a class="boton" th:href="@{/login/ayuda}" href="/login/ayuda">¿Ya no tienes acceso a este correo?</a></p>
+        <p><a class="back-link" th:href="@{/login/ayuda}" href="/login/ayuda">¿Ya no tienes acceso a este correo?</a></p>
         <p><a class="back-link" th:href="@{/login}" href="/login">Volver a introducir la contraseña</a></p>
     </main>
 </body>

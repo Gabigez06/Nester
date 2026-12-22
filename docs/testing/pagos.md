@@ -22,4 +22,4 @@ Las transiciones de dominio se verifican en `PaymentTest`; `PaymentServiceIntegr
 
 El requisito literal «si es denegada: devolver el dinero» no coincide con el flujo implementado: el pago se realiza después de que el propietario apruebe la solicitud. Si el propietario la rechaza, todavía no existe un cobro y no hay importe que reembolsar.
 
-El reembolso simulado se aplica únicamente cuando se cancela una reserva confirmada cuyo pago está completado. En ese caso el pago pasa a `REEMBOLSADO`. No se simula el movimiento de dinero con una pasarela externa.
+La cancelación por el inquilino de una reserva confirmada antes del día de entrada aplica la política anunciada en la pantalla de pago. Si corresponde devolver un importe positivo, el pago pasa a `REEMBOLSADO` y registra el importe devuelto. En una cancelación sin devolución, el pago sigue completado. El movimiento de dinero es simulado. Consulta las [políticas y su verificación](../technical/README.md#política-de-cancelación-y-reembolsos-issue-132).

@@ -26,6 +26,13 @@
                 <strong>Total:</strong>
                 <span th:text="|${solicitud.totalPrice} €|">0 €</span>
             </p>
+            <p>
+                <strong>Política de cancelación:</strong>
+                <span th:text="${solicitud.property.politicaCancelacion.displayName}">
+                    Política de cancelación
+                </span>
+                <small>La reserva se puede cancelar antes del día de entrada.</small>
+            </p>
             <p th:if="${solicitud.status.name() == 'PENDIENTE_PAGO'}">
                 <strong>Fecha límite para pagar:</strong>
                 <span th:text="${fechaLimitePago}">fecha límite</span>

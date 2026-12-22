@@ -1,6 +1,7 @@
 package es.uclm.Nester.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -351,17 +352,25 @@ public RentalRequest cancelRental(Long requestId, User tenant) {
                 "Solo se puede cancelar antes del día de entrada.");
     }
 
-    Payment refundedPayment = null;
+    BigDecimal refundAmount = BigDecimal.ZERO;
     if (requestStatus == Status.CONFIRMADA) {
-        refundedPayment = paymentRepository.findByRentalRequestId(requestId)
+        Payment payment = paymentRepository.findByRentalRequestId(requestId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No se ha encontrado el pago de esta reserva."));
-        if (refundedPayment.getStatus() != Payment.Status.COMPLETADO) {
+        if (payment.getStatus() != Payment.Status.COMPLETADO) {
             throw new IllegalArgumentException(
                     "Solo se puede reembolsar un pago completado.");
         }
-        refundedPayment.refund();
-        paymentRepository.save(refundedPayment);
+
+        int refundPercentage = request.getProperty().getPoliticaCancelacion()
+                .getRefundPercentage();
+        refundAmount = payment.getAmount()
+                .multiply(BigDecimal.valueOf(refundPercentage, 2))
+                .setScale(2, RoundingMode.HALF_UP);
+        if (refundAmount.signum() > 0) {
+            payment.refund(refundAmount);
+            paymentRepository.save(payment);
+        }
         request.cancelAfterPayment();
     } else {
         request.cancelBeforePayment();
@@ -369,10 +378,8 @@ public RentalRequest cancelRental(Long requestId, User tenant) {
 
     RentalRequest savedRequest = rentalRequestRepository.save(request);
     userNotificationService.notifyOwnerOfCancellation(savedRequest);
-    if (refundedPayment != null) {
-        userNotificationService.notifyTenantOfRefund(
-                savedRequest,
-                refundedPayment.getAmount());
+    if (refundAmount.signum() > 0) {
+        userNotificationService.notifyTenantOfRefund(savedRequest, refundAmount);
     }
 
     return savedRequest;

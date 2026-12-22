@@ -210,6 +210,8 @@ public class PropertyController {
             @RequestParam int bathrooms,
             @RequestParam int guestCapacity,
             @RequestParam(required = false) Set<Property.Complement> complements,
+            @RequestParam(required = false) List<String> imagePathsToRemove,
+            @RequestParam(required = false) List<MultipartFile> images,
             @RequestParam String description,
             @RequestParam BigDecimal pricePerNight,
             @RequestParam(required = false) List<String> roomNames,
@@ -227,8 +229,12 @@ public class PropertyController {
             return "redirect:/";
         }
 
+        List<String> storedImagePaths = List.of();
         try {
             validateRoomParameters(roomNames, roomCapacities, roomPrices);
+            List<String> previousImagePaths = List.copyOf(
+                    propertyService.getPropertyForOwner(propertyId, propietario).getImagePaths());
+            storedImagePaths = propertyImageStorageService.storeImages(images);
             Property updatedProperty = new Property(
                     title,
                     country,
@@ -247,14 +253,27 @@ public class PropertyController {
                     bookingMode,
                     politicaCancelacion);
             addRooms(updatedProperty, roomNames, roomCapacities, roomPrices);
-            propertyService.updateProperty(propertyId, propietario, updatedProperty);
+            Property savedProperty = propertyService.updateProperty(
+                    propertyId,
+                    propietario,
+                    updatedProperty,
+                    imagePathsToRemove,
+                    storedImagePaths);
+            List<String> removedImagePaths = previousImagePaths.stream()
+                    .filter(imagePath -> !savedProperty.getImagePaths().contains(imagePath))
+                    .toList();
+            propertyImageStorageService.deleteImages(removedImagePaths);
             redirectAttributes.addFlashAttribute(
                     "mensaje",
                     "La propiedad se ha actualizado correctamente.");
             return "redirect:/propietario/propiedades";
         } catch (IllegalArgumentException exception) {
+            propertyImageStorageService.deleteImages(storedImagePaths);
             redirectAttributes.addFlashAttribute("error", exception.getMessage());
             return "redirect:/propietario/propiedades/" + propertyId + "/editar";
+        } catch (RuntimeException exception) {
+            propertyImageStorageService.deleteImages(storedImagePaths);
+            throw exception;
         }
     }
 

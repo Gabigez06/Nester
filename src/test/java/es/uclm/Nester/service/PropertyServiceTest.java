@@ -14,6 +14,7 @@ import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -29,13 +30,14 @@ import es.uclm.Nester.repository.PropertyRepository;
 class PropertyServiceTest {
 
     @Test
-    void shouldUpdateOwnedPropertyAndKeepItsImages() {
+    void shouldUpdatePropertyAndManageImagesIndividually() {
         PropertyRepository repository = mock(PropertyRepository.class);
         PropertyService service = new PropertyService(repository);
         User owner = owner(1L, "owner@example.com");
         Property existing = property("Piso antiguo", "España", "Madrid", 2, 2, 1, 3, "80.00");
         ReflectionTestUtils.setField(existing.getOwner(), "id", 1L);
         existing.addImagePath("/uploads/properties/cover.jpg");
+        existing.addImagePath("/uploads/properties/room.jpg");
         when(repository.findById(10L)).thenReturn(Optional.of(existing));
         when(repository.save(existing)).thenReturn(existing);
 
@@ -46,15 +48,66 @@ class PropertyServiceTest {
                 Property.BookingMode.BOTH, Property.PoliticaCancelacion.REEMBOLSABLE);
         updated.addRoom("Habitación A", 2, new BigDecimal("45.00"));
 
-        Property result = service.updateProperty(10L, owner, updated);
+        Property result = service.updateProperty(
+                10L,
+                owner,
+                updated,
+                List.of("/uploads/properties/cover.jpg"),
+                List.of("/uploads/properties/new.jpg"));
 
         assertEquals("Piso actualizado", result.getTitle());
         assertEquals("Toledo", result.getCity());
         assertEquals(new BigDecimal("95.00"), result.getPricePerNight());
         assertEquals(Set.of(Property.Complement.WIFI), result.getComplements());
         assertEquals(1, result.getRooms().size());
-        assertEquals("/uploads/properties/cover.jpg", result.getImagePaths().get(0));
+        assertEquals(
+                List.of("/uploads/properties/room.jpg", "/uploads/properties/new.jpg"),
+                result.getImagePaths());
         verify(repository).save(existing);
+    }
+
+    @Test
+    void shouldRejectRemovingAnImageThatDoesNotBelongToProperty() {
+        PropertyRepository repository = mock(PropertyRepository.class);
+        PropertyService service = new PropertyService(repository);
+        User owner = owner(1L, "owner@example.com");
+        Property existing = ownedProperty("Piso", owner);
+        existing.addImagePath("/uploads/properties/cover.jpg");
+        when(repository.findById(10L)).thenReturn(Optional.of(existing));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.updateProperty(
+                        10L,
+                        owner,
+                        ownedProperty("Piso editado", owner),
+                        List.of("/uploads/properties/other.jpg"),
+                        List.of()));
+
+        assertEquals(List.of("/uploads/properties/cover.jpg"), existing.getImagePaths());
+        verify(repository, never()).save(existing);
+    }
+
+    @Test
+    void shouldRejectImageChangesThatExceedMaximumCount() {
+        PropertyRepository repository = mock(PropertyRepository.class);
+        PropertyService service = new PropertyService(repository);
+        User owner = owner(1L, "owner@example.com");
+        Property existing = ownedProperty("Piso", owner);
+        for (int index = 0; index < Property.MAX_IMAGES; index++) {
+            existing.addImagePath("/uploads/properties/image-" + index + ".jpg");
+        }
+        when(repository.findById(10L)).thenReturn(Optional.of(existing));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.updateProperty(
+                        10L,
+                        owner,
+                        ownedProperty("Piso editado", owner),
+                        List.of(),
+                        List.of("/uploads/properties/new.jpg")));
+
+        assertEquals(Property.MAX_IMAGES, existing.getImagePaths().size());
+        verify(repository, never()).save(existing);
     }
 
     @Test

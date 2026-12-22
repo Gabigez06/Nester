@@ -369,6 +369,10 @@ public class Property {
         imagePaths.add(imagePath.trim());
     }
 
+    public boolean removeImagePath(String imagePath) {
+        return imagePaths.remove(imagePath);
+    }
+
     public String getDescription() {
         return description;
     }

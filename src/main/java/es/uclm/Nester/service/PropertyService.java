@@ -88,6 +88,16 @@ public class PropertyService {
 
     @Transactional
     public Property updateProperty(Long propertyId, User owner, Property updatedProperty) {
+        return updateProperty(propertyId, owner, updatedProperty, List.of(), List.of());
+    }
+
+    @Transactional
+    public Property updateProperty(
+            Long propertyId,
+            User owner,
+            Property updatedProperty,
+            List<String> imagePathsToRemove,
+            List<String> addedImagePaths) {
         if (updatedProperty == null) {
             throw new IllegalArgumentException("El inmueble es obligatorio.");
         }
@@ -97,7 +107,27 @@ public class PropertyService {
         }
 
         Property existingProperty = findPropertyForOwner(propertyId, owner);
+        List<String> requestedRemovals = imagePathsToRemove == null
+                ? List.of()
+                : imagePathsToRemove;
+        List<String> newImagePaths = addedImagePaths == null
+                ? List.of()
+                : addedImagePaths;
+        if (requestedRemovals.stream().distinct().count() != requestedRemovals.size()
+                || !existingProperty.getImagePaths().containsAll(requestedRemovals)) {
+            throw new IllegalArgumentException(
+                    "Solo puedes eliminar imágenes de esta propiedad.");
+        }
+        int resultingImageCount = existingProperty.getImagePaths().size()
+                - requestedRemovals.size() + newImagePaths.size();
+        if (resultingImageCount > Property.MAX_IMAGES) {
+            throw new IllegalArgumentException(
+                    "Una propiedad puede tener como máximo 5 imágenes.");
+        }
+
         existingProperty.replaceEditableDetails(updatedProperty);
+        requestedRemovals.forEach(existingProperty::removeImagePath);
+        newImagePaths.forEach(existingProperty::addImagePath);
         return publish(existingProperty);
     }
 

@@ -88,15 +88,30 @@
                 </label>
             </fieldset>
 
-            <label for="images" th:unless="${edicion}">
+            <fieldset th:if="${edicion and !#lists.isEmpty(inmueble.imagePaths)}">
+                <legend>Imágenes actuales</legend>
+                <p>Marca las imágenes que quieras eliminar. Las demás se conservarán.</p>
+                <div class="galeria-inmueble">
+                    <label th:each="imagePath, iterStat : ${inmueble.imagePaths}">
+                        <img th:src="${imagePath}"
+                             th:alt="|Imagen ${iterStat.count} de ${inmueble.title}|">
+                        <input type="checkbox"
+                               name="imagePathsToRemove"
+                               th:value="${imagePath}">
+                        Eliminar esta imagen
+                    </label>
+                </div>
+            </fieldset>
+
+            <label for="images"
+                   th:text="${edicion} ? 'Añadir imágenes (máximo 5 en total; JPG, PNG o WebP; hasta 5 MB cada una)' : 'Imágenes del inmueble (máximo 5; JPG, PNG o WebP; hasta 5 MB cada una)'">
                 Imágenes del inmueble (máximo 5; JPG, PNG o WebP; hasta 5 MB cada una)
             </label>
             <input id="images"
                    type="file"
                    name="images"
                    accept="image/jpeg,image/png,image/webp"
-                   multiple
-                   th:unless="${edicion}">
+                   multiple>
 
             <label>
                 Descripción

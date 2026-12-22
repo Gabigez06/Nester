@@ -108,9 +108,15 @@ public class PaymentService {
             payment.fail();
         } else {
             payment.complete();
-            request.confirm();
+            if (request.isRequiresApproval()) {
+                request.markPaidPendingDecision();
+            } else {
+                request.confirm();
+            }
             rentalRequestRepository.save(request);
-            userNotificationService.notifyOfConfirmation(request);
+            if (!request.isRequiresApproval()) {
+                userNotificationService.notifyOfConfirmation(request);
+            }
         }
 
         return paymentRepository.save(payment);

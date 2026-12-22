@@ -1,0 +1,1422 @@
+/* Estilos comunes de Nester */
+* { box-sizing: border-box; }
+body { display: flex; flex-direction: column; margin: 0; min-height: 100vh; font-family: Arial, sans-serif; background: #f4f6f8; color: #202830; }
+.barra { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; align-items: center; min-height: 75px; padding: 1rem 2rem; background: white; box-shadow: 0 2px 8px #00000014; }
+.barra h1 { margin: 0; color: #176b5b; font-size: 1.5rem; }
+.barra h1 a { color: inherit; text-decoration: none; }
+.barra nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.barra nav form { display: flex; margin: 0; }
+.barra nav .boton { font: inherit; }
+.barra nav .boton-notificaciones { margin-left: auto; }
+.boton { display: inline-block; padding: 0.7rem 1rem; border: 1px solid #176b5b; border-radius: 6px; background: #176b5b; color: white; text-decoration: none; }
+.boton:hover { background: #105244; }
+.boton-secundario { background: white; color: #176b5b; }
+.boton-secundario:hover { background: #eef6f4; }
+body > main { width: 100%; }
+
+.pie {
+    margin-top: auto;
+    padding: 1.25rem 1rem;
+    border-top: 1px solid #cbd2d9;
+    background: white;
+    text-align: center;
+}
+
+.pie a { color: #176b5b; }
+
+/* Inicio */
+.pagina-home main { padding: 5rem 2rem; text-align: center; }
+/* Formularios */
+.pagina-formulario main { max-width: 520px; margin: 40px auto; padding: 0 20px; }
+.pagina-publicar main { max-width: 760px; }
+.pagina-formulario main h1 { margin-bottom: 24px; }
+.pagina-formulario main form { display: grid; gap: 20px; padding: 28px; background: white; border-radius: 12px; box-shadow: 0 4px 16px #00000014; }
+.pagina-formulario main form > label { display: grid; gap: 8px; }
+.pagina-formulario input:not([type="checkbox"]), .pagina-formulario select, .pagina-formulario textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd2d9; border-radius: 6px; font: inherit; }
+.pagina-formulario textarea { min-height: 120px; resize: vertical; }
+.pagina-formulario fieldset { display: flex; flex-wrap: wrap; gap: 14px; margin: 0; padding: 16px; border: 1px solid #cbd2d9; border-radius: 6px; }
+.pagina-formulario fieldset label { display: flex; align-items: center; gap: 8px; }
+.pagina-publicar [hidden] { display: none; }
+.pagina-formulario main button {
+    margin-top: 8px;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 6px;
+    background: #176b5b;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+}
+
+.pagina-formulario main button:hover {
+    background: #105244;
+}
+
+.error {
+    max-width: 1050px;
+    margin: 1rem auto;
+    padding: 12px;
+    border-radius: 6px;
+    background: #fdeaea;
+    color: #a12626;
+    text-align: center;
+}
+
+[role="status"] {
+    max-width: 1050px;
+    margin: 1rem auto;
+    text-align: center;
+}
+.pagina-formulario main button { margin-top: 8px; padding: 12px 16px; border: 0; border-radius: 6px; background: #176b5b; color: white; font: inherit; cursor: pointer; }
+.pagina-formulario main button:hover { background: #105244; }
+.error { padding: 12px; border-radius: 6px; background: #fdeaea; color: #a12626; }
+.back-link { display: inline-block; margin-top: 8px; color: #176b5b; }
+@media (max-width: 480px) { .barra { padding: 1rem; } .barra nav { gap: 0.5rem; } .boton { padding: 0.6rem 0.7rem; font-size: 0.9rem; } .pagina-formulario main form { padding: 20px; } }
+
+.pagina-formulario .verificacion-codigo {
+    display: grid;
+    gap: 12px;
+    padding: 28px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px #00000014;
+}
+
+.pagina-formulario .verificacion-codigo form {
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.verificacion-codigo form + form button {
+    margin-top: 0;
+}
+
+/* Checkout */
+.pagina-pago main {
+    width: min(100% - 2rem, 1080px);
+    max-width: 1080px;
+    margin: 3rem auto 4rem;
+    padding: 0;
+}
+
+.pago-encabezado {
+    margin-bottom: 2rem;
+}
+
+.pago-etiqueta {
+    margin: 0 0 0.45rem;
+    color: #60716f;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.pago-encabezado h1 {
+    margin: 0 0 0.5rem;
+    color: #183c36;
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+}
+
+.pago-encabezado > p:last-child {
+    margin: 0;
+    color: #60716f;
+}
+
+.pago-distribucion {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+    gap: 1.5rem;
+}
+
+.pago-resumen,
+.pago-panel {
+    overflow: hidden;
+    border: 1px solid #e0e8e5;
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 8px 26px #183c360c;
+}
+
+.pago-resumen-cabecera,
+.pago-panel-cabecera {
+    padding: 1.5rem 1.6rem;
+    border-bottom: 1px solid #e8eeec;
+}
+
+.pago-resumen h2,
+.pago-panel h2 {
+    margin: 0;
+    color: #183c36;
+    font-size: 1.25rem;
+}
+
+.pago-detalles {
+    display: grid;
+    gap: 1.2rem;
+    margin: 0;
+    padding: 1.5rem 1.6rem 1rem;
+}
+
+.pago-detalles > div {
+    display: grid;
+    gap: 0.3rem;
+}
+
+.pago-detalles dt,
+.pago-vencimiento span {
+    color: #667570;
+    font-size: 0.875rem;
+}
+
+.pago-detalles dd {
+    margin: 0;
+    color: #24332f;
+    font-weight: 600;
+}
+
+.pago-cancelacion {
+    margin: 0 1.6rem 1.5rem;
+    color: #667570;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.pago-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1.25rem 1.6rem;
+    border-top: 1px solid #e8eeec;
+    background: #f7faf9;
+}
+
+.pago-total span {
+    color: #40514c;
+    font-weight: 600;
+}
+
+.pago-total strong {
+    color: #183c36;
+    font-size: 1.5rem;
+}
+
+.pago-vencimiento {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1rem 1.6rem 1.25rem;
+}
+
+.pago-vencimiento strong {
+    color: #24332f;
+}
+
+.pago-panel-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.pago-metodos-resumen {
+    color: #687874;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pago-formulario {
+    display: grid;
+    gap: 1.2rem !important;
+    padding: 1.5rem 1.6rem !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.pago-campo {
+    display: grid;
+    gap: 0.5rem;
+    color: #293a35;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.pagina-pago .pago-campo input,
+.pagina-pago .pago-campo select {
+    min-height: 48px;
+    border-color: #cbd7d3;
+    border-radius: 8px;
+    background-color: #fff;
+}
+
+.pagina-pago .pago-campo input:focus,
+.pagina-pago .pago-campo select:focus {
+    border-color: #176b5b;
+    outline: 3px solid #176b5b24;
+}
+
+.pago-campos-tarjeta,
+.pago-campos-paypal {
+    display: grid;
+    gap: 1.15rem;
+}
+
+.pago-fila-campos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 1rem;
+}
+
+.pago-fila-campos .pago-campo input {
+    height: 48px;
+}
+
+.pago-campo small {
+    color: #71807b;
+    font-size: 0.78rem;
+    font-weight: 400;
+}
+
+.pagina-pago main .pago-boton {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 52px;
+    margin-top: 0.25rem;
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    background: #176b5b;
+    font-weight: 700;
+}
+
+.pagina-pago main .pago-boton:hover {
+    background: #105244;
+}
+
+.pago-nota {
+    margin: -0.5rem 0 0;
+    color: #71807b;
+    font-size: 0.78rem;
+    text-align: center;
+}
+
+.pago-mensaje {
+    max-width: none;
+    margin: 0 0 1rem;
+    text-align: left;
+}
+
+.pago-estado {
+    padding: 1rem;
+    border: 1px solid #b9d9cc;
+    border-radius: 8px;
+    background: #eff8f3;
+    color: #205a43;
+}
+
+@media (max-width: 760px) {
+    .pagina-pago main {
+        margin-top: 2rem;
+    }
+
+    .pago-distribucion {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .pagina-pago main {
+        width: min(100% - 1.25rem, 1080px);
+        margin: 1.5rem auto 2.5rem;
+    }
+
+    .pago-resumen-cabecera,
+    .pago-panel-cabecera,
+    .pago-formulario {
+        padding-right: 1.1rem !important;
+        padding-left: 1.1rem !important;
+    }
+
+    .pago-detalles {
+        padding-right: 1.1rem;
+        padding-left: 1.1rem;
+    }
+
+    .pago-cancelacion {
+        margin-right: 1.1rem;
+        margin-left: 1.1rem;
+    }
+
+    .pago-total,
+    .pago-vencimiento {
+        padding-right: 1.1rem;
+        padding-left: 1.1rem;
+    }
+
+    .pago-panel-cabecera {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 480px) {
+    .pagina-formulario .verificacion-codigo {
+        padding: 20px;
+    }
+}
+
+/* Tarjetas de inmuebles en la página de inicio */
+.pagina-home .inmuebles {
+    max-width: 1050px;
+    margin: 3rem auto 0;
+    text-align: left;
+}
+
+.pagina-home .inmuebles > h2 {
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.tarjeta-inmueble {
+    margin: 1rem 0;
+    overflow: hidden;
+    border: 1px solid #e0e6e8;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 4px 14px #0000000d;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.tarjeta-inmueble:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px #00000018;
+}
+
+.tarjeta-inmueble summary {
+    position: relative;
+    padding: 1.4rem 3.5rem 1.4rem 1.5rem;
+    cursor: pointer;
+    list-style: none;
+}
+
+.tarjeta-inmueble summary::-webkit-details-marker {
+    display: none;
+}
+
+.imagen-portada {
+    display: block;
+    max-width: min(100%, 220px);
+    max-height: 140px;
+    margin-bottom: 1rem;
+    border-radius: 8px;
+    object-fit: contain;
+}
+
+.galeria-inmueble {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #e8edef;
+}
+
+.galeria-inmueble img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+@media (max-width: 600px) {
+    .galeria-inmueble {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 1rem;
+    }
+}
+
+.tarjeta-inmueble summary::after {
+    position: absolute;
+    top: 50%;
+    right: 1.5rem;
+    color: #176b5b;
+    content: "+";
+    font-size: 1.6rem;
+    transform: translateY(-50%);
+}
+
+.tarjeta-inmueble[open] summary::after {
+    content: "−";
+}
+
+.pagina-lista > h1 {
+    max-width: 1050px;
+    margin: 2rem auto 1rem;
+    padding: 0 1rem;
+}
+
+.pagina-lista > .aviso-propiedades,
+.pagina-lista > .error,
+.pagina-lista > .mensaje-exito {
+    max-width: 1050px;
+    margin: 1rem auto;
+    text-align: center;
+}
+
+.pagina-lista .acciones-propiedades {
+    text-align: center;
+}
+
+.pagina-lista .lista-inmuebles {
+    max-width: 1050px;
+    margin: 1.5rem auto 3rem;
+    padding: 0 1rem;
+    text-align: left;
+}
+
+@media (max-width: 600px) {
+    .pagina-lista > h1 {
+        margin-top: 1.5rem;
+    }
+
+    .pagina-lista .lista-inmuebles {
+        margin-top: 1rem;
+    }
+}
+
+.resumen-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.resumen-cabecera h3,
+.resumen-cabecera p {
+    margin: 0;
+}
+
+.resumen-cabecera h3 {
+    color: #202830;
+    font-size: 1.2rem;
+}
+
+.resumen-cabecera .ubicacion {
+    margin-top: 0.35rem;
+    color: #65727b;
+}
+
+.resumen-cabecera .precio {
+    display: grid;
+    gap: 0.2rem;
+    text-align: right;
+}
+
+.resumen-cabecera .precio strong {
+    color: #176b5b;
+    font-size: 1.2rem;
+}
+
+.resumen-cabecera .precio span {
+    color: #65727b;
+    font-size: 0.9rem;
+}
+
+.resumen-datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1rem;
+}
+
+.resumen-datos span {
+    padding: 0.4rem 0.7rem;
+    border-radius: 20px;
+    background: #eef6f4;
+    color: #176b5b;
+    font-size: 0.9rem;
+}
+
+.detalles-inmueble {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem 1.2rem;
+    padding: 1.4rem 1.5rem;
+    border-top: 1px solid #e8edef;
+    text-align: left;
+}
+
+.detalles-inmueble p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.detalles-inmueble p:first-child {
+    grid-column: 1 / -1;
+}
+
+.acciones-inmueble {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    grid-column: 1 / -1;
+}
+
+.acciones-inmueble form {
+    margin: 0;
+}
+
+.acciones-inmueble .boton {
+    font: inherit;
+    cursor: pointer;
+}
+
+.boton-reservar {
+    grid-column: 1 / -1;
+    justify-self: end;
+    font: inherit;
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .pagina-home .inmuebles {
+        margin-top: 2rem;
+    }
+
+    .resumen-cabecera {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .resumen-cabecera .precio {
+        text-align: left;
+    }
+
+    .detalles-inmueble {
+        grid-template-columns: 1fr;
+    }
+
+    .detalles-inmueble p:first-child,
+    .boton-reservar {
+        grid-column: auto;
+    }
+}
+
+/* Solicitud de alquiler y calendario */
+.mensaje-exito {
+    max-width: 1050px;
+    margin: 1rem auto;
+    padding: 12px;
+    border-radius: 6px;
+    background: #e8f5ee;
+    color: #176b5b;
+    text-align: center;
+}
+
+.acciones-alquiler {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.acciones-alquiler button,
+.boton-solicitar {
+    font: inherit;
+    cursor: pointer;
+}
+
+.acciones-alquiler .boton-reservar {
+    margin-left: auto;
+    grid-column: auto;
+    justify-self: auto;
+    opacity: 1;
+    cursor: pointer;
+}
+
+.panel-alquiler .boton-reservar {
+    opacity: 1;
+    cursor: pointer;
+}
+
+.panel-alquiler .boton-reservar:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.acciones-alquiler .boton-reservar:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.panel-alquiler {
+    grid-column: 1 / -1;
+    margin-top: 0.5rem;
+    padding: 1.5rem;
+    border: 1px solid #dce8e5;
+    border-radius: 12px;
+    background: #f8fbfa;
+}
+
+.panel-alquiler[hidden],
+.panel-alquiler form[hidden] {
+    display: none;
+}
+
+.panel-alquiler h4 {
+    margin: 0 0 1rem;
+    color: #176b5b;
+    font-size: 1.1rem;
+}
+
+.calendario {
+    max-width: 420px;
+    padding: 1rem;
+    border: 1px solid #e0e6e8;
+    border-radius: 10px;
+    background: white;
+}
+
+.calendario-navegacion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.calendario-navegacion h5 {
+    margin: 0;
+    color: #202830;
+    font-size: 1rem;
+    text-transform: capitalize;
+}
+
+.calendario-navegacion button {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #dce8e5;
+    border-radius: 50%;
+    background: white;
+    color: #176b5b;
+    font-size: 1.4rem;
+    cursor: pointer;
+}
+
+.calendario-navegacion button:hover {
+    background: #eef6f4;
+}
+
+.calendario-dias-semana,
+.calendario-dias {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.35rem;
+    text-align: center;
+}
+
+.calendario-dias-semana {
+    margin-bottom: 0.4rem;
+    color: #65727b;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+.calendario-dias-semana span {
+    padding: 0.4rem 0;
+}
+
+.dia-calendario {
+    aspect-ratio: 1;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #202830;
+    font: inherit;
+    cursor: pointer;
+}
+
+.dia-calendario:hover:not(:disabled) {
+    background: #eef6f4;
+    color: #176b5b;
+}
+
+.dia-calendario.fecha-ocupada {
+    background: #fff5f5;
+    color: #b42318;
+    text-decoration: underline;
+    text-decoration-color: #dc2626;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+.dia-calendario.fecha-pasada {
+    color: #aab2b8;
+    cursor: not-allowed;
+}
+
+.dia-calendario.fecha-seleccionada {
+    background: #176b5b;
+    color: white;
+}
+
+.dia-calendario.fecha-en-rango {
+    border-radius: 8px;
+    background: #e5f2ee;
+    color: #176b5b;
+}
+
+.dia-vacio {
+    aspect-ratio: 1;
+}
+
+.panel-alquiler [data-mensaje-fechas] {
+    min-height: 1.5rem;
+    margin: 1rem 0;
+    color: #52616a;
+}
+
+.panel-alquiler form[data-formulario-alquiler] {
+    display: grid;
+    gap: 1rem;
+    max-width: 420px;
+    margin-top: 1rem;
+    padding: 1.2rem;
+    border: 1px solid #e0e6e8;
+    border-radius: 10px;
+    background: white;
+}
+
+.panel-alquiler form label {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.panel-alquiler form input {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #cbd2d9;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.panel-alquiler form p {
+    margin: 0;
+}
+
+.boton-solicitar {
+    justify-self: start;
+}
+
+@media (max-width: 600px) {
+    .acciones-alquiler {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .acciones-alquiler .boton-reservar {
+        margin-left: 0;
+    }
+
+    .panel-alquiler {
+        padding: 1rem;
+    }
+}
+
+/* Solicitudes del propietario */
+.solicitudes-propietario {
+    max-width: 900px;
+    margin: 3rem auto;
+    padding: 0 20px;
+}
+
+.solicitudes-propietario > h1 {
+    margin-bottom: 1.5rem;
+    color: #202830;
+}
+
+.pagina-mis-reservas {
+    max-width: 900px;
+    margin: 3rem auto;
+    padding: 0 20px;
+}
+
+.pagina-mis-reservas > h1 {
+    margin-bottom: 1.5rem;
+    color: #202830;
+}
+
+@media (max-width: 600px) {
+    .pagina-mis-reservas {
+        margin: 2rem auto;
+    }
+}
+
+.tarjeta-solicitud {
+    margin: 1rem 0;
+    padding: 1.5rem;
+    border: 1px solid #e0e6e8;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 4px 14px #0000000d;
+}
+
+.tarjeta-solicitud h2 {
+    margin: 0 0 1rem;
+    color: #176b5b;
+}
+
+.tarjeta-solicitud p {
+    margin: 0.6rem 0;
+    line-height: 1.5;
+}
+
+.acciones-solicitud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+}
+
+.acciones-solicitud form {
+    margin: 0;
+}
+
+.boton-aprobar,
+.boton-rechazar {
+    padding: 0.7rem 1rem;
+    border: 0;
+    border-radius: 6px;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+}
+
+.boton-aprobar {
+    background: #20834b;
+}
+
+.boton-aprobar:hover {
+    background: #176b3b;
+}
+
+.boton-rechazar {
+    background: #c43d3d;
+}
+
+.boton-rechazar:hover {
+    background: #a72f2f;
+}
+
+@media (max-width: 600px) {
+    .solicitudes-propietario {
+        margin: 2rem auto;
+    }
+
+    .tarjeta-solicitud {
+        padding: 1.1rem;
+    }
+
+    .acciones-solicitud {
+        flex-direction: column;
+    }
+
+    .acciones-solicitud button {
+        width: 100%;
+    }
+}
+
+/* Campana y contador de notificaciones */
+.boton-notificaciones {
+    position: relative;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: 1.15rem;
+}
+
+.contador-notificaciones {
+    position: absolute;
+    top: -0.35rem;
+    right: -0.35rem;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.25rem;
+    border: 2px solid white;
+    border-radius: 999px;
+    background: #c43d3d;
+    color: white;
+    font-size: 0.72rem;
+    font-weight: bold;
+    line-height: 1;
+}
+
+/* Bandeja de notificaciones */
+.pagina-notificaciones {
+    max-width: 900px;
+    margin: 3rem auto;
+    padding: 0 20px;
+}
+
+.pagina-notificaciones > h1 {
+    margin-bottom: 1.5rem;
+    color: #202830;
+}
+
+.tarjeta-notificacion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: 1rem 0;
+    padding: 1.2rem 1.4rem;
+    border: 1px solid #e0e6e8;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 4px 14px #0000000d;
+}
+
+.contenido-notificacion p {
+    margin: 0 0 0.5rem;
+    line-height: 1.5;
+}
+
+.contenido-notificacion small {
+    color: #65727b;
+}
+
+.estado-notificacion {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 20px;
+    background: #eef1f2;
+    color: #65727b;
+    font-size: 0.8rem;
+}
+
+.estado-notificacion.no-leida {
+    background: #e5f2ee;
+    color: #176b5b;
+    font-weight: bold;
+}
+
+.acciones-notificacion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.acciones-notificacion form {
+    margin: 0;
+}
+
+.boton-pago,
+.boton-marcar-leida {
+    padding: 0.65rem 0.9rem;
+    border: 1px solid #176b5b;
+    border-radius: 6px;
+    background: #176b5b;
+    color: white;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.boton-pago:hover,
+.boton-marcar-leida:hover {
+    background: #105244;
+}
+
+.boton-borrar-notificacion {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0.55rem;
+    border: 1px solid #b33a3a;
+    border-radius: 6px;
+    background: white;
+    color: #a52f2f;
+    cursor: pointer;
+}
+
+.boton-borrar-notificacion:hover {
+    background: #fff0f0;
+}
+
+.boton-borrar-notificacion svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+@media (max-width: 600px) {
+    .pagina-notificaciones {
+        margin: 2rem auto;
+    }
+
+    .tarjeta-notificacion {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 1rem;
+    }
+
+    .acciones-notificacion {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .acciones-notificacion a,
+    .acciones-notificacion button {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+/* Acciones de lista de deseos */
+.acciones-alquiler form {
+    margin: 0;
+}
+
+.acciones-alquiler form button {
+    font: inherit;
+    cursor: pointer;
+}
+
+/* Buscador */
+.buscador-wrapper {
+    display: flex;
+    justify-content: center;
+    margin: 3rem auto;
+    padding: 0 1rem;
+    max-width: 1050px;
+}
+
+.form-busqueda {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 16px 24px;
+    background-color: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    gap: 16px;
+    text-align: left;
+}
+
+.busqueda-principal {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.campo-busqueda {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    text-align: left;
+}
+
+.campo-busqueda label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #202830;
+    margin-bottom: 4px;
+    padding-left: 4px;
+}
+
+.campo-busqueda input,
+.campo-busqueda select {
+    border: none;
+    outline: none;
+    font-size: 1rem;
+    color: #555;
+    background: transparent;
+    padding: 4px;
+    width: 100%;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.campo-fechas {
+    flex: 1.8;
+}
+
+.campo-huespedes {
+    flex: 0.75;
+}
+
+.rango-fechas {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.rango-fechas input[type="date"] {
+    min-width: 0;
+    flex: 1;
+}
+
+.guion-fecha {
+    color: #65727b;
+    font-weight: 700;
+    user-select: none;
+}
+
+.separador-busqueda {
+    width: 1px;
+    height: 40px;
+    background-color: #e0e6e8;
+}
+
+.boton-buscar {
+    background-color: #176b5b;
+    color: white;
+    border: none;
+    border-radius: 40px;
+    padding: 14px 28px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+    white-space: nowrap;
+}
+
+.boton-buscar:hover {
+    background-color: #105244;
+    transform: scale(1.02);
+}
+
+/* Filtros avanzados */
+.filtros-avanzados {
+    border-top: 1px solid #e0e6e8;
+    padding-top: 12px;
+}
+
+.filtros-avanzados summary {
+    cursor: pointer;
+    color: #176b5b;
+    font-weight: 600;
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    user-select: none;
+}
+
+.filtros-avanzados summary::-webkit-details-marker {
+    display: none;
+}
+
+.filtros-avanzados summary::before {
+    content: "▸";
+    display: inline-block;
+    transition: transform 0.2s ease;
+}
+
+.filtros-avanzados[open] summary::before {
+    transform: rotate(90deg);
+}
+
+.filtros-avanzados-contenido {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px 24px;
+    margin-top: 16px;
+    align-items: start;
+}
+
+.filtro-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+    color: #202830;
+    cursor: pointer;
+}
+
+.filtro-checkbox input[type="checkbox"] {
+    margin: 0;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+.filtro-select {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #202830;
+}
+
+.filtro-select select {
+    padding: 8px 10px;
+    border: 1px solid #cbd2d9;
+    border-radius: 6px;
+    font: inherit;
+    background: white;
+    cursor: pointer;
+}
+
+.filtro-select input[type="date"],
+.filtro-select input[type="number"] {
+    padding: 8px 10px;
+    border: 1px solid #cbd2d9;
+    border-radius: 6px;
+    font: inherit;
+    background: white;
+}
+
+.filtro-comodidades {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 8px 12px 12px;
+    border: 1px solid #cbd2d9;
+    border-radius: 8px;
+}
+
+.filtro-comodidades legend {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #202830;
+    padding: 0 6px;
+}
+
+.filtro-comodidades-opciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-top: 4px;
+}
+
+.filtro-comodidades-opciones label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.filtro-comodidades-opciones input[type="checkbox"] {
+    margin: 0;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+@media (max-width: 960px) {
+    .form-busqueda {
+        padding: 16px;
+    }
+
+    .busqueda-principal {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .separador-busqueda {
+        width: 100%;
+        height: 1px;
+    }
+
+    .boton-buscar {
+        width: 100%;
+        border-radius: 8px;
+        padding: 16px;
+    }
+
+    .filtros-avanzados-contenido {
+        grid-template-columns: 1fr;
+    }
+
+    .filtro-comodidades {
+        grid-column: auto;
+    }
+}
+
+.imagen-portada,
+.galeria-inmueble img {
+    cursor: zoom-in;
+}
+
+.visor-imagen {
+    position: fixed;
+    width: min(94vw, 1100px);
+    height: min(92vh, 850px);
+    max-width: none;
+    max-height: none;
+    padding: 2.5rem 1rem 1rem;
+    overflow: visible;
+    border: 0;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 18px 60px #00000055;
+}
+
+.visor-imagen[open] {
+    display: grid;
+    place-items: center;
+}
+
+.visor-imagen::backdrop {
+    background: #10201dcc;
+    backdrop-filter: blur(4px);
+}
+
+.visor-imagen-contenido {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.visor-imagen-cerrar {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.75rem;
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: #176b5b;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+.visor-imagen-cerrar:hover {
+    background: #125447;
+}
+
+@media (max-width: 600px) {
+    .visor-imagen {
+        width: 96vw;
+        height: 88vh;
+        padding: 2.5rem 0.5rem 0.5rem;
+    }
+}

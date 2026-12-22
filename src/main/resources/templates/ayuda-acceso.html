@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Contáctanos - Nester</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css">
+</head>
+<body class="pagina-formulario">
+    <header th:replace="~{fragments/cabecera :: cabecera}"></header>
+
+    <main>
+        <h1>¿Problemas? Contáctanos</h1>
+        <p th:if="${accountEmail}">Correo asociado a tu cuenta <strong th:text="${accountEmail}"></strong></p>
+
+        <div th:if="${supportReference}" role="status">
+            <p>Hemos enviado la solicitud a soporte. Guarda esta referencia.</p>
+            <p><strong th:text="${supportReference}"></strong></p>
+        </div>
+
+        <div th:unless="${supportReference}">
+            <p>Los campos marcados con * son obligatorios. Evita incluir contraseñas, códigos o documentos.</p>
+            <p class="error" role="alert" th:if="${validationError}">
+                <strong>Faltan detalles por concretar.</strong>
+                <span th:text="${validationError}"></span>
+            </p>
+            <p class="error" role="alert" th:if="${deliveryError}">
+                No se pudo enviar la solicitud. Inténtalo de nuevo o escribe a
+                <a th:href="|mailto:${supportEmail}|" th:text="${supportEmail}"></a>.
+            </p>
+
+            <form th:action="@{/login/ayuda}" method="post" novalidate>
+                <input th:if="${accountEmail}" type="hidden" name="accountHelp" value="true">
+
+                <label>Correo de contacto *
+                    <input type="email" name="contactEmail" autocomplete="email" maxlength="254"
+                           th:value="${contactEmail}" required>
+                </label>
+
+                <label>Asunto *
+                    <input type="text" name="subject" maxlength="120" th:value="${subject}" required>
+                </label>
+
+                <label>Descripción *
+                    <textarea name="description" rows="4" maxlength="1000"
+                              th:text="${description}" aria-describedby="ayuda-descripcion" required></textarea>
+                    <small id="ayuda-descripcion">Si tienes una referencia de reserva, puedes incluirla aquí.</small>
+                </label>
+
+                <button type="submit">Enviar solicitud a soporte</button>
+            </form>
+        </div>
+
+        <p th:if="${accountEmail}">
+            <a class="back-link" th:href="@{/login/verificar}" href="/login/verificar">Volver a la verificación</a>
+        </p>
+    </main>
+
+    <footer th:replace="~{fragments/pie :: pie}"></footer>
+</body>
+</html>

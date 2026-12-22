@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Recuperar contraseña - Nester</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css">
+</head>
+<body class="pagina-formulario">
+    <header th:replace="~{fragments/cabecera :: cabecera}"></header>
+
+    <main>
+        <h1>Recuperar contraseña</h1>
+        <p>Introduce el correo de tu cuenta para solicitar un enlace de recuperación.</p>
+        <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+        <p role="status" th:if="${message}" th:text="${message}"></p>
+
+        <form th:action="@{/recuperar-contrasena}" method="post">
+            <label>Correo electrónico
+                <input type="email" name="email" autocomplete="email" maxlength="255" required>
+            </label>
+            <button type="submit">Solicitar enlace</button>
+        </form>
+
+        <p><a class="back-link" th:href="@{/login}" href="/login">Volver a iniciar sesión</a></p>
+    </main>
+
+    <footer th:replace="~{fragments/pie :: pie}"></footer>
+</body>
+</html>

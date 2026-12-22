@@ -29,7 +29,7 @@ public class SecurityConfig {
                         "/", "/lista", "/registro", "/registro/**", "/login", "/login/**",
                         "/recuperar-contrasena", "/restablecer-contrasena",
                         "/api/propiedades/*/fechas-ocupadas",
-                        "/css/**", "/js/**", "/images/**", "/favicon.ico", "/error")
+                        "/css/**", "/js/**", "/images/**", "/uploads/**", "/favicon.ico", "/error")
                 .permitAll()
                 .requestMatchers(HttpMethod.GET, "/notificaciones/{notificationId}").permitAll()
                 .requestMatchers("/propiedades/nueva", "/propietario/**")

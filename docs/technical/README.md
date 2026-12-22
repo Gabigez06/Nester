@@ -210,3 +210,11 @@ Hemos añadido en el AGENTS.md la skill para que el asistente de IA entienda que
 `RentalRequestService` comparte la validación de usuario, propiedad, habitación, fechas, capacidad y conflictos, además del cálculo del precio y la creación de `RentalRequest`. Se conservan las diferencias funcionales entre una solicitud de alquiler y una reserva inmediata.
 
 La prueba de `PropertyRoom` comprueba la eliminación de una habitación recuperada de la base de datos. Las pruebas de `PropertyService` comprueban el rechazo de datos inválidos y el recorte de espacios en los campos de texto.
+
+## Información e imágenes de las propiedades (Issue #103)
+
+El enum `Property.Complement` incluye calefacción, cocina, televisión, parking, piscina, jacuzzi, ascensor y balcón, además de los complementos existentes. El formulario y las vistas muestran etiquetas legibles para cada complemento.
+
+El formulario `POST /propiedades/nueva` permite subir hasta cinco imágenes JPG, PNG o WebP de hasta 5 MB cada una. Los archivos se guardan en `uploads/properties` con nombres generados por la aplicación. La propiedad conserva las rutas ordenadas en la colección JPA `property_images` y se sirven mediante `/uploads/**`. La carpeta local de subidas está excluida de Git. Se puede cambiar su ubicación con `NESTER_UPLOAD_DIR`.
+
+Las propiedades muestran una miniatura y una galería en el inicio, el catálogo, la lista de deseos y el panel del propietario.

@@ -94,6 +94,11 @@
 | CP-22 | Reserva directa (#140) | Un inquilino puede reservar con fechas válidas | Válido | Enviar la reserva de una propiedad `DIRECT` con fechas libres | Redirige a la página de pago | Alta |
 | CP-23 | Reserva directa (#140) | El propietario no puede reservar | Inválido | El propietario envía `POST /alquileres/reservar` | Devuelve 403 | Alta |
 | CP-24 | Lista de deseos (#146) | Una propiedad guardada muestra las opciones de reserva | Regresión | Abrir la lista de deseos con una propiedad `BOTH` guardada | Se muestran el botón de opciones, el formulario y el calendario | Alta |
+| CP-25 | Publicación por tipo (#144) | Seleccionar el precio y los campos aplicables | Regresión | Cambiar entre Habitación, Casa y Piso después de rellenar los campos | Se oculta el precio general para Habitación y se excluyen del envío las habitaciones para Casa o Piso | Alta |
+| CP-26 | Publicación por tipo (#144) | Validar oferta y código postal | Límite | Con tres dormitorios, enviar una, tres, cero o cuatro habitaciones. Probar campos incompletos y un código postal con letras | Se aceptan una y tres habitaciones, se rechazan cero, cuatro y los datos incompletos, y el código postal conserva ceros iniciales | Alta |
+| CP-27 | Búsqueda y reserva por habitación (#144) | Aplicar disponibilidad, capacidad y tarifa de la habitación elegida | Regresión | Buscar un inmueble con una habitación ocupada y otra compatible. Reservar por habitación y por vivienda completa | El inmueble elegible aparece en una ficha. Reservar por habitación requiere seleccionarla y usa su tarifa; la vivienda completa usa el precio general | Alta |
+
+La comprobación local de la #144 ejercitó estos tres casos en Chrome sin interfaz y con Spring MVC y H2, incluida la edición de una habitación con reservas asociadas. `mvn -B clean verify` compiló y ejecutó 60 pruebas. Surefire registró 4 fallos y 2 errores en pagos y concurrencia. Los mismos seis resultados se reprodujeron al ejecutar esas dos clases de prueba sobre el commit base `7ba0c5e`, antes de aplicar la #144.
 
 ### Convención
 

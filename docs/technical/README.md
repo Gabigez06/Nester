@@ -269,3 +269,9 @@ En la página de pago, los estilos del formulario se limitan al contenido princi
 El controlador acepta fechas ausentes para que `RentalRequestService` pueda validar la petición y devolver un error controlado. Se retiró un bloque duplicado de validación que había quedado en el servicio. Se mantienen las validaciones de fecha, disponibilidad, modo de reserva y rol del usuario.
 
 `PaymentServiceIntegrationTest` comprueba el rechazo controlado cuando faltan fechas, la redirección al pago con fechas válidas y el bloqueo del propietario.
+
+## Reserva desde la lista de deseos (Issue #146)
+
+Las tarjetas de la lista de deseos ofrecen las opciones de alquiler según el modo de reserva del inmueble. El inquilino puede elegir vivienda completa o habitación, seleccionar fechas y huéspedes y consultar el precio, igual que desde el inicio. Se conserva la opción de quitar el inmueble de la lista.
+
+Los formularios indican el origen `deseos`. Las solicitudes y los errores vuelven a la lista de deseos; una reserva directa válida continúa a la página de pago. Se mantienen las restricciones de acceso para inquilinos.

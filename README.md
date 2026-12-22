@@ -63,6 +63,7 @@ Sprint 3: inicia el 21/12  - Mantenimiento y finalización del proyecto
 - Permitimos ampliar las imágenes de las propiedades para verlas completas, conservando sus proporciones, desde el inicio, el catálogo, la lista de deseos y el panel del propietario.
 - Corregimos la reserva directa: el botón tiene el estilo disponible, las solicitudes sin fechas muestran un error controlado y el flujo válido lleva al pago.
 - Corregimos la reserva directa: el botón tiene el estilo disponible, las solicitudes sin fechas muestran un error controlado y el flujo válido lleva al pago.
+- Desde la lista de deseos, los inquilinos pueden consultar las opciones de alquiler y seguir el flujo de fechas, huéspedes y reserva disponible en el inicio.
 
 # Base tecnológica
 

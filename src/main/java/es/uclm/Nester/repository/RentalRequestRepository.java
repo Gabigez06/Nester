@@ -19,6 +19,8 @@ import es.uclm.Nester.domain.RentalRequest.Status;
 public interface RentalRequestRepository
         extends JpaRepository<RentalRequest, Long> {
 
+    List<RentalRequest> findByProperty_Id(Long propertyId);
+
     @Query("""
             SELECT r FROM RentalRequest r
             WHERE r.property.id = :propertyId

@@ -165,9 +165,17 @@ Codex preparó el enlace del pie de página, actualizó el formulario y sus vali
 - **Herramienta utilizada:** Codex.
 - **Qué se revisó y adaptó:** Las solicitudes que requieren aprobación se guardan y notifican al propietario. Al aprobarlas, se inicia el plazo de pago y se notifica al inquilino; el pago completado confirma la reserva. Se impide aprobar cuando ya venció el límite de pago. También se remodeló el formulario, se retiraron los avisos sobre la simulación y se añadió el formato de tarjeta en grupos de cuatro dígitos.
 - **Verificación:** `git diff --check` terminó correctamente. No se añadieron ni ejecutaron pruebas, de acuerdo con la decisión de verificación vigente.
+
 ## Reserva desde la lista de deseos (Issue #146)
 
 - **Tarea delegada:** Permitir que los inquilinos consulten y utilicen las opciones de alquiler desde su lista de deseos.
 - **Herramienta utilizada:** Asistente de IA (Codex).
 - **Qué se revisó y adaptó:** Se incorporó en `lista-deseos.html` el botón de alquiler y el panel compartido de selección de habitación, fechas y huéspedes. Se conservó la opción de quitar propiedades y se actualizó el controlador para mantener el origen de la lista de deseos al volver de solicitudes o errores. Las reservas directas válidas siguen al pago. Se añadió una prueba de integración para comprobar que la lista muestra las opciones de reserva.
 - **Verificación:** `git diff --check` terminó correctamente. Queda pendiente ejecutar `PaymentServiceIntegrationTest` tras añadir la prueba y hacer la comprobación manual en el navegador.
+
+## Mejora de reservas (Issue #154)
+
+- **Tarea:** Alinear el calendario con la antelación mínima de reserva, permitir borrar inmuebles sin solicitudes no canceladas y retirar del buscador una política de cancelación que ya no se ofrece.
+- **Herramienta utilizada:** Asistente de IA (Codex).
+- **Qué se revisó y adaptó:** El calendario compartido de la portada y la lista de deseos desactiva fechas anteriores a pasado mañana, conforme a la validación de `RentalRequestService`. El propietario puede borrar su inmueble si no tiene solicitudes o todas están canceladas; se eliminan las solicitudes canceladas y sus pagos y notificaciones, las imágenes guardadas y las referencias de listas de deseos. Las solicitudes en otros estados bloquean el borrado. El filtro muestra las políticas de 0 %, 50 % y 100 %; se conserva el 90 % para datos existentes y cálculos de reembolso, pero ya no se ofrece como opción.
+- **Verificación:** `git diff --check` terminó correctamente. No se añadieron ni ejecutaron pruebas, de acuerdo con la decisión de verificación vigente.

@@ -91,10 +91,16 @@ document.addEventListener("DOMContentLoaded", () => {
             const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             const today = new Date();
-            const todayKey = toDateKey(
+            const earliestCheckIn = new Date(
                 today.getFullYear(),
                 today.getMonth(),
                 today.getDate()
+            );
+            earliestCheckIn.setDate(earliestCheckIn.getDate() + 2);
+            const earliestCheckInKey = toDateKey(
+                earliestCheckIn.getFullYear(),
+                earliestCheckIn.getMonth(),
+                earliestCheckIn.getDate()
             );
 
             monthLabel.textContent = new Intl.DateTimeFormat("es-ES", {
@@ -125,9 +131,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     dayButton.classList.add("fecha-ocupada");
                     dayButton.disabled = true;
                     dayButton.title = "Fecha ocupada";
-                } else if (dateKey < todayKey) {
+                } else if (dateKey < earliestCheckInKey) {
                     dayButton.disabled = true;
                     dayButton.classList.add("fecha-pasada");
+                    dayButton.title = "La entrada debe ser como mínimo pasado mañana";
                 }
 
                 if (dateKey === checkIn || dateKey === checkOut) {

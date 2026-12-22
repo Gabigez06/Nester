@@ -156,7 +156,7 @@ Una vivienda también puede incluir habitaciones ofertables de forma independien
 - `destino`: texto buscado en ciudad, país o título (con escape de comodines `%`, `_` y `!`).
 - `type`: tipo de inmueble (`PISO`, `CASA`, `HABITACION`).
 - `bookingMode`: `DIRECT`, `REQUEST` o `BOTH`.
-- `politicaCancelacion`: `NO_REEMBOLSABLE`, `REEMBOLSABLE` o `REEMBOLSABLE_90_PER`.
+- `politicaCancelacion`: `NO_REEMBOLSABLE`, `REEMBOLSABLE` o `REEMBOLSABLE_50_PER`.
 - `complements`: comodidades exigidas (deben estar todas las seleccionadas).
 - `checkIn` y `checkOut`: fechas ISO (`YYYY-MM-DD`).
 - `minPrice` y `maxPrice`: rango de precio por noche.
@@ -177,8 +177,10 @@ En `home.html`, las fechas y los huéspedes se muestran en la barra principal y 
 - `GET /propiedades/nueva` y `POST /propiedades/nueva` permiten publicar a propietarios. Tras publicar, la aplicación redirige a `/propietario/propiedades`.
 - `GET /propietario/propiedades` muestra las propiedades del propietario autenticado y ofrece las acciones de crear y editar.
 - `GET` y `POST /propietario/propiedades/{propertyId}/editar` cargan y actualizan una propiedad propia. Tanto el controlador como el servicio comprueban el rol y la pertenencia de la propiedad.
+- `POST /propietario/propiedades/{propertyId}/borrar` permite borrar una propiedad propia si no tiene solicitudes o todas están canceladas. El borrado elimina sus solicitudes canceladas, pagos, notificaciones, imágenes guardadas y referencias en listas de deseos.
 - El formulario de publicación y edición vuelve a `/propietario/propiedades`. Las solicitudes de alquiler y los cambios de lista de deseos iniciados desde la portada vuelven a `/` cuando no hay un pago pendiente.
 - Al crear una solicitud de alquiler, `RentalRequestService` comprueba los conflictos y construye la solicitud con su requisito de aprobación. Las solicitudes que requieren aprobación se notifican al propietario; el periodo de pago empieza cuando este las aprueba. Las reservas directas inician el pago al crearse.
+- La fecha de entrada debe ser como mínimo pasado mañana. El calendario de reservas de la portada y de la lista de deseos desactiva las fechas anteriores.
 
 En edición, el propietario puede marcar imágenes concretas para eliminarlas y añadir otras. Las imágenes no seleccionadas se conservan; el total final debe ser como máximo cinco. Solo se aceptan rutas que ya pertenecen a la propiedad. Los archivos nuevos se eliminan si falla la actualización y los archivos retirados se borran después de guardar.
 
@@ -271,7 +273,8 @@ La página de pago muestra la política del inmueble antes de confirmar el pago.
 Las publicaciones nuevas pueden elegir devolución total (100 %), parcial (50 %)
 o no reembolsable (0 %). Se adopta el 50 % de la política parcial que aparece
 en el diagrama del enunciado. Las propiedades existentes con la política del
-90 % conservan su valor y se pueden localizar con el filtro del catálogo.
+90 % conservan su valor y su cálculo de reembolso, pero esa política ya no se
+ofrece en el filtro del catálogo.
 
 Cuando el inquilino cancela una reserva confirmada antes del día de entrada,
 `RentalRequestService` calcula la devolución sobre el importe del pago completado
@@ -318,3 +321,20 @@ El controlador acepta fechas ausentes para que `RentalRequestService` pueda vali
 Las tarjetas de la lista de deseos ofrecen las opciones de alquiler según el modo de reserva del inmueble. El inquilino puede elegir vivienda completa o habitación, seleccionar fechas y huéspedes y consultar el precio, igual que desde el inicio. Se conserva la opción de quitar el inmueble de la lista.
 
 Los formularios indican el origen `deseos`. Las solicitudes y los errores vuelven a la lista de deseos; una reserva directa válida continúa a la página de pago. Se mantienen las restricciones de acceso para inquilinos.
+
+## Mejora de reservas (Issue #154)
+
+La entrada de una reserva debe ser como mínimo pasado mañana. `RentalRequestService`
+aplica la validación y `calendario-alquiler.js`, compartido por la portada y la
+lista de deseos, desactiva en el calendario las fechas anteriores.
+
+Desde «Mis propiedades», el propietario puede borrar un inmueble mediante
+`POST /propietario/propiedades/{propertyId}/borrar` si le pertenece y no tiene
+solicitudes o todas están canceladas. Las solicitudes en cualquier otro estado
+bloquean el borrado. Al borrar se eliminan las solicitudes canceladas y sus
+pagos y notificaciones, las imágenes guardadas y las referencias en listas de
+deseos. Las acciones de edición y borrado aparecen juntas.
+
+El filtro de cancelación ofrece las políticas actuales: 0 %, 50 % y 100 %. La
+política del 90 % se conserva para inmuebles antiguos y sus reembolsos, pero no
+se ofrece en el buscador.

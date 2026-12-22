@@ -13,7 +13,7 @@
     <main class="pagina-lista">
         <h1>Mis propiedades publicadas</h1>
 
-        <p th:if="${#lists.isEmpty(inmuebles)}">
+        <p class="aviso-propiedades" th:if="${#lists.isEmpty(inmuebles)}">
             Todavía no has publicado ninguna propiedad.
         </p>
 
@@ -67,12 +67,19 @@
                 </div>
 
                 <div class="detalles-inmueble">
-                    <p>
+                    <div class="acciones-inmueble">
                         <a class="boton boton-secundario"
                            th:href="@{/propietario/propiedades/{id}/editar(id=${inmueble.id})}">
                             Editar
                         </a>
-                    </p>
+                        <form th:action="@{/propietario/propiedades/{id}/borrar(id=${inmueble.id})}"
+                              method="post"
+                              onsubmit="return confirm('¿Estás seguro de que quieres borrar este inmueble?');">
+                            <button class="boton boton-secundario" type="submit">
+                                Borrar inmueble
+                            </button>
+                        </form>
+                    </div>
                     <p>
                         <strong>Descripción:</strong>
                         <span th:text="${inmueble.description}">Descripción</span>

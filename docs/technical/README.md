@@ -260,4 +260,12 @@ registró 48 pruebas, con 0 fallos, 0 errores y 0 omitidas.
 
 ## Vista ampliada de imágenes (Issue #141)
 
-Las imágenes de portada y de galería se pueden abrir en un visor compartido desde la portada, la lista de deseos y el panel del propietario. El visor conserva las proporciones de la imagen para mostrarla completa y se puede cerrar con el botón, con `Esc` o haciendo clic fuera de ella.
+Las imágenes de portada y de galería se pueden abrir en un visor compartido desde el inicio, el catálogo, la lista de deseos y el panel del propietario. El visor conserva las proporciones de la imagen para mostrarla completa y se puede cerrar con el botón, con `Esc` o haciendo clic fuera de ella.
+
+## Corrección de la reserva directa (Issue #140)
+
+En la página de pago, los estilos del formulario se limitan al contenido principal para no alterar el formulario de cierre de sesión de la cabecera. El botón de reserva directa conserva el estilo habilitado mientras se puede utilizar.
+
+El controlador acepta fechas ausentes para que `RentalRequestService` pueda validar la petición y devolver un error controlado. Se retiró un bloque duplicado de validación que había quedado en el servicio. Se mantienen las validaciones de fecha, disponibilidad, modo de reserva y rol del usuario.
+
+`PaymentServiceIntegrationTest` comprueba el rechazo controlado cuando faltan fechas, la redirección al pago con fechas válidas y el bloqueo del propietario.

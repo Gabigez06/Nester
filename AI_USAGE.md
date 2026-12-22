@@ -124,3 +124,9 @@ Codex preparó el enlace del pie de página, actualizó el formulario y sus vali
 - **Herramienta utilizada:** Asistente de IA (Codex).
 - **Qué se revisó y adaptó:** Se conectaron el formulario de publicación y el controlador para cargar los datos actuales, modificar los detalles y habitaciones, y añadir o eliminar imágenes. Se mantuvieron las comprobaciones de acceso y se ajustó el servicio para validar los cambios sin aplicar restricciones de publicación nueva a inmuebles ya existentes.
 - **Verificación:** No se ha ejecutado una verificación durante esta revisión.
+## Corrección de la reserva directa (Issue #140)
+
+- **Tarea delegada:** Corregir el estilo y el envío de la reserva directa, controlar las solicitudes sin fechas y conservar las restricciones de acceso.
+- **Herramienta utilizada:** Asistente de IA (Codex).
+- **Qué se revisó y adaptó:** Se limitaron al contenido principal los estilos de formularios de pago, se corrigió la opacidad del botón de reserva directa y se hicieron opcionales las fechas en el controlador para aplicar la validación del servicio. Se retiró un bloque duplicado del servicio y se añadieron pruebas de integración para fechas ausentes, reserva permitida y acceso de propietario.
+- **Verificación:** `.\mvnw.cmd "-Dtest=PaymentServiceIntegrationTest" test` terminó con `BUILD SUCCESS`. Queda pendiente la comprobación visual manual en el navegador.

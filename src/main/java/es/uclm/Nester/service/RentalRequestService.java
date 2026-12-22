@@ -131,7 +131,6 @@ public class RentalRequestService {
                 guests,
                 totalPrice,
                 requiresApproval);
-
         rentalRequest.startPaymentPeriod();
 
         return rentalRequestRepository.save(rentalRequest);
@@ -396,20 +395,43 @@ public class RentalRequestService {
 
     @Transactional
     public RentalRequest cancelRental(Long requestId, User tenant) {
+        validateCancellationTenant(tenant);
+        RentalRequest request = findRequestForCancellation(requestId);
+        validateCancellationOwnership(request, tenant);
+        validateCancellationEligibility(request);
+
+        BigDecimal refundAmount = cancelRequestAndRefundIfNeeded(request, requestId);
+
+        RentalRequest savedRequest = rentalRequestRepository.save(request);
+        userNotificationService.notifyOwnerOfCancellation(savedRequest);
+        if (refundAmount.signum() > 0) {
+            userNotificationService.notifyTenantOfRefund(savedRequest, refundAmount);
+        }
+
+        return savedRequest;
+    }
+
+    private static void validateCancellationTenant(User tenant) {
         if (tenant == null || tenant.getRole() != UserRole.INQUILINO) {
             throw new IllegalArgumentException(
                     "Solo un inquilino puede cancelar una reserva.");
         }
+    }
 
-        RentalRequest request = rentalRequestRepository.findByIdForUpdate(requestId)
+    private RentalRequest findRequestForCancellation(Long requestId) {
+        return rentalRequestRepository.findByIdForUpdate(requestId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No se ha encontrado la reserva."));
+    }
 
+    private static void validateCancellationOwnership(RentalRequest request, User tenant) {
         if (!Objects.equals(request.getTenant().getId(), tenant.getId())) {
             throw new IllegalArgumentException(
                     "Esta reserva no pertenece a tu cuenta.");
         }
+    }
 
+    private static void validateCancellationEligibility(RentalRequest request) {
         Status requestStatus = request.getStatus();
         if (requestStatus != Status.SOLICITADA
                 && requestStatus != Status.PENDIENTE_PAGO
@@ -422,47 +444,47 @@ public class RentalRequestService {
         throw new IllegalArgumentException(
                 "Solo se puede cancelar antes del día de entrada.");
         }
+    }
 
-            BigDecimal refundAmount = BigDecimal.ZERO;
-
+    private BigDecimal cancelRequestAndRefundIfNeeded(RentalRequest request, Long requestId) {
+        Status requestStatus = request.getStatus();
         if (requestStatus == Status.SOLICITADA
                 || requestStatus == Status.CONFIRMADA) {
-            Payment payment = paymentRepository.findByRentalRequestId(requestId)
-                    .orElseThrow(() -> new IllegalArgumentException(
-                            "No se ha encontrado el pago de esta reserva."));
-
-            if (payment.getStatus() != Payment.Status.COMPLETADO) {
-                throw new IllegalArgumentException(
-                        "Solo se puede reembolsar un pago completado.");
-            }
-
-            int refundPercentage = request.getProperty().getPoliticaCancelacion()
-                    .getRefundPercentage();
-            refundAmount = payment.getAmount()
-                    .multiply(BigDecimal.valueOf(refundPercentage, 2))
-                    .setScale(2, RoundingMode.HALF_UP);
-
-            if (refundAmount.signum() > 0) {
-                payment.refund(refundAmount);
-                paymentRepository.save(payment);
-            }
-
-            if (requestStatus == Status.CONFIRMADA) {
-                request.cancelAfterPayment();
-            } else {
-                request.cancelPaidPendingDecision();
-            }
-        } else {
-            request.cancelBeforePayment();
+            return refundPaidRequestAndCancel(request, requestId, requestStatus);
         }
 
-        RentalRequest savedRequest = rentalRequestRepository.save(request);
-        userNotificationService.notifyOwnerOfCancellation(savedRequest);
+        request.cancelBeforePayment();
+        return BigDecimal.ZERO;
+    }
+
+    private BigDecimal refundPaidRequestAndCancel(
+            RentalRequest request,
+            Long requestId,
+            Status requestStatus) {
+        Payment payment = paymentRepository.findByRentalRequestId(requestId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No se ha encontrado el pago de esta reserva."));
+        if (payment.getStatus() != Payment.Status.COMPLETADO) {
+            throw new IllegalArgumentException(
+                    "Solo se puede reembolsar un pago completado.");
+        }
+
+        int refundPercentage = request.getProperty().getPoliticaCancelacion()
+                .getRefundPercentage();
+        BigDecimal refundAmount = payment.getAmount()
+                .multiply(BigDecimal.valueOf(refundPercentage, 2))
+                .setScale(2, RoundingMode.HALF_UP);
         if (refundAmount.signum() > 0) {
-            userNotificationService.notifyTenantOfRefund(savedRequest, refundAmount);
+            payment.refund(refundAmount);
+            paymentRepository.save(payment);
         }
 
-        return savedRequest;
+        if (requestStatus == Status.CONFIRMADA) {
+            request.cancelAfterPayment();
+        } else {
+            request.cancelPaidPendingDecision();
+        }
+        return refundAmount;
     }
 
     @Transactional

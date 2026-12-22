@@ -75,6 +75,9 @@
 | CP-06 | Detalle de notificaciones (#108) | Volver al detalle tras iniciar sesión | Regresión | El destinatario abre el enlace sin sesión, introduce sus credenciales y verifica el código | Redirige a la notificación pendiente, consume el identificador y muestra el detalle como leído | Alta |
 | CP-07 | Detalle de notificaciones (#108) | Restringir el detalle al destinatario | Inválido | Otra cuenta autenticada abre el enlace | Devuelve 404 y la notificación sigue sin leer | Alta |
 | CP-08 | Formularios de acceso | Las páginas de login, registro y recuperación renderizan sus controles principales | Regresión | Abrir las tres rutas en Chrome headless | Se muestran encabezados, campos y enlaces esperados | Alta |
+| CP-09 | Reserva directa (#140) | Las fechas ausentes generan un error controlado | Inválido | Enviar `POST /alquileres/reservar` sin entrada ni salida | Redirige al inicio y muestra el error; no devuelve 400 | Alta |
+| CP-10 | Reserva directa (#140) | Un inquilino puede reservar con fechas válidas | Válido | Enviar la reserva de una propiedad `DIRECT` con fechas libres | Redirige a la página de pago | Alta |
+| CP-11 | Reserva directa (#140) | El propietario no puede reservar | Inválido | El propietario envía `POST /alquileres/reservar` | Devuelve 403 | Alta |
 
 ### Convención
 
@@ -128,6 +131,9 @@
 | CP-06 | `AccountFlowTest.anonymousRecipientReturnsToNotificationAfterVerifyingLogin` | Integración web | Redirección a login, verificación del código, retorno al detalle y lectura guardada | Implementada |
 | CP-07 | `AccountFlowTest.anotherAccountCannotOpenOrMarkNotificationAsRead` | Integración web | 404 y ausencia de cambios en una notificación ajena | Implementada |
 | CP-08 | `SeleniumPageSmokeTest` | Selenium / navegador | Comprueba los formularios HTML renderizados en navegador real | Implementada |
+| CP-09 | `PaymentServiceIntegrationTest.directReservationWithoutDatesRedirectsWithValidationError` | Integración web | Controla el envío sin fechas y redirige con un error | Implementada |
+| CP-10 | `PaymentServiceIntegrationTest.directReservationWithValidDatesRedirectsToPayment` | Integración web | Un inquilino con fechas válidas llega al pago | Implementada |
+| CP-11 | `PaymentServiceIntegrationTest.ownerCannotUseDirectReservationEndpoint` | Integración web | Impide que un propietario use la ruta de reserva directa | Implementada |
 
 ### Criterios de diseño
 

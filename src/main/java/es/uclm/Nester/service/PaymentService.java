@@ -41,10 +41,10 @@ public class PaymentService {
             Long requestId,
             User tenant) {
         RentalRequest request = findRequestForTenant(requestId, tenant, false);
-        if (!isAwaitingPayment(request.getStatus())
+        if (request.getStatus() != RentalRequest.Status.PENDIENTE_PAGO
+                && request.getStatus() != RentalRequest.Status.SOLICITADA
                 && request.getStatus() != RentalRequest.Status.CONFIRMADA) {
-            throw new IllegalArgumentException(
-                    "El propietario todavía no ha aprobado esta solicitud.");
+            throw new IllegalArgumentException("Esta solicitud no admite pagos.");
         }
         return request;
     }
@@ -70,16 +70,15 @@ public class PaymentService {
         }
 
         RentalRequest request = findRequestForTenant(requestId, tenant, true);
-        if (request.getStatus() == RentalRequest.Status.CONFIRMADA) {
-            throw new IllegalArgumentException("Esta solicitud ya está pagada.");
-        }
-        if (!isAwaitingPayment(request.getStatus())) {
+        if (request.getStatus() != RentalRequest.Status.PENDIENTE_PAGO) {
             throw new IllegalArgumentException(
-                    "El propietario todavía no ha aprobado esta solicitud.");
+                    request.getStatus() == RentalRequest.Status.CONFIRMADA
+                            || request.getStatus() == RentalRequest.Status.SOLICITADA
+                            ? "Esta solicitud ya está pagada."
+                            : "Esta solicitud no admite pagos.");
         }
-        if (request.getStatus() == RentalRequest.Status.PENDIENTE_PAGO
-                && (request.getPaymentDeadline() == null
-                        || !request.getPaymentDeadline().isAfter(LocalDateTime.now()))) {
+        if (request.getPaymentDeadline() == null
+                || !request.getPaymentDeadline().isAfter(LocalDateTime.now())) {
             throw new IllegalArgumentException(
                     "El plazo de tres días para pagar esta solicitud ha vencido.");
         }
@@ -109,9 +108,15 @@ public class PaymentService {
             payment.fail();
         } else {
             payment.complete();
-            request.confirm();
-            userNotificationService.notifyOfConfirmation(request);
-            rentalRequestRepository.save(request);
+            if (request.isRequiresApproval()) {
+                request.markPaidPendingDecision();
+                rentalRequestRepository.save(request);
+                userNotificationService.notifyOwnerOfRequest(request);
+            } else {
+                request.confirm();
+                rentalRequestRepository.save(request);
+                userNotificationService.notifyOfConfirmation(request);
+            }
         }
 
         return paymentRepository.save(payment);
@@ -139,9 +144,5 @@ public class PaymentService {
         }
 
         return request;
-    }
-
-    private boolean isAwaitingPayment(RentalRequest.Status status) {
-        return status == RentalRequest.Status.PENDIENTE_PAGO;
     }
 }

@@ -94,9 +94,16 @@ public class PaymentController {
                 return "pago";
             }
 
-            redirectAttributes.addFlashAttribute(
-                    "success",
-                    "Pago completado. Tu reserva está confirmada.");
+            RentalRequest updatedRequest = payment.getRentalRequest();
+            if (updatedRequest.getStatus() == RentalRequest.Status.SOLICITADA) {
+                redirectAttributes.addFlashAttribute(
+                        "success",
+                        "Pago completado. Tu solicitud está pendiente de aprobación por el propietario.");
+            } else {
+                redirectAttributes.addFlashAttribute(
+                        "success",
+                        "Pago completado. Tu reserva está confirmada.");
+            }
             return "redirect:/notificaciones";
         } catch (PaymentDataValidationException exception) {
             model.addAttribute("error", exception.getMessage());

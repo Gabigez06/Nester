@@ -109,6 +109,8 @@ El enlace **Ver notificación en Nester** del correo abre `GET /notificaciones/{
 
 El servicio busca la notificación por identificador y destinatario. El controlador devuelve un 404 si no existe o pertenece a otra cuenta. Cuando la encuentra, el servicio guarda el estado de lectura en la misma transacción y la vista muestra **Leída** con el contador de la cabecera actualizado. El listado y el formulario para marcar como leída requieren una sesión autenticada.
 
+Desde el listado, cada notificación también se puede borrar mediante el botón con el icono de papelera. La vista pide confirmación antes de enviar el formulario `POST /notificaciones/{notificationId}/borrar`. El servicio busca la notificación por identificador y destinatario autenticado y elimina solo esa notificación; si no existe o pertenece a otra cuenta, no se borra.
+
 Para comprobar el recorrido en local, crea una solicitud de alquiler con una cuenta de inquilino y abre el correo que recibe el propietario. Sigue el enlace en una ventana sin sesión, introduce las credenciales del propietario y verifica el código recibido en esa misma ventana. Comprueba que ves el mensaje de la solicitud, que figura como **Leída** y que ese estado se conserva al volver al listado.
 
 ## Recuperación de contraseña

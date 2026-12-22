@@ -88,6 +88,19 @@
                         Marcar como leída
                     </button>
                 </form>
+
+                <form th:action="@{/notificaciones/{notificationId}/borrar(notificationId=${notificacion.id})}"
+                      method="post"
+                      onsubmit="return confirm('¿Estás seguro de que quieres borrar esta notificación?');">
+                    <button class="boton boton-borrar-notificacion"
+                            type="submit"
+                            aria-label="Borrar notificación"
+                            title="Borrar notificación">
+                        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                            <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6" />
+                        </svg>
+                    </button>
+                </form>
             </div>
         </article>
     </main>

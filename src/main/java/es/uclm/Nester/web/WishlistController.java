@@ -101,9 +101,6 @@ public class WishlistController {
         if ("deseos".equals(origen)) {
             return "redirect:/lista-deseos";
         }
-        if ("lista".equals(origen)) {
-            return "redirect:/lista";
-        }
         return "redirect:/";
     }
 }

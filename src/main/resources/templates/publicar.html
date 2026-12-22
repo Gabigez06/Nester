@@ -206,8 +206,8 @@
             <button type="submit" th:text="${edicion} ? 'Guardar cambios' : 'Publicar inmueble'">Publicar inmueble</button>
         </form>
 
-        <a class="back-link" th:href="${edicion} ? @{/propietario/propiedades} : @{/lista}">
-            <span th:text="${edicion} ? 'Volver a mis propiedades' : 'Volver a los inmuebles'">Volver a los inmuebles</span>
+        <a class="back-link" th:href="@{/propietario/propiedades}">
+            Volver a mis propiedades
         </a>
     </main>
 

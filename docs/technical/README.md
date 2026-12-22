@@ -138,15 +138,13 @@ H2 funciona en memoria y sus datos se pierden al detener la aplicación. La conf
 
 ## Flujos web principales
 
-- Inicio y búsqueda: `GET /`.
-- Listado de inmuebles: `GET /lista`.
+- Inicio y catálogo público con búsqueda: `GET /`.
 - Registro e inicio de sesión: `/registro` y `/login`.
 - Publicación de inmuebles: `/propiedades/nueva`.
 - Solicitud y reserva inmediata: `/alquileres/solicitar` y `/alquileres/reservar`.
 - Consulta de periodos ocupados: `/api/propiedades/{propertyId}/fechas-ocupadas`.
 - Pago simulado: `/pagos/{requestId}`.
 - Gestión de solicitudes del propietario: `/propietario/solicitudes`.
-- Catálogo público de inmuebles: `GET /lista`, muestra los inmuebles publicados.
 - Inmuebles del propietario: `GET /propietario/propiedades`, muestra solo los inmuebles del propietario autenticado.
 
 Una vivienda también puede incluir habitaciones ofertables de forma independiente. Cada `PropertyRoom` pertenece a una vivienda y define su nombre, capacidad y precio por noche. Las solicitudes se asocian a una habitación concreta o a la vivienda completa; una reserva de vivienda completa ocupa todas sus habitaciones durante las fechas aprobadas.
@@ -187,7 +185,7 @@ Hemos añadido en el AGENTS.md la skill para que el asistente de IA entienda que
 
 # Mantenimiento de reservas, pagos e inmuebles
 
-- **Flujo de reserva directa (3.1 y 3.2).** En `/lista`, el botón «Ir al pago» para inmuebles `DIRECT` envía el formulario a `POST /alquileres/solicitar`. El servicio deja la reserva en `PENDIENTE_PAGO` y el controlador redirige a `/pagos/{id}`. En la portada, «Reservar directamente» usa `POST /alquileres/reservar` y lleva a «Mis reservas». Se conservan las dos rutas.
+- **Flujo de reserva directa (3.1 y 3.2).** En la portada, «Reservar directamente» usa `POST /alquileres/reservar`, deja la reserva en `PENDIENTE_PAGO` y lleva a `/pagos/{id}`. Las solicitudes que no requieren pago inmediato vuelven a la portada.
 - **Consultas sin uso (3.3 y 3.4).** Se retiran `getPendingRequestsForOwner`, su consulta de repositorio y la sobrecarga `getOccupiedPeriods(Long)`. El panel del propietario usa `getRequestsForOwner` y la consulta de disponibilidad acepta un identificador de habitación opcional.
 - **Transición de estado (3.5).** La aprobación por el propietario y las dos rutas de reserva directa usan `RentalRequest.startPaymentPeriod()`. La operación exige el estado `SOLICITADA`, fija el plazo de tres días y cambia el estado a `PENDIENTE_PAGO`.
 - **Persistencia de pagos (3.6).** `PaymentService.pay` guarda una vez el resultado de cada intento procesado por la pasarela simulada. Si el pago se aprueba, JPA persiste también la confirmación de la solicitud en la misma transacción. Si falla, la solicitud permanece pendiente de pago y se puede reintentar dentro del plazo.
@@ -196,7 +194,7 @@ Hemos añadido en el AGENTS.md la skill para que el asistente de IA entienda que
 
 ## Comprobaciones de regresión
 
-- Desde `/lista`, usar «Ir al pago» con un inmueble `DIRECT` y comprobar que la reserva pendiente conserva la habitación seleccionada. Desde la portada, usar «Reservar directamente» y comprobar el acceso al pago en «Mis reservas».
+- Desde la portada, usar «Reservar directamente» y comprobar que el pago conserva la vivienda o habitación seleccionada y que se puede continuar desde «Mis reservas».
 - Enviar una solicitud para un inmueble `REQUEST`, aprobarla como propietario y comprobar el plazo de pago. Consultar las fechas ocupadas de la vivienda completa y de una habitación.
 - Simular un pago fallido y reintentarlo con un pago aprobado. Comprobar que se conserva un solo registro de pago, que la reserva sigue pendiente tras el fallo y que se confirma al aprobarse.
 - Añadir y retirar una habitación sin reservas asociadas. Comprobar que la publicación muestra las habitaciones restantes y que JPA elimina la habitación retirada.
@@ -217,4 +215,4 @@ El enum `Property.Complement` incluye calefacción, cocina, televisión, parking
 
 El formulario `POST /propiedades/nueva` permite subir hasta cinco imágenes JPG, PNG o WebP de hasta 5 MB cada una. Los archivos se guardan en `uploads/properties` con nombres generados por la aplicación. La propiedad conserva las rutas ordenadas en la colección JPA `property_images` y se sirven mediante `/uploads/**`. La carpeta local de subidas está excluida de Git. Se puede cambiar su ubicación con `NESTER_UPLOAD_DIR`.
 
-Las propiedades muestran una miniatura y una galería en el inicio, el catálogo, la lista de deseos y el panel del propietario.
+Las propiedades muestran una miniatura y una galería en la portada, la lista de deseos y el panel del propietario.

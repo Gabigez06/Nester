@@ -160,10 +160,6 @@ public class PropertyService {
         }
     }
 
-    public List<Property> obtenerTodos() {
-        return propertyRepository.findAll();
-    }
-
     public List<Property> buscarAlojamiento(
             String destino,
             Property.PropertyType type) {

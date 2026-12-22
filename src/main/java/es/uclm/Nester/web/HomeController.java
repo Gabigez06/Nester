@@ -36,13 +36,6 @@ public class HomeController {
         this.authenticatedUserService = authenticatedUserService;
     }
 
-    @GetMapping("/lista")
-    public String listarInmuebles(HttpSession session, Model model) {
-        model.addAttribute("inmuebles", propertyService.obtenerTodos());
-        model.addAttribute("idsEnListaDeseos", getWishedIdsFromSession(session));
-        return "lista";
-    }
-
     @GetMapping("/")
     public String home(
             @RequestParam(required = false) String destino,

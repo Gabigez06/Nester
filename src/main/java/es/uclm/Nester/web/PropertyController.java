@@ -186,7 +186,7 @@ public class PropertyController {
             }
 
             propertyService.publish(property);
-            return "redirect:/lista";
+            return "redirect:/propietario/propiedades";
         } catch (IllegalArgumentException exception) {
             propertyImageStorageService.deleteImages(storedImagePaths);
             redirectAttributes.addFlashAttribute(

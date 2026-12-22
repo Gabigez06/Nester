@@ -28,7 +28,8 @@ Este documento recoge los usos relevantes de inteligencia artificial realizados 
 
 - **Tarea delegada:** Implementación del flujo de inicio de sesión (Controlador, Servicio y vista).
 - **Herramienta utilizada:** Asistente de IA (Deepseek).
-- **Qué se revisó y adaptó:** Se adaptó el código al estilo del equipo (uso de `PasswordEncoder` inyectado, `IllegalArgumentException` y `RedirectAttributes`). Se solucionó un error 403 (CSRF) añadiendo `th:action` en el formulario.- **Verificación:** Prueba manual en local y `.\mvnw.cmd clean verify` (BUILD SUCCESS).
+- **Qué se revisó y adaptó:** Se adaptó el código al estilo del equipo (uso de `PasswordEncoder` inyectado, `IllegalArgumentException` y `RedirectAttributes`). Se solucionó un error 403 (CSRF) añadiendo `th:action` en el formulario.
+- **Verificación:** Prueba manual en local y `.\mvnw.cmd clean verify` (BUILD SUCCESS).
 
 ## Implementación de Registrar Inmuebles (Issue #52)
 
@@ -90,6 +91,7 @@ Codex preparó el enlace del pie de página, actualizó el formulario y sus vali
 - **Herramienta utilizada:** Asistente de IA (Codex).
 - **Qué se revisó y adaptó:** Se añadieron calefacción, cocina, televisión, parking, piscina, jacuzzi, ascensor y balcón al enum de complementos, con etiquetas legibles en el formulario y las vistas. Se incorporó la subida de hasta cinco imágenes JPG, PNG o WebP por propiedad, el almacenamiento local de los archivos y la persistencia ordenada de sus rutas. Las imágenes se muestran en las vistas de inicio, catálogo, lista de deseos y panel del propietario.
 - **Verificación:** Pasaron `PropertyImageStorageServiceTest` y `PropertyImagePersistenceTest`. `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS`. Se probó manualmente la publicación y visualización local de inmuebles con imágenes.
+
 ## Borrado de notificaciones (Issue #105)
 
 - **Tarea:** Añadir el borrado individual de notificaciones con confirmación.
@@ -118,6 +120,31 @@ Codex preparó el enlace del pie de página, actualizó el formulario y sus vali
 - **Qué se revisó y adaptó:** Se incorporó un visor compartido para las imágenes de portada y galería en el inicio, el catálogo, la lista de deseos y el panel del propietario. El visor conserva las proporciones de cada imagen y permite cerrarlo con el botón, con `Esc` o haciendo clic fuera.
 - **Verificación:** `git diff --check` terminó correctamente. Queda pendiente la prueba manual en el navegador; no se ha ejecutado `clean verify`.
 
+## Búsqueda avanzada del catálogo (Issue #111)
+
+- **Tarea delegada:** Ampliar la búsqueda de alojamientos con fechas de entrada/salida, rango de precio y número de huéspedes, excluyendo inmuebles con solicitudes activas solapadas.
+- **Herramienta utilizada:** Asistente de IA (DeepSeek).
+- **Qué se revisó y adaptó:**
+  - Se ampliaron `HomeController.home`, `PropertyService.buscarAlojamiento` y `PropertyRepository.buscarAlojamiento` con los parámetros opcionales `checkIn`, `checkOut`, `minPrice`, `maxPrice` y `guests`.
+  - Se añadieron validaciones de rango de fechas (`checkOut > checkIn` cuando llegan ambas; si falta una se ignora el filtro), precios no negativos (`minPrice <= maxPrice`) y `guests >= 1`.
+  - Se incorporó un `NOT EXISTS` en la consulta JPQL contra `RentalRequest` para excluir inmuebles con solicitudes en estados bloqueantes que se solapen con las fechas.
+  - Se mantuvieron el escape de comodines `LIKE`, el filtrado por `bookingMode` y el filtro por complementos.
+  - En `home.html` se colocaron fechas y huéspedes en la barra principal de búsqueda y el rango de precios dentro de «Filtros avanzados», conservando los valores tras buscar y abriendo los filtros avanzados automáticamente cuando hay alguno activo.
+  - Se ajustó `styles.css` para el rango de fechas, huéspedes, ancho del buscador y punto de ruptura responsive a 960 px.
+  - Se añadieron 6 pruebas en `PropertyServiceTest`.
+- **Verificación:** `.\mvnw.cmd clean verify` → `BUILD SUCCESS` y prueba manual con perfil `dev` de búsqueda combinada, conservación de filtros y error ante fechas inválidas.
+
+## Cobro al solicitar una reserva y reembolso al rechazarla (Issue #131)
+
+- **Tarea delegada:** Invertir el flujo de pago para cobrar al enviar la solicitud y reembolsar si el propietario rechaza la reserva.
+- **Herramienta utilizada:** Asistente de IA (DeepSeek).
+- **Qué se revisó y adaptó:**
+  - Se añadió `requiresApproval` en `RentalRequest` para distinguir solicitudes con aprobación (`REQUEST` o `BOTH` por solicitud) de reservas directas (`DIRECT` o `BOTH` por reserva inmediata).
+  - Las solicitudes nacen en `PENDIENTE_PAGO`; tras un pago correcto, las que requieren aprobación pasan a `SOLICITADA` y avisan al propietario; las directas pasan a `CONFIRMADA`.
+  - El pago fallido mantiene la solicitud en `PENDIENTE_PAGO` y permite reintentar en `/pagos/{requestId}` sin duplicar la solicitud.
+  - Aprobar una `SOLICITADA` pagada confirma (`CONFIRMADA`) sin segundo cobro; rechazarla pasa a `RECHAZADA`, reembolsa una única vez (`REEMBOLSADO`) y notifica al inquilino.
+  - Se actualizaron `PaymentService`, `RentalRequestService`, `UserNotificationService`, `PaymentController`, `pago.html`, `RentalRequestRepository` y las pruebas de integración de pagos y concurrencia.
+- **Verificación:** `.\mvnw.cmd clean verify` → `BUILD SUCCESS` (46 pruebas en la ejecución inicial de la rama, ampliadas a 48 con los cambios posteriores del equipo; 0 fallos, 0 errores).
 ## Edición de inmuebles del propietario
 
 - **Tarea delegada:** Revisar y actualizar el flujo para que un propietario pueda editar sus inmuebles publicados.

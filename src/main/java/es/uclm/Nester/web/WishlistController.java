@@ -40,7 +40,7 @@ public class WishlistController {
 
         model.addAttribute(
                 "inmuebles",
-                wishlistService.getOrCreateForUser(user).getProperties());
+                wishlistService.getPropertiesForUser(user));
 
         return "lista-deseos";
     }

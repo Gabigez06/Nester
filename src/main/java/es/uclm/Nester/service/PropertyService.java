@@ -27,6 +27,8 @@ public class PropertyService {
             throw new IllegalArgumentException("El inmueble es obligatorio.");
         }
 
+        property.trimTextFields();
+
         requireText(property.getTitle(), "El título");
         requireText(property.getCountry(), "El país");
         requireText(property.getCity(), "La ciudad");

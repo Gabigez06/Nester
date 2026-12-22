@@ -65,6 +65,34 @@ class PropertyServiceTest {
     }
 
     @Test
+    void shouldTrimTextFieldsBeforeSavingProperty() {
+        PropertyRepository repository = mock(PropertyRepository.class);
+        PropertyService service = new PropertyService(repository);
+        Property property = property(
+                "  Piso luminoso  ",
+                "  España  ",
+                "  Madrid  ",
+                2,
+                2,
+                1,
+                2,
+                "25.00",
+                " 28001 ",
+                " Calle 1 ",
+                " Descripción válida ");
+
+        service.publish(property);
+
+        assertEquals("Piso luminoso", property.getTitle());
+        assertEquals("España", property.getCountry());
+        assertEquals("Madrid", property.getCity());
+        assertEquals("28001", property.getPostalCode());
+        assertEquals("Calle 1", property.getAddress());
+        assertEquals("Descripción válida", property.getDescription());
+        verify(repository).save(property);
+    }
+
+    @Test
     void shouldEscapeLikeWildcardsInDestination() {
         PropertyRepository repository = mock(PropertyRepository.class);
         PropertyService service = new PropertyService(repository);

@@ -1,4 +1,4 @@
-package es.uclm.Nester.web;
+package es.uclm.nester.web;
 
 /** Temporary form data for the simulated payment page. */
 public class PaymentForm {

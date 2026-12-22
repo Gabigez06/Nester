@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
@@ -7,18 +7,32 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import es.uclm.Nester.domain.Payment;
-import es.uclm.Nester.domain.Payment.Method;
-import es.uclm.Nester.domain.Payment.SimulatedResult;
-import es.uclm.Nester.domain.Payment.Status;
-import es.uclm.Nester.domain.RentalRequest;
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.User.UserRole;
-import es.uclm.Nester.repository.PaymentRepository;
-import es.uclm.Nester.repository.RentalRequestRepository;
+import es.uclm.nester.domain.Payment;
+import es.uclm.nester.domain.Payment.Method;
+import es.uclm.nester.domain.Payment.SimulatedResult;
+import es.uclm.nester.domain.Payment.Status;
+import es.uclm.nester.domain.RentalRequest;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.User.UserRole;
+import es.uclm.nester.repository.PaymentRepository;
+import es.uclm.nester.repository.RentalRequestRepository;
 
 @Service
 public class PaymentService {
+
+    public record PaymentDetails(
+            Method method,
+            String cardholder,
+            String cardNumber,
+            String cardExpiry,
+            String cardSecurityCode,
+            String paypalEmail) {
+
+        @Override
+        public String toString() {
+            return "PaymentDetails[redacted]";
+        }
+    }
 
     private final PaymentRepository paymentRepository;
     private final RentalRequestRepository rentalRequestRepository;
@@ -56,18 +70,11 @@ public class PaymentService {
     }
 
     @Transactional
-    public Payment pay(
-            Long requestId,
-            User tenant,
-            Method method,
-            String cardholder,
-            String cardNumber,
-            String cardExpiry,
-            String cardSecurityCode,
-            String paypalEmail) {
-        if (method == null) {
+    public Payment pay(Long requestId, User tenant, PaymentDetails details) {
+        if (details == null || details.method() == null) {
             throw new IllegalArgumentException("Selecciona un método de pago.");
         }
+        Method method = details.method();
 
         RentalRequest request = findRequestForTenant(requestId, tenant, true);
         if (request.getStatus() != RentalRequest.Status.PENDIENTE_PAGO) {
@@ -94,11 +101,11 @@ public class PaymentService {
 
         SimulatedResult result = simulatedPaymentGateway.process(
                 method,
-                cardholder,
-                cardNumber,
-                cardExpiry,
-                cardSecurityCode,
-                paypalEmail);
+                details.cardholder(),
+                details.cardNumber(),
+                details.cardExpiry(),
+                details.cardSecurityCode(),
+                details.paypalEmail());
 
         if (payment.getId() != null) {
             payment.startRetry(method);
@@ -107,19 +114,24 @@ public class PaymentService {
         if (result == SimulatedResult.FALLIDO) {
             payment.fail();
         } else {
-            payment.complete();
-            if (request.isRequiresApproval()) {
-                request.markPaidPendingDecision();
-            } else {
-                request.confirm();
-            }
-            rentalRequestRepository.save(request);
-            if (!request.isRequiresApproval()) {
-                userNotificationService.notifyOfConfirmation(request);
-            }
+            completePayment(payment, request);
         }
 
         return paymentRepository.save(payment);
+    }
+
+    private void completePayment(Payment payment, RentalRequest request) {
+        payment.complete();
+        boolean requiresApproval = request.isRequiresApproval();
+        if (requiresApproval) {
+            request.markPaidPendingDecision();
+        } else {
+            request.confirm();
+        }
+        rentalRequestRepository.save(request);
+        if (!requiresApproval) {
+            userNotificationService.notifyOfConfirmation(request);
+        }
     }
 
     private RentalRequest findRequestForTenant(

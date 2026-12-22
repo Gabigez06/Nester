@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import java.io.Serializable;
 import java.nio.charset.StandardCharsets;
@@ -20,10 +20,10 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import es.uclm.Nester.domain.EmailLoginChallenge;
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.repository.EmailLoginChallengeRepository;
-import es.uclm.Nester.repository.UserRepository;
+import es.uclm.nester.domain.EmailLoginChallenge;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.repository.EmailLoginChallengeRepository;
+import es.uclm.nester.repository.UserRepository;
 
 @Service
 public class EmailLoginService {
@@ -31,8 +31,9 @@ public class EmailLoginService {
     private static final Duration CODE_LIFETIME = Duration.ofMinutes(5);
     private static final Duration SEND_INTERVAL = Duration.ofMinutes(1);
     private static final int MAX_ATTEMPTS = 5;
-    private static final Pattern CODE_FORMAT = Pattern.compile("[0-9]{6}");
+    private static final Pattern CODE_FORMAT = Pattern.compile("\\d{6}");
     private static final String MAC_ALGORITHM = "HmacSHA256";
+    private static final int MAC_KEY_BYTES = 32;
 
     private final EmailLoginChallengeRepository challenges;
     private final UserRepository users;
@@ -48,7 +49,7 @@ public class EmailLoginService {
         this.mailSender = mailSender;
         this.sender = sender;
 
-        byte[] key = new byte[32];
+        byte[] key = new byte[MAC_KEY_BYTES];
         random.nextBytes(key);
         codeKey = new SecretKeySpec(key, MAC_ALGORITHM);
     }

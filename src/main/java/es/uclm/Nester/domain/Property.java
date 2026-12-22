@@ -1,4 +1,4 @@
-package es.uclm.Nester.domain;
+package es.uclm.nester.domain;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -175,118 +175,46 @@ public class Property {
     protected Property() {
     }
 
-    public Property(
-            String title,
-            String country,
-            String city,
-            String postalCode,
-            String address,
-            PropertyType type,
-            int bedrooms,
-            int beds,
-            int bathrooms,
-            int guestCapacity,
-            Set<Complement> complements,
-            String description,
-            BigDecimal pricePerNight,
-            User owner,
-            BookingMode bookingMode,
-            PoliticaCancelacion politicaCancelacion) {
-        this.title = title;
-        this.country = country;
-        this.city = city;
-        this.postalCode = postalCode;
-        this.address = address;
-        this.type = type;
-        this.bedrooms = bedrooms;
-        this.beds = beds;
-        this.bathrooms = bathrooms;
-        this.guestCapacity = guestCapacity;
-        this.complements = complements == null
+    public record Location(String country, String city, String postalCode, String address) {
+    }
+
+    public record Layout(int bedrooms, int beds, int bathrooms, int guestCapacity) {
+    }
+
+    public record Details(String title, Location location, PropertyType type,
+            Layout layout, Set<Complement> complements, String description) {
+    }
+
+    public record Offer(BigDecimal pricePerNight, BookingMode bookingMode,
+            PoliticaCancelacion cancellationPolicy) {
+        public Offer(BigDecimal pricePerNight, BookingMode bookingMode) {
+            this(pricePerNight, bookingMode, PoliticaCancelacion.REEMBOLSABLE);
+        }
+    }
+
+    public Property(Details details, Offer offer, User owner) {
+        this.title = details.title();
+        this.country = details.location().country();
+        this.city = details.location().city();
+        this.postalCode = details.location().postalCode();
+        this.address = details.location().address();
+        this.type = details.type();
+        this.bedrooms = details.layout().bedrooms();
+        this.beds = details.layout().beds();
+        this.bathrooms = details.layout().bathrooms();
+        this.guestCapacity = details.layout().guestCapacity();
+        this.complements = details.complements() == null
                 ? new LinkedHashSet<>()
-                : new LinkedHashSet<>(complements);
-        this.description = description;
-        this.pricePerNight = pricePerNight;
+                : new LinkedHashSet<>(details.complements());
+        this.description = details.description();
+        this.pricePerNight = offer.pricePerNight();
         this.owner = owner;
         this.bookingMode = Objects.requireNonNull(
-                bookingMode,
+                offer.bookingMode(),
                 "El modo de reserva es obligatorio.");
         this.politicaCancelacion = Objects.requireNonNull(
-                politicaCancelacion,
+                offer.cancellationPolicy(),
                 "La política de cancelación es obligatoria.");
-    }
-
-    public Property(
-            String title,
-            String country,
-            String city,
-            String postalCode,
-            String address,
-            PropertyType type,
-            int bedrooms,
-            int beds,
-            int bathrooms,
-            int guestCapacity,
-            Set<Complement> complements,
-            String description,
-            BigDecimal pricePerNight,
-            User owner,
-            BookingMode bookingMode) {
-        this(
-                title,
-                country,
-                city,
-                postalCode,
-                address,
-                type,
-                bedrooms,
-                beds,
-                bathrooms,
-                guestCapacity,
-                complements,
-                description,
-                pricePerNight,
-                owner,
-                bookingMode,
-                PoliticaCancelacion.REEMBOLSABLE);
-    }
-
-    /**
-     * Constructor compatible con el booleano anterior:
-     * true permite solicitud y reserva directa; false solo solicitud.
-     */
-    public Property(
-            String title,
-            String country,
-            String city,
-            String postalCode,
-            String address,
-            PropertyType type,
-            int bedrooms,
-            int beds,
-            int bathrooms,
-            int guestCapacity,
-            Set<Complement> complements,
-            String description,
-            BigDecimal pricePerNight,
-            boolean immediateReservationAllowed,
-            User owner) {
-        this(
-                title,
-                country,
-                city,
-                postalCode,
-                address,
-                type,
-                bedrooms,
-                beds,
-                bathrooms,
-                guestCapacity,
-                complements,
-                description,
-                pricePerNight,
-                owner,
-                immediateReservationAllowed ? BookingMode.BOTH : BookingMode.REQUEST);
     }
 
     public void trimTextFields() {

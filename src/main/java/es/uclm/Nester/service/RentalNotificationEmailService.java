@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.util.HtmlUtils;
 
-import es.uclm.Nester.domain.RentalRequest.Status;
+import es.uclm.nester.domain.RentalRequest.Status;
 
 @Service
 public class RentalNotificationEmailService {

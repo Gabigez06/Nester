@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -18,10 +18,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import es.uclm.Nester.domain.PendingRegistration;
-import es.uclm.Nester.domain.User.UserRole;
-import es.uclm.Nester.repository.PendingRegistrationRepository;
-import es.uclm.Nester.repository.UserRepository;
+import es.uclm.nester.domain.PendingRegistration;
+import es.uclm.nester.domain.User.UserRole;
+import es.uclm.nester.repository.PendingRegistrationRepository;
+import es.uclm.nester.repository.UserRepository;
 
 @Service
 public class RegistrationService {
@@ -29,6 +29,7 @@ public class RegistrationService {
     private static final Duration LINK_LIFETIME = Duration.ofMinutes(30);
     private static final Duration RESEND_INTERVAL = Duration.ofMinutes(1);
     private static final Pattern TOKEN_FORMAT = Pattern.compile("[A-Za-z0-9_-]{43}");
+    private static final int TOKEN_BYTES = 32;
 
     private final PendingRegistrationRepository pendingRegistrations;
     private final UserRepository userRepository;
@@ -66,7 +67,7 @@ public class RegistrationService {
             return;
         }
 
-        byte[] tokenBytes = new byte[32];
+        byte[] tokenBytes = new byte[TOKEN_BYTES];
         random.nextBytes(tokenBytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(tokenBytes);
         String tokenHash = hash(token);
@@ -84,24 +85,28 @@ public class RegistrationService {
 
     @Transactional(readOnly = true)
     public Optional<String> findPendingEmail(String token) {
-        if (token == null || !TOKEN_FORMAT.matcher(token).matches()) {
-            return Optional.empty();
-        }
-
-        return pendingRegistrations.findByTokenHashAndExpiresAtAfter(hash(token), Instant.now())
-                .map(PendingRegistration::getEmail);
+        return lookupPendingEmail(token);
     }
 
     @Transactional
     public void completeRegistration(String token, String name, String surname, String phone, String password,
             UserRole role) {
-        String email = findPendingEmail(token).orElseThrow(InvalidRegistrationLinkException::new);
+        String email = lookupPendingEmail(token).orElseThrow(InvalidRegistrationLinkException::new);
         if (pendingRegistrations.consume(email, hash(token), Instant.now()) == 0) {
             throw new InvalidRegistrationLinkException();
         }
 
         // Si el alta falla, la transacción restaura el enlace para corregir el formulario.
         userService.register(name, surname, email, phone, password, role);
+    }
+
+    private Optional<String> lookupPendingEmail(String token) {
+        if (token == null || !TOKEN_FORMAT.matcher(token).matches()) {
+            return Optional.empty();
+        }
+
+        return pendingRegistrations.findByTokenHashAndExpiresAtAfter(hash(token), Instant.now())
+                .map(PendingRegistration::getEmail);
     }
 
     private void sendConfirmation(String email, String token) {

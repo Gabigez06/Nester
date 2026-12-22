@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -8,12 +8,12 @@ import java.util.LinkedHashSet;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import es.uclm.Nester.domain.Property;
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.User.UserRole;
-import es.uclm.Nester.domain.Wishlist;
-import es.uclm.Nester.repository.PropertyRepository;
-import es.uclm.Nester.repository.WishlistRepository;
+import es.uclm.nester.domain.Property;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.User.UserRole;
+import es.uclm.nester.domain.Wishlist;
+import es.uclm.nester.repository.PropertyRepository;
+import es.uclm.nester.repository.WishlistRepository;
 
 @Service
 public class WishlistService {
@@ -30,15 +30,12 @@ public class WishlistService {
 
     @Transactional
     public Wishlist getOrCreateForUser(User user) {
-        requireInquilino(user);
-
-        return wishlistRepository.findByUserId(user.getId())
-                .orElseGet(() -> wishlistRepository.save(new Wishlist(user)));
+        return findOrCreateWishlist(user);
     }
 
     @Transactional
     public Set<Property> getPropertiesForUser(User user) {
-        Wishlist wishlist = getOrCreateForUser(user);
+        Wishlist wishlist = findOrCreateWishlist(user);
 
         return Collections.unmodifiableSet(
                 new LinkedHashSet<>(wishlist.getProperties()));
@@ -55,7 +52,7 @@ public class WishlistService {
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No se ha encontrado el inmueble."));
 
-        Wishlist wishlist = getOrCreateForUser(user);
+        Wishlist wishlist = findOrCreateWishlist(user);
         wishlist.addProperty(property);
         return wishlistRepository.save(wishlist);
     }
@@ -90,6 +87,13 @@ public class WishlistService {
                         .map(Property::getId)
                         .collect(Collectors.toSet()))
                 .orElseGet(Set::of);
+    }
+
+    private Wishlist findOrCreateWishlist(User user) {
+        requireInquilino(user);
+
+        return wishlistRepository.findByUserId(user.getId())
+                .orElseGet(() -> wishlistRepository.save(new Wishlist(user)));
     }
 
     private void requireInquilino(User user) {

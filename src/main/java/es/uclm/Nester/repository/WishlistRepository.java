@@ -1,11 +1,11 @@
-package es.uclm.Nester.repository;
+package es.uclm.nester.repository;
 
 import java.util.Optional;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import es.uclm.Nester.domain.Wishlist;
+import es.uclm.nester.domain.Wishlist;
 
 public interface WishlistRepository extends JpaRepository<Wishlist, Long> {
 

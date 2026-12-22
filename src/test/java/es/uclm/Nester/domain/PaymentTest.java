@@ -1,4 +1,4 @@
-package es.uclm.Nester.domain;
+package es.uclm.nester.domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -84,21 +84,12 @@ class PaymentTest {
                 "600000002", "hash", User.UserRole.PROPIETARIO);
 
         Property property = new Property(
-                "Piso de prueba",
-                "España",
-                "Madrid",
-                "28001",
-                "Calle de prueba 1",
-                Property.PropertyType.PISO,
-                2,
-                2,
-                1,
-                2,
-                Set.of(),
-                "Descripción de prueba",
-                new BigDecimal("50.00"),
-                owner,
-                Property.BookingMode.REQUEST);
+                new Property.Details("Piso de prueba",
+                        new Property.Location("España", "Madrid", "28001", "Calle de prueba 1"),
+                        Property.PropertyType.PISO, new Property.Layout(2, 2, 1, 2),
+                        Set.of(), "Descripción de prueba"),
+                new Property.Offer(new BigDecimal("50.00"), Property.BookingMode.REQUEST),
+                owner);
 
         RentalRequest request = new RentalRequest(
                 property,

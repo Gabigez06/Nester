@@ -1,4 +1,4 @@
-package es.uclm.Nester.repository;
+package es.uclm.nester.repository;
 
 import java.util.Optional;
 
@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import es.uclm.Nester.domain.User;
+import es.uclm.nester.domain.User;
 
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);

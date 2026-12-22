@@ -270,7 +270,6 @@ Hemos añadido en el AGENTS.md la skill para que el asistente de IA entienda que
 - **Transición de estado (3.5).** `RentalRequestService` usa `RentalRequest.startPaymentPeriod()` al crear una reserva inmediata o al aprobar una solicitud. La operación exige el estado `SOLICITADA`, fija el vencimiento como el menor entre tres días desde el inicio del pago y 24 horas antes de la entrada, y cambia el estado a `PENDIENTE_PAGO`. `PaymentService.pay` confirma la reserva al completar el pago.
 - **Persistencia de pagos (3.6).** `PaymentService.pay` guarda una vez el resultado de cada intento procesado por la pasarela simulada. Si el pago se aprueba, JPA persiste en la misma transacción la confirmación de la reserva. Si falla, la solicitud permanece pendiente de pago y se puede reintentar dentro del plazo.
 - **Colección de habitaciones (3.7 y 3.8).** `getRooms()` devuelve una vista de solo lectura y las altas y bajas se realizan con `addRoom` y `removeRoom`. JPA gestiona la eliminación de huérfanos sobre la colección original.
-- **Datos de ejemplo (3.9).** `DemoDataLoader` declara `BookingMode.BOTH` explícitamente, el mismo modo que antes expresaba con `true`. El constructor con booleano sigue disponible por compatibilidad.
 
 ## Comprobaciones de regresión
 

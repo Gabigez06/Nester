@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
@@ -10,13 +10,13 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import es.uclm.Nester.domain.RentalRequest;
-import es.uclm.Nester.domain.RentalRequest.Status;
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.UserNotification;
-import es.uclm.Nester.domain.UserNotification.Type;
-import es.uclm.Nester.repository.UserNotificationRepository;
-import es.uclm.Nester.service.RentalNotificationEmailService.Notice;
+import es.uclm.nester.domain.RentalRequest;
+import es.uclm.nester.domain.RentalRequest.Status;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.UserNotification;
+import es.uclm.nester.domain.UserNotification.Type;
+import es.uclm.nester.repository.UserNotificationRepository;
+import es.uclm.nester.service.RentalNotificationEmailService.Notice;
 
 @Service
 public class UserNotificationService {

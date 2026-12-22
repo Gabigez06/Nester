@@ -1,4 +1,4 @@
-package es.uclm.Nester.repository;
+package es.uclm.nester.repository;
 
 import java.util.Optional;
 
@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import es.uclm.Nester.domain.Payment;
+import es.uclm.nester.domain.Payment;
 
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
 

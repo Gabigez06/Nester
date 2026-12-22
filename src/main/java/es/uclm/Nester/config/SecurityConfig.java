@@ -1,4 +1,4 @@
-package es.uclm.Nester.config;
+package es.uclm.nester.config;
 
 import org.springframework.boot.security.autoconfigure.web.servlet.PathRequest;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -22,7 +22,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            SessionUserAuthenticationFilter sessionUserAuthenticationFilter) throws Exception {
+            SessionUserAuthenticationFilter sessionUserAuthenticationFilter) {
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers(PathRequest.toH2Console()).permitAll()
                 .requestMatchers(
@@ -53,7 +53,7 @@ public class SecurityConfig {
 
     @Bean
     public SessionUserAuthenticationFilter sessionUserAuthenticationFilter(
-            es.uclm.Nester.repository.UserRepository users) {
+            es.uclm.nester.repository.UserRepository users) {
         return new SessionUserAuthenticationFilter(users);
     }
 

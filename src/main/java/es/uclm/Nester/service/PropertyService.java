@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -13,16 +13,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
-import es.uclm.Nester.domain.Property;
-import es.uclm.Nester.domain.PropertyRoom;
-import es.uclm.Nester.domain.RentalRequest;
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.User.UserRole;
-import es.uclm.Nester.repository.PaymentRepository;
-import es.uclm.Nester.repository.PropertyRepository;
-import es.uclm.Nester.repository.RentalRequestRepository;
-import es.uclm.Nester.repository.UserNotificationRepository;
-import es.uclm.Nester.repository.WishlistRepository;
+import es.uclm.nester.domain.Property;
+import es.uclm.nester.domain.PropertyRoom;
+import es.uclm.nester.domain.PropertySearchStay;
+import es.uclm.nester.domain.RentalRequest;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.User.UserRole;
+import es.uclm.nester.repository.PaymentRepository;
+import es.uclm.nester.repository.PropertyRepository;
+import es.uclm.nester.repository.PropertySearchRepository.Criteria;
+import es.uclm.nester.repository.RentalRequestRepository;
+import es.uclm.nester.repository.UserNotificationRepository;
+import es.uclm.nester.repository.WishlistRepository;
 
 @Service
 public class PropertyService {
@@ -71,7 +73,7 @@ public class PropertyService {
         requireText(property.getCountry(), "El país");
         requireText(property.getCity(), "La ciudad");
         requireText(property.getPostalCode(), "El código postal");
-        if (!property.getPostalCode().matches("[0-9]+")) {
+        if (!property.getPostalCode().matches("\\d+")) {
             throw new IllegalArgumentException("El código postal solo puede contener números.");
         }
         requireText(property.getAddress(), "La dirección");
@@ -142,7 +144,7 @@ public class PropertyService {
 
     @Transactional
     public Property updateProperty(Long propertyId, User owner, Property updatedProperty) {
-        return updateProperty(propertyId, owner, updatedProperty, List.of(), List.of());
+        return persistPropertyUpdate(propertyId, owner, updatedProperty, List.of(), List.of());
     }
 
     @Transactional
@@ -168,6 +170,15 @@ public class PropertyService {
 
     @Transactional
     public Property updateProperty(
+            Long propertyId,
+            User owner,
+            Property updatedProperty,
+            List<String> imagePathsToRemove,
+            List<String> addedImagePaths) {
+        return persistPropertyUpdate(propertyId, owner, updatedProperty, imagePathsToRemove, addedImagePaths);
+    }
+
+    private Property persistPropertyUpdate(
             Long propertyId,
             User owner,
             Property updatedProperty,
@@ -270,11 +281,7 @@ public class PropertyService {
                 bookingMode,
                 politicaCancelacion,
                 complements,
-                null,
-                null,
-                null,
-                null,
-                null);
+                PropertySearchStay.ANY);
     }
 
     public List<Property> buscarAlojamiento(
@@ -283,15 +290,11 @@ public class PropertyService {
             Property.BookingMode bookingMode,
             Property.PoliticaCancelacion politicaCancelacion,
             Set<Property.Complement> complements,
-            LocalDate checkIn,
-            LocalDate checkOut,
-            BigDecimal minPrice,
-            BigDecimal maxPrice,
-            Integer guests) {
+            PropertySearchStay stay) {
 
-        validateDateRange(checkIn, checkOut);
-        validatePriceRange(minPrice, maxPrice);
-        validateGuests(guests);
+        validateDateRange(stay.checkIn(), stay.checkOut());
+        validatePriceRange(stay.minPrice(), stay.maxPrice());
+        validateGuests(stay.guests());
 
         String searchDestino = destino == null || destino.isBlank()
                 ? null
@@ -304,25 +307,13 @@ public class PropertyService {
                         : Set.copyOf(complements);
         long complementCount = complements == null ? 0 : complements.size();
 
-        LocalDate effectiveCheckIn = checkIn;
-        LocalDate effectiveCheckOut = checkOut;
-        if (effectiveCheckIn == null || effectiveCheckOut == null) {
-            effectiveCheckIn = null;
-            effectiveCheckOut = null;
-        }
+        PropertySearchStay effectiveStay = stay.checkIn() == null || stay.checkOut() == null
+                ? new PropertySearchStay(null, null, stay.minPrice(), stay.maxPrice(), stay.guests())
+                : stay;
 
         return propertyRepository.buscarAlojamiento(
-                searchDestino,
-                type,
-                bookingModes,
-                politicaCancelacion,
-                selectedComplements,
-                complementCount,
-                minPrice,
-                maxPrice,
-                guests,
-                effectiveCheckIn,
-                effectiveCheckOut,
+                new Criteria(searchDestino, type, bookingModes, politicaCancelacion,
+                        selectedComplements, complementCount, effectiveStay),
                 STATUSES_BLOCKING_DATES);
     }
 

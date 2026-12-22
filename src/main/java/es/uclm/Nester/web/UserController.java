@@ -1,4 +1,4 @@
-package es.uclm.Nester.web;
+package es.uclm.nester.web;
 
 import java.util.Optional;
 
@@ -18,16 +18,16 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.WebUtils;
 
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.User.UserRole;
-import es.uclm.Nester.config.AuthenticatedUserSession;
-import es.uclm.Nester.service.AuthenticatedUserService;
-import es.uclm.Nester.service.EmailLoginService;
-import es.uclm.Nester.service.EmailLoginService.ChallengeUnavailableException;
-import es.uclm.Nester.service.EmailLoginService.PendingLogin;
-import es.uclm.Nester.service.RegistrationService;
-import es.uclm.Nester.service.RegistrationService.InvalidRegistrationLinkException;
-import es.uclm.Nester.service.UserService;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.User.UserRole;
+import es.uclm.nester.config.AuthenticatedUserSession;
+import es.uclm.nester.service.AuthenticatedUserService;
+import es.uclm.nester.service.EmailLoginService;
+import es.uclm.nester.service.EmailLoginService.ChallengeUnavailableException;
+import es.uclm.nester.service.EmailLoginService.PendingLogin;
+import es.uclm.nester.service.RegistrationService;
+import es.uclm.nester.service.RegistrationService.InvalidRegistrationLinkException;
+import es.uclm.nester.service.UserService;
 
 @Controller
 public class UserController {

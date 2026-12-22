@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -12,7 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import es.uclm.Nester.domain.Property;
+import es.uclm.nester.domain.Property;
 
 @Service
 public class PropertyImageStorageService {
@@ -88,15 +88,11 @@ public class PropertyImageStorageService {
             }
 
             String fileName = imagePath.substring(expectedPrefix.length());
-            if (fileName.isBlank()
-                    || fileName.contains("/")
-                    || fileName.contains("\\")) {
-                continue;
-            }
-
-            Path storedFile = propertyImageDirectory.resolve(fileName).normalize();
-            if (storedFile.startsWith(propertyImageDirectory)) {
-                storedFiles.add(storedFile);
+            if (!fileName.isBlank() && !fileName.contains("/") && !fileName.contains("\\")) {
+                Path storedFile = propertyImageDirectory.resolve(fileName).normalize();
+                if (storedFile.startsWith(propertyImageDirectory)) {
+                    storedFiles.add(storedFile);
+                }
             }
         }
 

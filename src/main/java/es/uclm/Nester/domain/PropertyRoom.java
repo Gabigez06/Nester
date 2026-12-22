@@ -1,4 +1,4 @@
-package es.uclm.Nester.domain;
+package es.uclm.nester.domain;
 
 import java.math.BigDecimal;
 import java.util.Locale;

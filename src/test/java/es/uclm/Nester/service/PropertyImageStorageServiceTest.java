@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -14,7 +14,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
-import es.uclm.Nester.domain.Property;
+import es.uclm.nester.domain.Property;
 
 class PropertyImageStorageServiceTest {
 
@@ -78,9 +78,10 @@ class PropertyImageStorageServiceTest {
                 "text/plain",
                 new byte[] {1});
 
+        List<MultipartFile> images = List.of(validImage, invalidImage);
         assertThrows(
                 IllegalArgumentException.class,
-                () -> service.storeImages(List.of(validImage, invalidImage)));
+                () -> service.storeImages(images));
 
         try (var files = Files.list(temporaryDirectory.resolve("properties"))) {
             assertEquals(0, files.count());

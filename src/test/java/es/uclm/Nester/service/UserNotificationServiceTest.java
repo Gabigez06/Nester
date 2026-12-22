@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -14,11 +14,11 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
 
-import es.uclm.Nester.domain.Property;
-import es.uclm.Nester.domain.RentalRequest;
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.UserNotification;
-import es.uclm.Nester.repository.UserNotificationRepository;
+import es.uclm.nester.domain.Property;
+import es.uclm.nester.domain.RentalRequest;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.UserNotification;
+import es.uclm.nester.repository.UserNotificationRepository;
 
 class UserNotificationServiceTest {
 
@@ -30,21 +30,12 @@ class UserNotificationServiceTest {
                 "Propietario", "owner@example.test", User.UserRole.PROPIETARIO);
 
         Property property = new Property(
-                "Piso de prueba",
-                "España",
-                "Madrid",
-                "28001",
-                "Calle de prueba 1",
-                Property.PropertyType.PISO,
-                2,
-                2,
-                1,
-                2,
-                Set.of(),
-                "Descripción de prueba",
-                new BigDecimal("50.00"),
-                owner,
-                Property.BookingMode.REQUEST);
+                new Property.Details("Piso de prueba",
+                        new Property.Location("España", "Madrid", "28001", "Calle de prueba 1"),
+                        Property.PropertyType.PISO, new Property.Layout(2, 2, 1, 2),
+                        Set.of(), "Descripción de prueba"),
+                new Property.Offer(new BigDecimal("50.00"), Property.BookingMode.REQUEST),
+                owner);
 
         RentalRequest request = new RentalRequest(
                 property,

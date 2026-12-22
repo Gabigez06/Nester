@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -19,14 +19,14 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import es.uclm.Nester.domain.Payment;
-import es.uclm.Nester.domain.Property;
-import es.uclm.Nester.domain.RentalRequest;
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.repository.PaymentRepository;
-import es.uclm.Nester.repository.PropertyRepository;
-import es.uclm.Nester.repository.RentalRequestRepository;
-import es.uclm.Nester.repository.UserRepository;
+import es.uclm.nester.domain.Payment;
+import es.uclm.nester.domain.Property;
+import es.uclm.nester.domain.RentalRequest;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.repository.PaymentRepository;
+import es.uclm.nester.repository.PropertyRepository;
+import es.uclm.nester.repository.RentalRequestRepository;
+import es.uclm.nester.repository.UserRepository;
 
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:rental-request-concurrency;DB_CLOSE_ON_EXIT=FALSE",
@@ -137,9 +137,12 @@ class RentalRequestConcurrencyIntegrationTest {
                     "Inquilino", "Prueba", "tenant-" + suffix + "@nester.test",
                     "600000002", "hash", User.UserRole.INQUILINO));
             Property property = new Property(
-                    "Piso de prueba", "España", "Madrid", "28001", "Calle de prueba 1",
-                    Property.PropertyType.PISO, 2, 2, 1, 4, Set.of(), "Descripción de prueba",
-                    new BigDecimal("50.00"), owner, Property.BookingMode.REQUEST);
+                    new Property.Details("Piso de prueba",
+                            new Property.Location("España", "Madrid", "28001", "Calle de prueba 1"),
+                            Property.PropertyType.PISO, new Property.Layout(2, 2, 1, 4),
+                            Set.of(), "Descripción de prueba"),
+                    new Property.Offer(new BigDecimal("50.00"), Property.BookingMode.REQUEST),
+                    owner);
             if (withRooms) {
                 property.addRoom("Habitación A", 2, new BigDecimal("30.00"));
                 property.addRoom("Habitación B", 2, new BigDecimal("35.00"));

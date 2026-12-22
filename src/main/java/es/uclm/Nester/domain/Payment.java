@@ -1,4 +1,4 @@
-package es.uclm.Nester.domain;
+package es.uclm.nester.domain;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -17,6 +17,8 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "payments")
 public class Payment {
+
+    public static final int CURRENCY_SCALE = 2;
 
     public enum Method {
         TARJETA_CREDITO,
@@ -44,10 +46,10 @@ public class Payment {
     @JoinColumn(name = "rental_request_id", nullable = false, unique = true)
     private RentalRequest rentalRequest;
 
-    @Column(nullable = false, precision = 10, scale = 2)
+    @Column(nullable = false, precision = 10, scale = CURRENCY_SCALE)
     private BigDecimal amount;
 
-    @Column(precision = 10, scale = 2)
+    @Column(precision = 10, scale = CURRENCY_SCALE)
     private BigDecimal refundedAmount;
 
     @Enumerated(EnumType.STRING)
@@ -111,7 +113,7 @@ public class Payment {
                     "El reembolso debe ser positivo y no superar el importe pagado.");
         }
 
-        this.refundedAmount = refundAmount.setScale(2);
+        this.refundedAmount = refundAmount.setScale(CURRENCY_SCALE);
         this.status = Status.REEMBOLSADO;
         this.updatedAt = LocalDateTime.now();
     }

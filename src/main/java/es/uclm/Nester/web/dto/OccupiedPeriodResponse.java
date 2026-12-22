@@ -1,4 +1,4 @@
-package es.uclm.Nester.web.dto;
+package es.uclm.nester.web.dto;
 
 import java.time.LocalDate;
 

@@ -18,6 +18,9 @@ import es.uclm.Nester.service.AuthenticatedUserService;
 @Controller
 public class WishlistController {
 
+    private static final String LOGIN_REDIRECT = "redirect:/login";
+    private static final String HOME_REDIRECT = "redirect:/";
+
     private final WishlistService wishlistService;
     private final AuthenticatedUserService authenticatedUserService;
 
@@ -32,10 +35,10 @@ public class WishlistController {
     public String showWishlist(HttpSession session, Model model) {
         User user = authenticatedUserService.findUser(session).orElse(null);
         if (user == null) {
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
         if (user.getRole() != UserRole.INQUILINO) {
-            return "redirect:/";
+            return HOME_REDIRECT;
         }
 
         model.addAttribute(
@@ -53,10 +56,10 @@ public class WishlistController {
             RedirectAttributes redirectAttributes) {
         User user = authenticatedUserService.findUser(session).orElse(null);
         if (user == null) {
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
         if (user.getRole() != UserRole.INQUILINO) {
-            return "redirect:/";
+            return HOME_REDIRECT;
         }
 
         try {
@@ -79,10 +82,10 @@ public class WishlistController {
             RedirectAttributes redirectAttributes) {
         User user = authenticatedUserService.findUser(session).orElse(null);
         if (user == null) {
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
         if (user.getRole() != UserRole.INQUILINO) {
-            return "redirect:/";
+            return HOME_REDIRECT;
         }
 
         try {

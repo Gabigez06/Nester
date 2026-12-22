@@ -27,6 +27,7 @@ import es.uclm.Nester.web.dto.OccupiedPeriodResponse;
 @Service
 public class RentalRequestService {
 
+    private static final String PROPERTY_NOT_FOUND = "No se ha encontrado el inmueble.";
     private static final List<Status> STATUSES_BLOCKING_DATES = List.of(
             Status.PENDIENTE_PAGO,
             Status.SOLICITADA,
@@ -102,42 +103,91 @@ public class RentalRequestService {
             int guests,
             boolean immediateReservation) {
 
-        String action = immediateReservation ? "reservar" : "solicitar un alquiler";
+        validateTenant(tenant, immediateReservation);
+        Property property = findProperty(propertyId);
+        PropertyRoom room = findRoom(roomId, propertyId);
+        validateReservationMode(property, immediateReservation);
+        validateNotOwner(property, tenant, immediateReservation);
+        validateDates(checkIn, checkOut);
+        validateNoDuplicateRequest(propertyId, roomId, tenant, checkIn, checkOut, immediateReservation);
+        validateGuestCapacity(property, room, guests);
+        validateNoConflictingRequest(propertyId, roomId, checkIn, checkOut, room);
 
+        long nights = ChronoUnit.DAYS.between(checkIn, checkOut);
+        BigDecimal nightlyPrice = room == null
+                ? property.getPricePerNight()
+                : room.getPricePerNight();
+        BigDecimal totalPrice = nightlyPrice.multiply(BigDecimal.valueOf(nights));
+
+        boolean requiresApproval = !immediateReservation
+                && property.getBookingMode() != Property.BookingMode.DIRECT;
+
+        RentalRequest rentalRequest = new RentalRequest(
+                property,
+                room,
+                tenant,
+                checkIn,
+                checkOut,
+                guests,
+                totalPrice);
+
+        if (!requiresApproval) {
+            rentalRequest.startPaymentPeriod();
+        }
+
+        return rentalRequestRepository.save(rentalRequest);
+    }
+
+    private static void validateTenant(User tenant, boolean immediateReservation) {
         if (tenant == null || tenant.getRole() != UserRole.INQUILINO) {
-            throw new IllegalArgumentException(
-                    "Solo un inquilino puede " + action + ".");
+            String action = immediateReservation ? "reservar" : "solicitar un alquiler";
+            throw new IllegalArgumentException("Solo un inquilino puede " + action + ".");
         }
+    }
 
-        Property property = propertyRepository.findById(propertyId)
+    private Property findProperty(Long propertyId) {
+        return propertyRepository.findById(propertyId)
+                .orElseThrow(() -> new IllegalArgumentException(PROPERTY_NOT_FOUND));
+    }
+
+    private PropertyRoom findRoom(Long roomId, Long propertyId) {
+        if (roomId == null) {
+            return null;
+        }
+        return propertyRoomRepository.findByIdAndPropertyId(roomId, propertyId)
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "No se ha encontrado el inmueble."));
+                        "La habitación no pertenece a este inmueble."));
+    }
 
-        PropertyRoom room = roomId == null
-                ? null
-                : propertyRoomRepository.findByIdAndPropertyId(roomId, propertyId)
-                        .orElseThrow(() -> new IllegalArgumentException(
-                                "La habitación no pertenece a este inmueble."));
-
+    private static void validateReservationMode(Property property, boolean immediateReservation) {
         if (immediateReservation && !property.isImmediateReservationAllowed()) {
-            throw new IllegalArgumentException(
-                    "Este inmueble no permite reserva inmediata.");
+            throw new IllegalArgumentException("Este inmueble no permite reserva inmediata.");
         }
+    }
 
+    private static void validateNotOwner(Property property, User tenant, boolean immediateReservation) {
         if (Objects.equals(property.getOwner().getId(), tenant.getId())) {
-            throw new IllegalArgumentException(
-                    immediateReservation
-                            ? "No puedes reservar tu propio inmueble."
-                            : "No puedes solicitar tu propio inmueble.");
+            String action = immediateReservation ? "reservar" : "solicitar";
+            throw new IllegalArgumentException("No puedes " + action + " tu propio inmueble.");
         }
+    }
 
+    private static void validateDates(LocalDate checkIn, LocalDate checkOut) {
         if (checkIn == null || checkOut == null
                 || checkIn.isBefore(LocalDate.now())
                 || !checkOut.isAfter(checkIn)) {
             throw new IllegalArgumentException(
                     "Selecciona fechas válidas de entrada y salida.");
         }
+    }
 
+    private void validateNoDuplicateRequest(
+            Long propertyId,
+            Long roomId,
+            User tenant,
+            LocalDate checkIn,
+            LocalDate checkOut,
+            boolean immediateReservation) {
         if (!immediateReservation
                 && rentalRequestRepository.countActiveRequests(
                         propertyId,
@@ -149,29 +199,29 @@ public class RentalRequestService {
             throw new IllegalArgumentException(
                     "Ya tienes una solicitud pendiente para este inmueble en esas fechas.");
         }
+    }
 
-        int guestCapacity = room == null
-                ? property.getGuestCapacity()
-                : room.getGuestCapacity();
-
+    private static void validateGuestCapacity(Property property, PropertyRoom room, int guests) {
+        int guestCapacity = room == null ? property.getGuestCapacity() : room.getGuestCapacity();
         if (guests < 1 || guests > guestCapacity) {
             throw new IllegalArgumentException(
                     "El número de huéspedes supera la capacidad del inmueble.");
         }
+    }
 
+    private void validateNoConflictingRequest(
+            Long propertyId,
+            Long roomId,
+            LocalDate checkIn,
+            LocalDate checkOut,
+            PropertyRoom room) {
         if (hasConflictingRequest(propertyId, roomId, checkIn, checkOut, null)) {
-            throw new IllegalArgumentException(
-                    room == null
-                            ? "El inmueble o alguna de sus habitaciones ya está ocupado en esas fechas."
-                            : "La habitación ya está ocupada en esas fechas.");
+            String message = room == null
+                    ? "El inmueble o alguna de sus habitaciones ya está ocupado en esas fechas."
+                    : "La habitación ya está ocupada en esas fechas.";
+            throw new IllegalArgumentException(message);
         }
-
-        long nights = ChronoUnit.DAYS.between(checkIn, checkOut);
-        BigDecimal nightlyPrice = room == null
-                ? property.getPricePerNight()
-                : room.getPricePerNight();
-        BigDecimal totalPrice = nightlyPrice.multiply(BigDecimal.valueOf(nights));
-
+        
         boolean requiresApproval = !immediateReservation
                 && property.getBookingMode() != Property.BookingMode.DIRECT;
 
@@ -193,7 +243,7 @@ public class RentalRequestService {
             Long propertyId,
             Long roomId) {
         if (!propertyRepository.existsById(propertyId)) {
-            throw new IllegalArgumentException("No se ha encontrado el inmueble.");
+            throw new IllegalArgumentException(PROPERTY_NOT_FOUND);
         }
 
         if (roomId != null
@@ -231,7 +281,7 @@ public class RentalRequestService {
         Long propertyId = request.getProperty().getId();
         propertyRepository.findByIdForUpdate(propertyId)
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "No se ha encontrado el inmueble."));
+                        PROPERTY_NOT_FOUND));
 
         Payment payment = paymentRepository.findByRentalRequestId(requestId)
                 .orElseThrow(() -> new IllegalArgumentException(
@@ -384,10 +434,10 @@ public class RentalRequestService {
                     "Solo se pueden cancelar solicitudes pendientes o reservas confirmadas.");
         }
 
-    if (!request.getCheckIn().isAfter(LocalDate.now())) {
+        if (!request.getCheckIn().isAfter(LocalDate.now())) {
         throw new IllegalArgumentException(
                 "Solo se puede cancelar antes del día de entrada.");
-    }
+        }
 
             BigDecimal refundAmount = BigDecimal.ZERO;
 
@@ -426,14 +476,6 @@ public class RentalRequestService {
         userNotificationService.notifyOwnerOfCancellation(savedRequest);
         if (refundAmount.signum() > 0) {
             userNotificationService.notifyTenantOfRefund(savedRequest, refundAmount);
-        }
-
-        RentalRequest savedRequest = rentalRequestRepository.save(request);
-        userNotificationService.notifyOwnerOfCancellation(savedRequest);
-        if (refundedPayment != null) {
-            userNotificationService.notifyTenantOfRefund(
-                    savedRequest,
-                    refundedPayment.getAmount());
         }
 
         return savedRequest;

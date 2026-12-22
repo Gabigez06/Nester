@@ -26,6 +26,7 @@ public class AccountSupportController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AccountSupportController.class);
     private static final String RECEIPT = "accountSupportReceipt";
+    private static final String SUPPORT_REFERENCE = "supportReference";
     private static final String VIEW = "ayuda-acceso";
     private static final String SUPPORT_REDIRECT = "redirect:/login/ayuda";
 
@@ -42,8 +43,8 @@ public class AccountSupportController {
         response.setHeader("Cache-Control", "no-store");
         support.findPendingEmail(pending).ifPresent(accountEmail -> {
             model.addAttribute("accountEmail", accountEmail);
-            if (!model.containsAttribute("supportReference")) {
-                model.addAttribute("supportReference", findReference(session, pending));
+            if (!model.containsAttribute(SUPPORT_REFERENCE)) {
+                model.addAttribute(SUPPORT_REFERENCE, findReference(session, pending));
             }
         });
         return VIEW;
@@ -73,7 +74,7 @@ public class AccountSupportController {
                 if (accountEmail != null) {
                     session.setAttribute(RECEIPT, new SupportReceipt(pending.flowId(), reference));
                 }
-                redirectAttributes.addFlashAttribute("supportReference", reference);
+                redirectAttributes.addFlashAttribute(SUPPORT_REFERENCE, reference);
                 return SUPPORT_REDIRECT;
             } catch (IllegalArgumentException exception) {
                 model.addAttribute("validationError", exception.getMessage());

@@ -24,6 +24,9 @@ import es.uclm.Nester.service.PropertyImageStorageService;
 @Controller
 public class PropertyController {
 
+    private static final String LOGIN_REDIRECT = "redirect:/login";
+    private static final String HOME_REDIRECT = "redirect:/";
+
     private final PropertyService propertyService;
     private final AuthenticatedUserService authenticatedUserService;
     private final PropertyImageStorageService propertyImageStorageService;
@@ -42,11 +45,11 @@ public class PropertyController {
         User propietario = authenticatedUserService.findUser(session).orElse(null);
 
         if (propietario == null) {
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
 
         if (propietario.getRole() != UserRole.PROPIETARIO) {
-            return "redirect:/";
+            return HOME_REDIRECT;
         }
 
         model.addAttribute(
@@ -60,11 +63,11 @@ public class PropertyController {
     public String mostrarFormulario(HttpSession session, Model model) {
         User usuario = authenticatedUserService.findUser(session).orElse(null);
         if (usuario == null) {
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
 
         if (usuario.getRole() != UserRole.PROPIETARIO) {
-            return "redirect:/";
+            return HOME_REDIRECT;
         }
 
         model.addAttribute("tipos", Property.PropertyType.values());
@@ -106,11 +109,11 @@ public class PropertyController {
 
         User usuario = authenticatedUserService.findUser(session).orElse(null);
         if (usuario == null) {
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
 
         if (usuario.getRole() != UserRole.PROPIETARIO) {
-            return "redirect:/";
+            return HOME_REDIRECT;
         }
 
         List<String> storedImagePaths = List.of();

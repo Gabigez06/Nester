@@ -23,6 +23,8 @@ import es.uclm.Nester.service.AuthenticatedUserService;
 public class UserNotificationController {
 
     static final String PENDING_NOTIFICATION_ID = "pendingNotificationId";
+    private static final String LOGIN_REDIRECT = "redirect:/login";
+    private static final String NOTIFICATIONS_REDIRECT = "redirect:/notificaciones";
 
     private final UserNotificationService notificationService;
     private final AuthenticatedUserService authenticatedUserService;
@@ -40,7 +42,7 @@ public class UserNotificationController {
             Model model) {
         User user = authenticatedUserService.findUser(session).orElse(null);
         if (user == null) {
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
 
         return renderNotifications(notificationService.getNotificationsFor(user), model);
@@ -54,7 +56,7 @@ public class UserNotificationController {
         User user = authenticatedUserService.findUser(session).orElse(null);
         if (user == null) {
             session.setAttribute(PENDING_NOTIFICATION_ID, notificationId);
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
 
         UserNotification notification = notificationService.openForRecipient(notificationId, user)
@@ -83,7 +85,7 @@ public class UserNotificationController {
             RedirectAttributes redirectAttributes) {
         User user = authenticatedUserService.findUser(session).orElse(null);
         if (user == null) {
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
 
         try {
@@ -94,7 +96,7 @@ public class UserNotificationController {
                     exception.getMessage());
         }
 
-        return "redirect:/notificaciones";
+        return NOTIFICATIONS_REDIRECT;
     }
 
     @PostMapping("/notificaciones/{notificationId}/borrar")
@@ -104,7 +106,7 @@ public class UserNotificationController {
             RedirectAttributes redirectAttributes) {
         User user = authenticatedUserService.findUser(session).orElse(null);
         if (user == null) {
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
 
         try {
@@ -115,6 +117,6 @@ public class UserNotificationController {
                     exception.getMessage());
         }
 
-        return "redirect:/notificaciones";
+        return NOTIFICATIONS_REDIRECT;
     }
 }

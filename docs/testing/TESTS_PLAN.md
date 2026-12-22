@@ -76,6 +76,8 @@
 | CP-06 | Detalle de notificaciones (#108) | Volver al detalle tras iniciar sesión | Regresión | El destinatario abre el enlace sin sesión, introduce sus credenciales y verifica el código | Redirige a la notificación pendiente, consume el identificador y muestra el detalle como leído | Alta |
 | CP-07 | Detalle de notificaciones (#108) | Restringir el detalle al destinatario | Inválido | Otra cuenta autenticada abre el enlace | Devuelve 404 y la notificación sigue sin leer | Alta |
 | CP-08 | Formularios de acceso | Las páginas de login, registro y recuperación renderizan sus controles principales | Regresión | Abrir las tres rutas en Chrome headless | Se muestran encabezados, campos y enlaces esperados | Alta |
+| CP-09 | Reserva directa (#140, #146) | Las fechas ausentes generan un error controlado y vuelven al origen | Inválido | Enviar `POST /alquileres/reservar` desde deseos sin entrada ni salida | Redirige a `/lista-deseos` y muestra el error; no devuelve 400 | Alta |
+| CP-10 | Reserva directa (#140, #146) | Un inquilino puede reservar desde deseos con fechas válidas | Válido | Enviar la reserva de una propiedad `DIRECT` con fechas libres y `origen=deseos` | Redirige a la página de pago | Alta |
 | CP-09 | Búsqueda avanzada (#111) | Rechazar rango de fechas inválido (`checkOut <= checkIn`) | Inválido | `buscarAlojamiento` con fechas invertidas o iguales | Lanza `IllegalArgumentException` sin consultar el repositorio | Alta |
 | CP-10 | Búsqueda avanzada (#111) | Ignorar filtro de fechas si solo llega una fecha | Límite | `buscarAlojamiento` con una sola fecha | El repositorio recibe fechas nulas | Media |
 | CP-11 | Búsqueda avanzada (#111) | Pasar precios, huéspedes y fechas al repositorio | Válido | `buscarAlojamiento` con todos los filtros | El repositorio recibe los valores | Alta |
@@ -88,9 +90,10 @@
 | CP-18 | Reserva directa (#131) | Confirma directamente tras pago correcto | Válido | `directReservationApprovedPaymentConfirmsAndNotifiesEachRecipientOnce` | Implementada | Alta |
 | CP-19 | Concurrencia de aprobación (#112/#131) | No se aprueban dos solicitudes solapadas | Límite | `concurrentApprovalsCannotBothApproveOverlappingRequests` | Implementada | Alta |
 | CP-20 | Solicitudes por habitación (#112) | Permitir solicitudes en habitaciones distintas del mismo inmueble | Válido | `tenantCanRequestDifferentRoomsForTheSameDates` | Implementada | Media |
-| CP-09 | Reserva directa (#140) | Las fechas ausentes generan un error controlado | Inválido | Enviar `POST /alquileres/reservar` sin entrada ni salida | Redirige al inicio y muestra el error; no devuelve 400 | Alta |
-| CP-10 | Reserva directa (#140) | Un inquilino puede reservar con fechas válidas | Válido | Enviar la reserva de una propiedad `DIRECT` con fechas libres | Redirige a la página de pago | Alta |
-| CP-11 | Reserva directa (#140) | El propietario no puede reservar | Inválido | El propietario envía `POST /alquileres/reservar` | Devuelve 403 | Alta |
+| CP-21 | Reserva directa (#140) | Las fechas ausentes generan un error controlado | Inválido | Enviar `POST /alquileres/reservar` sin entrada ni salida | Redirige al inicio y muestra el error; no devuelve 400 | Alta |
+| CP-22 | Reserva directa (#140) | Un inquilino puede reservar con fechas válidas | Válido | Enviar la reserva de una propiedad `DIRECT` con fechas libres | Redirige a la página de pago | Alta |
+| CP-23 | Reserva directa (#140) | El propietario no puede reservar | Inválido | El propietario envía `POST /alquileres/reservar` | Devuelve 403 | Alta |
+| CP-24 | Lista de deseos (#146) | Una propiedad guardada muestra las opciones de reserva | Regresión | Abrir la lista de deseos con una propiedad `BOTH` guardada | Se muestran el botón de opciones, el formulario y el calendario | Alta |
 
 ### Convención
 
@@ -156,6 +159,7 @@
 | CP-09 | `PaymentServiceIntegrationTest.directReservationWithoutDatesRedirectsWithValidationError` | Integración web | Controla el envío sin fechas y redirige con un error | Implementada |
 | CP-10 | `PaymentServiceIntegrationTest.directReservationWithValidDatesRedirectsToPayment` | Integración web | Un inquilino con fechas válidas llega al pago | Implementada |
 | CP-11 | `PaymentServiceIntegrationTest.ownerCannotUseDirectReservationEndpoint` | Integración web | Impide que un propietario use la ruta de reserva directa | Implementada |
+| CP-12 | `PaymentServiceIntegrationTest.wishlistShowsBookingOptionsForSavedProperty` | Integración web | Comprueba que una propiedad guardada muestra las opciones de reserva y carga el calendario | Implementada |
 
 ### Criterios de diseño
 

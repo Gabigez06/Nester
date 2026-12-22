@@ -61,6 +61,9 @@ Sprint 3: inicia el 21/12  - Mantenimiento y finalización del proyecto
 - Mejoramos la encapsulación de las colecciones del dominio, la comparación de habitaciones y la normalización de los textos al publicar inmuebles. También redujimos la duplicación en la creación de solicitudes y reservas.
 - Ampliamos la publicación de inmuebles con nuevos complementos e imágenes. Los inquilinos pueden consultar las imágenes en el inicio, el catálogo y su lista de deseos, y los propietarios en su panel.
 - Permitimos ampliar las imágenes de las propiedades para verlas completas, conservando sus proporciones, desde el inicio, el catálogo, la lista de deseos y el panel del propietario.
+- Corregimos la reserva directa: el botón tiene el estilo disponible, las solicitudes sin fechas muestran un error controlado y el flujo válido lleva al pago.
+- Corregimos la reserva directa: el botón tiene el estilo disponible, las solicitudes sin fechas muestran un error controlado y el flujo válido lleva al pago.
+- Desde la lista de deseos, los inquilinos pueden consultar las opciones de alquiler y seguir el flujo de fechas, huéspedes y reserva disponible en el inicio.
 - Ampliamos la búsqueda del catálogo con fechas de entrada/salida, rango de precio y número de huéspedes, excluyendo los inmuebles con solicitudes activas que se solapen con esas fechas y manteniendo los filtros existentes (destino, tipo, modalidad, política y comodidades) accesibles sin iniciar sesión.
 - Invertimos el flujo de reserva para cobrar al enviar la solicitud: el inquilino paga antes de la decisión del propietario, se permite reintentar el pago sin duplicar la solicitud, la aprobación confirma sin segundo cobro y el rechazo o la cancelación de una reserva pagada devuelven el importe una sola vez.
 - Aplicamos la política de cancelación anunciada en el pago y en los reembolsos parciales o totales.

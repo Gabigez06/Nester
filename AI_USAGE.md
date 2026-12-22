@@ -157,3 +157,10 @@ Codex preparó el enlace del pie de página, actualizó el formulario y sus vali
 - **Herramienta utilizada:** Asistente de IA (Codex).
 - **Qué se revisó y adaptó:** Se limitaron al contenido principal los estilos de formularios de pago, se corrigió la opacidad del botón de reserva directa y se hicieron opcionales las fechas en el controlador para aplicar la validación del servicio. Se retiró un bloque duplicado del servicio y se añadieron pruebas de integración para fechas ausentes, reserva permitida y acceso de propietario.
 - **Verificación:** `.\mvnw.cmd "-Dtest=PaymentServiceIntegrationTest" test` terminó con `BUILD SUCCESS`. Queda pendiente la comprobación visual manual en el navegador.
+
+## Reserva desde la lista de deseos (Issue #146)
+
+- **Tarea delegada:** Permitir que los inquilinos consulten y utilicen las opciones de alquiler desde su lista de deseos.
+- **Herramienta utilizada:** Asistente de IA (Codex).
+- **Qué se revisó y adaptó:** Se incorporó en `lista-deseos.html` el botón de alquiler y el panel compartido de selección de habitación, fechas y huéspedes. Se conservó la opción de quitar propiedades y se actualizó el controlador para mantener el origen de la lista de deseos al volver de solicitudes o errores. Las reservas directas válidas siguen al pago. Se añadió una prueba de integración para comprobar que la lista muestra las opciones de reserva.
+- **Verificación:** `git diff --check` terminó correctamente. Queda pendiente ejecutar `PaymentServiceIntegrationTest` tras añadir la prueba y hacer la comprobación manual en el navegador.

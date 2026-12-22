@@ -91,6 +91,277 @@ body > main { width: 100%; }
     margin-top: 0;
 }
 
+/* Checkout */
+.pagina-pago main {
+    width: min(100% - 2rem, 1080px);
+    max-width: 1080px;
+    margin: 3rem auto 4rem;
+    padding: 0;
+}
+
+.pago-encabezado {
+    margin-bottom: 2rem;
+}
+
+.pago-etiqueta {
+    margin: 0 0 0.45rem;
+    color: #60716f;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.pago-encabezado h1 {
+    margin: 0 0 0.5rem;
+    color: #183c36;
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+}
+
+.pago-encabezado > p:last-child {
+    margin: 0;
+    color: #60716f;
+}
+
+.pago-distribucion {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+    gap: 1.5rem;
+}
+
+.pago-resumen,
+.pago-panel {
+    overflow: hidden;
+    border: 1px solid #e0e8e5;
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 8px 26px #183c360c;
+}
+
+.pago-resumen-cabecera,
+.pago-panel-cabecera {
+    padding: 1.5rem 1.6rem;
+    border-bottom: 1px solid #e8eeec;
+}
+
+.pago-resumen h2,
+.pago-panel h2 {
+    margin: 0;
+    color: #183c36;
+    font-size: 1.25rem;
+}
+
+.pago-detalles {
+    display: grid;
+    gap: 1.2rem;
+    margin: 0;
+    padding: 1.5rem 1.6rem 1rem;
+}
+
+.pago-detalles > div {
+    display: grid;
+    gap: 0.3rem;
+}
+
+.pago-detalles dt,
+.pago-vencimiento span {
+    color: #667570;
+    font-size: 0.875rem;
+}
+
+.pago-detalles dd {
+    margin: 0;
+    color: #24332f;
+    font-weight: 600;
+}
+
+.pago-cancelacion {
+    margin: 0 1.6rem 1.5rem;
+    color: #667570;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.pago-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1.25rem 1.6rem;
+    border-top: 1px solid #e8eeec;
+    background: #f7faf9;
+}
+
+.pago-total span {
+    color: #40514c;
+    font-weight: 600;
+}
+
+.pago-total strong {
+    color: #183c36;
+    font-size: 1.5rem;
+}
+
+.pago-vencimiento {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1rem 1.6rem 1.25rem;
+}
+
+.pago-vencimiento strong {
+    color: #24332f;
+}
+
+.pago-panel-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.pago-metodos-resumen {
+    color: #687874;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pago-formulario {
+    display: grid;
+    gap: 1.2rem !important;
+    padding: 1.5rem 1.6rem !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.pago-campo {
+    display: grid;
+    gap: 0.5rem;
+    color: #293a35;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.pagina-pago .pago-campo input,
+.pagina-pago .pago-campo select {
+    min-height: 48px;
+    border-color: #cbd7d3;
+    border-radius: 8px;
+    background-color: #fff;
+}
+
+.pagina-pago .pago-campo input:focus,
+.pagina-pago .pago-campo select:focus {
+    border-color: #176b5b;
+    outline: 3px solid #176b5b24;
+}
+
+.pago-campos-tarjeta,
+.pago-campos-paypal {
+    display: grid;
+    gap: 1.15rem;
+}
+
+.pago-fila-campos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 1rem;
+}
+
+.pago-fila-campos .pago-campo input {
+    height: 48px;
+}
+
+.pago-campo small {
+    color: #71807b;
+    font-size: 0.78rem;
+    font-weight: 400;
+}
+
+.pagina-pago main .pago-boton {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 52px;
+    margin-top: 0.25rem;
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    background: #176b5b;
+    font-weight: 700;
+}
+
+.pagina-pago main .pago-boton:hover {
+    background: #105244;
+}
+
+.pago-nota {
+    margin: -0.5rem 0 0;
+    color: #71807b;
+    font-size: 0.78rem;
+    text-align: center;
+}
+
+.pago-mensaje {
+    max-width: none;
+    margin: 0 0 1rem;
+    text-align: left;
+}
+
+.pago-estado {
+    padding: 1rem;
+    border: 1px solid #b9d9cc;
+    border-radius: 8px;
+    background: #eff8f3;
+    color: #205a43;
+}
+
+@media (max-width: 760px) {
+    .pagina-pago main {
+        margin-top: 2rem;
+    }
+
+    .pago-distribucion {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .pagina-pago main {
+        width: min(100% - 1.25rem, 1080px);
+        margin: 1.5rem auto 2.5rem;
+    }
+
+    .pago-resumen-cabecera,
+    .pago-panel-cabecera,
+    .pago-formulario {
+        padding-right: 1.1rem !important;
+        padding-left: 1.1rem !important;
+    }
+
+    .pago-detalles {
+        padding-right: 1.1rem;
+        padding-left: 1.1rem;
+    }
+
+    .pago-cancelacion {
+        margin-right: 1.1rem;
+        margin-left: 1.1rem;
+    }
+
+    .pago-total,
+    .pago-vencimiento {
+        padding-right: 1.1rem;
+        padding-left: 1.1rem;
+    }
+
+    .pago-panel-cabecera {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
 @media (max-width: 480px) {
     .pagina-formulario .verificacion-codigo {
         padding: 20px;

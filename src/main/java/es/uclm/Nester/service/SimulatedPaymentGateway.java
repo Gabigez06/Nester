@@ -41,7 +41,7 @@ public class SimulatedPaymentGateway {
         }
 
         throw new PaymentDataValidationException(
-                "Usa uno de los números de tarjeta ficticios indicados en el formulario.");
+                "No se ha podido validar la tarjeta. Revisa los datos e inténtalo de nuevo.");
     }
 
     private SimulatedResult processPayPal(String paypalEmail) {
@@ -57,7 +57,7 @@ public class SimulatedPaymentGateway {
         }
 
         throw new PaymentDataValidationException(
-                "Usa uno de los correos PayPal ficticios indicados en el formulario.");
+                "No se ha podido validar la cuenta de PayPal. Revisa el correo e inténtalo de nuevo.");
     }
 
     private void validateCardDetails(
@@ -67,7 +67,7 @@ public class SimulatedPaymentGateway {
             String cardSecurityCode) {
         if (cardholder == null || cardholder.isBlank()) {
             throw new PaymentDataValidationException(
-                    "Introduce el nombre ficticio del titular de la tarjeta.");
+                    "Introduce el nombre del titular de la tarjeta.");
         }
 
         String normalizedCardNumber = cardNumber == null
@@ -75,12 +75,12 @@ public class SimulatedPaymentGateway {
                 : cardNumber.replaceAll("\\s", "");
         if (!normalizedCardNumber.matches("\\d{16}")) {
             throw new PaymentDataValidationException(
-                    "El número de tarjeta de prueba debe tener 16 dígitos.");
+                    "El número de tarjeta debe tener 16 dígitos.");
         }
 
         if (cardExpiry == null || cardExpiry.isBlank()) {
             throw new PaymentDataValidationException(
-                    "Introduce la fecha de caducidad de prueba.");
+                    "Introduce la fecha de caducidad de la tarjeta.");
         }
 
         if (!cardExpiry.matches("(0[1-9]|1[0-2])/[0-9]{2}")) {
@@ -93,13 +93,13 @@ public class SimulatedPaymentGateway {
         YearMonth expiry = YearMonth.of(year, month);
         if (expiry.isBefore(YearMonth.now())) {
             throw new PaymentDataValidationException(
-                    "La fecha de caducidad de prueba debe ser actual o futura.");
+                    "La fecha de caducidad debe ser actual o futura.");
         }
 
         if (cardSecurityCode == null
                 || !cardSecurityCode.matches("\\d{3}")) {
             throw new PaymentDataValidationException(
-                    "El código de seguridad de prueba debe tener tres dígitos.");
+                    "El código de seguridad debe tener tres dígitos.");
         }
     }
 }

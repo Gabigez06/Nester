@@ -131,9 +131,15 @@ public class RentalRequestService {
                 guests,
                 totalPrice,
                 requiresApproval);
-        rentalRequest.startPaymentPeriod();
+        if (!requiresApproval) {
+            rentalRequest.startPaymentPeriod();
+        }
 
-        return rentalRequestRepository.save(rentalRequest);
+        RentalRequest savedRequest = rentalRequestRepository.save(rentalRequest);
+        if (requiresApproval) {
+            userNotificationService.notifyOwnerOfRequest(savedRequest);
+        }
+        return savedRequest;
     }
 
     private static void validateTenant(User tenant, boolean immediateReservation) {
@@ -269,12 +275,10 @@ public class RentalRequestService {
                 .orElseThrow(() -> new IllegalArgumentException(
                         PROPERTY_NOT_FOUND));
 
-        Payment payment = paymentRepository.findByRentalRequestId(requestId)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "No se ha encontrado el pago de esta solicitud."));
-        if (payment.getStatus() != Payment.Status.COMPLETADO) {
+        LocalDateTime paymentCutoff = request.getCheckIn().atStartOfDay().minusHours(24);
+        if (!paymentCutoff.isAfter(LocalDateTime.now())) {
             throw new IllegalArgumentException(
-                    "La solicitud no tiene un pago completado.");
+                    "Ya no queda tiempo para pagar antes de la entrada; no se puede aprobar la solicitud.");
         }
 
         if (hasConflictingRequest(
@@ -290,9 +294,9 @@ public class RentalRequestService {
                             : "La habitación ya está reservada en esas fechas.");
         }
 
-        request.confirmAfterApproval();
+        request.startPaymentPeriod();
         RentalRequest savedRequest = rentalRequestRepository.save(request);
-        userNotificationService.notifyTenantOfDecision(savedRequest);
+        userNotificationService.notifyTenantOfApproval(savedRequest);
 
         return savedRequest;
     }
@@ -333,21 +337,10 @@ public class RentalRequestService {
     public RentalRequest rejectRental(Long requestId, User owner) {
         RentalRequest request = getPendingRequestForOwner(requestId, owner);
 
-        Payment payment = paymentRepository.findByRentalRequestId(requestId)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "No se ha encontrado el pago de esta solicitud."));
-        if (payment.getStatus() != Payment.Status.COMPLETADO) {
-            throw new IllegalArgumentException(
-                    "La solicitud no tiene un pago completado.");
-        }
-
-        payment.refund();
-        paymentRepository.save(payment);
         request.reject();
 
         RentalRequest savedRequest = rentalRequestRepository.save(request);
         userNotificationService.notifyTenantOfDecision(savedRequest);
-        userNotificationService.notifyTenantOfRefund(savedRequest, payment.getAmount());
 
         return savedRequest;
     }

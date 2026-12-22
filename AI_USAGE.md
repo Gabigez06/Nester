@@ -118,7 +118,7 @@ Codex preparó el enlace del pie de página, actualizó el formulario y sus vali
 - **Qué se revisó y adaptó:** Se incorporó un visor compartido para las imágenes de portada y galería en el inicio, el catálogo, la lista de deseos y el panel del propietario. El visor conserva las proporciones de cada imagen y permite cerrarlo con el botón, con `Esc` o haciendo clic fuera.
 - **Verificación:** `git diff --check` terminó correctamente. Queda pendiente la prueba manual en el navegador; no se ha ejecutado `clean verify`.
 
-## Edición de inmuebles del propietario
+## Edición de inmuebles del propietario (Issue #137)
 
 - **Tarea delegada:** Revisar y actualizar el flujo para que un propietario pueda editar sus inmuebles publicados.
 - **Herramienta utilizada:** Asistente de IA (Codex).
@@ -130,3 +130,10 @@ Codex preparó el enlace del pie de página, actualizó el formulario y sus vali
 - **Herramienta utilizada:** Asistente de IA (Codex).
 - **Qué se revisó y adaptó:** Se limitaron al contenido principal los estilos de formularios de pago, se corrigió la opacidad del botón de reserva directa y se hicieron opcionales las fechas en el controlador para aplicar la validación del servicio. Se retiró un bloque duplicado del servicio y se añadieron pruebas de integración para fechas ausentes, reserva permitida y acceso de propietario.
 - **Verificación:** `.\mvnw.cmd "-Dtest=PaymentServiceIntegrationTest" test` terminó con `BUILD SUCCESS`. Queda pendiente la comprobación visual manual en el navegador.
+
+## Flujo de solicitudes y rediseño del pago (Issue #149)
+
+- **Tarea:** Enviar las solicitudes de alquiler al propietario antes del pago y remodelar la página de pago.
+- **Herramienta utilizada:** Codex.
+- **Qué se revisó y adaptó:** Las solicitudes que requieren aprobación se guardan y notifican al propietario. Al aprobarlas, se inicia el plazo de pago y se notifica al inquilino; el pago completado confirma la reserva. Se impide aprobar cuando ya venció el límite de pago. También se remodeló el formulario, se retiraron los avisos sobre la simulación y se añadió el formato de tarjeta en grupos de cuatro dígitos.
+- **Verificación:** `git diff --check` terminó correctamente. No se añadieron ni ejecutaron pruebas, de acuerdo con la decisión de verificación vigente.

@@ -275,6 +275,20 @@ class PaymentServiceIntegrationTest {
     }
 
     private Reservation createReservation(PoliticaCancelacion policy, BigDecimal nightlyPrice) {
+        return createReservation(Property.BookingMode.REQUEST, policy, nightlyPrice);
+    }
+
+    private Reservation createReservation(Property.BookingMode bookingMode) {
+        return createReservation(
+                bookingMode,
+                PoliticaCancelacion.REEMBOLSABLE,
+                new BigDecimal("100.00"));
+    }
+
+    private Reservation createReservation(
+            Property.BookingMode bookingMode,
+            PoliticaCancelacion policy,
+            BigDecimal nightlyPrice) {
         User tenant = userRepository.save(new User(
                 "Inquilina",
                 "Prueba",
@@ -305,19 +319,16 @@ class PaymentServiceIntegrationTest {
                 "Descripción de prueba",
                 nightlyPrice,
                 owner,
-                Property.BookingMode.REQUEST,
+                bookingMode,
                 policy));
 
-        LocalDate checkIn = LocalDate.now().plusDays(10);
         RentalRequest request = rentalRequestService.requestRental(
                 property.getId(),
                 null,
                 tenant,
                 LocalDate.now().plusDays(10),
                 LocalDate.now().plusDays(11),
-                1,
-                nightlyPrice);
-        request.startPaymentPeriod();
+                1);
 
         return new Reservation(tenant, owner, request);
     }

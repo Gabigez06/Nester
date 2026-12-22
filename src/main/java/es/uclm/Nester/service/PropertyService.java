@@ -9,6 +9,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -17,7 +18,11 @@ import es.uclm.Nester.domain.PropertyRoom;
 import es.uclm.Nester.domain.RentalRequest;
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.User.UserRole;
+import es.uclm.Nester.repository.PaymentRepository;
 import es.uclm.Nester.repository.PropertyRepository;
+import es.uclm.Nester.repository.RentalRequestRepository;
+import es.uclm.Nester.repository.UserNotificationRepository;
+import es.uclm.Nester.repository.WishlistRepository;
 
 @Service
 public class PropertyService {
@@ -27,9 +32,27 @@ public class PropertyService {
             RentalRequest.Status.CONFIRMADA);
 
     private final PropertyRepository propertyRepository;
+    private final RentalRequestRepository rentalRequestRepository;
+    private final PaymentRepository paymentRepository;
+    private final UserNotificationRepository userNotificationRepository;
+    private final WishlistRepository wishlistRepository;
 
-    public PropertyService(PropertyRepository propertyRepository) {
+    PropertyService(PropertyRepository propertyRepository) {
+        this(propertyRepository, null, null, null, null);
+    }
+
+    @Autowired
+    public PropertyService(
+            PropertyRepository propertyRepository,
+            RentalRequestRepository rentalRequestRepository,
+            PaymentRepository paymentRepository,
+            UserNotificationRepository userNotificationRepository,
+            WishlistRepository wishlistRepository) {
         this.propertyRepository = propertyRepository;
+        this.rentalRequestRepository = rentalRequestRepository;
+        this.paymentRepository = paymentRepository;
+        this.userNotificationRepository = userNotificationRepository;
+        this.wishlistRepository = wishlistRepository;
     }
 
     public Property publish(Property property) {
@@ -120,6 +143,27 @@ public class PropertyService {
     @Transactional
     public Property updateProperty(Long propertyId, User owner, Property updatedProperty) {
         return updateProperty(propertyId, owner, updatedProperty, List.of(), List.of());
+    }
+
+    @Transactional
+    public List<String> deleteProperty(Long propertyId, User owner) {
+        Property property = findPropertyForOwner(propertyId, owner);
+        List<RentalRequest> rentalRequests = rentalRequestRepository.findByProperty_Id(propertyId);
+        boolean hasNonCancelledRequest = rentalRequests.stream()
+                .anyMatch(request -> request.getStatus() != RentalRequest.Status.CANCELADA);
+        if (hasNonCancelledRequest) {
+            throw new IllegalArgumentException(
+                    "No se puede borrar un inmueble con solicitudes que no estén canceladas.");
+        }
+
+        List<String> imagePaths = List.copyOf(property.getImagePaths());
+        userNotificationRepository.deleteByPropertyId(propertyId);
+        paymentRepository.deleteByPropertyId(propertyId);
+        rentalRequestRepository.deleteAll(rentalRequests);
+        wishlistRepository.findByProperties_Id(propertyId)
+                .forEach(wishlist -> wishlist.removeProperty(property));
+        propertyRepository.delete(property);
+        return imagePaths;
     }
 
     @Transactional

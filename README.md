@@ -71,6 +71,7 @@ Sprint 3: inicia el 21/12  - Mantenimiento y finalización del proyecto
 - Ampliamos la búsqueda del catálogo con fechas de entrada/salida, rango de precio y número de huéspedes, excluyendo los inmuebles con solicitudes activas que se solapen con esas fechas y manteniendo los filtros existentes (destino, tipo, modalidad, política y comodidades) accesibles sin iniciar sesión.
 - Invertimos el flujo de reserva para cobrar al enviar la solicitud: el inquilino paga antes de la decisión del propietario, se permite reintentar el pago sin duplicar la solicitud, la aprobación confirma sin segundo cobro y el rechazo o la cancelación de una reserva pagada devuelven el importe una sola vez.
 - Aplicamos la política de cancelación anunciada en el pago y en los reembolsos parciales o totales.
+- Mejoramos las reservas (#154): el calendario solo permite entradas desde pasado mañana; el propietario puede borrar inmuebles cuando no tienen solicitudes o todas están canceladas, y el filtro de cancelación muestra solo las políticas actuales.
 - Restringimos la lista de deseos al rol de inquilino, de modo que un propietario no la ve ni puede acceder a ella (#92).
 - Corregimos varios bugs en reservas, notificaciones, botones y presentación, y unificamos la rama de pulido con `desarrollo` (PR #98).
 

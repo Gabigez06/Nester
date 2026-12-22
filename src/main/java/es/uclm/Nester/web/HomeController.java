@@ -89,7 +89,7 @@ public class HomeController {
         model.addAttribute("bookingModeBuscado", bookingMode);
         model.addAttribute(
                 "politicasCancelacion",
-                Property.PoliticaCancelacion.values());
+                Property.PoliticaCancelacion.forNewPublications());
         model.addAttribute("politicaCancelacionBuscada", politicaCancelacion);
         model.addAttribute(
                 "complementosDisponibles",

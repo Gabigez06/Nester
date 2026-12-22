@@ -458,6 +458,14 @@ body > main { width: 100%; }
     padding: 0 1rem;
 }
 
+.pagina-lista > .aviso-propiedades,
+.pagina-lista > .error,
+.pagina-lista > .mensaje-exito {
+    max-width: 1050px;
+    margin: 1rem auto;
+    text-align: center;
+}
+
 .pagina-lista .acciones-propiedades {
     text-align: center;
 }
@@ -548,6 +556,23 @@ body > main { width: 100%; }
 
 .detalles-inmueble p:first-child {
     grid-column: 1 / -1;
+}
+
+.acciones-inmueble {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    grid-column: 1 / -1;
+}
+
+.acciones-inmueble form {
+    margin: 0;
+}
+
+.acciones-inmueble .boton {
+    font: inherit;
+    cursor: pointer;
 }
 
 .boton-reservar {

@@ -262,6 +262,29 @@ public class PropertyController {
         }
     }
 
+    @PostMapping("/propietario/propiedades/{propertyId}/borrar")
+    public String borrar(
+            @PathVariable Long propertyId,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+        User propietario = authenticatedUserService.findUser(session).orElse(null);
+        if (propietario == null) {
+            return "redirect:/login";
+        }
+        if (propietario.getRole() != UserRole.PROPIETARIO) {
+            return "redirect:/";
+        }
+
+        try {
+            List<String> removedImagePaths = propertyService.deleteProperty(propertyId, propietario);
+            propertyImageStorageService.deleteImages(removedImagePaths);
+            redirectAttributes.addFlashAttribute("mensaje", "El inmueble se ha borrado correctamente.");
+        } catch (IllegalArgumentException exception) {
+            redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        }
+        return "redirect:/propietario/propiedades";
+    }
+
     private static void addFormOptions(Model model) {
         model.addAttribute("tipos", Property.PropertyType.values());
         model.addAttribute("complementosDisponibles", Property.Complement.values());

@@ -72,9 +72,30 @@ public class Property {
     }
 
     public enum PoliticaCancelacion {
-        NO_REEMBOLSABLE,
-        REEMBOLSABLE,
-        REEMBOLSABLE_90_PER
+        NO_REEMBOLSABLE("No reembolsable", 0),
+        REEMBOLSABLE("Reembolsable al 100 %", 100),
+        REEMBOLSABLE_50_PER("Reembolsable al 50 %", 50),
+        REEMBOLSABLE_90_PER("Reembolsable al 90 %", 90);
+
+        private final String displayName;
+        private final int refundPercentage;
+
+        PoliticaCancelacion(String displayName, int refundPercentage) {
+            this.displayName = displayName;
+            this.refundPercentage = refundPercentage;
+        }
+
+        public String getDisplayName() {
+            return displayName;
+        }
+
+        public int getRefundPercentage() {
+            return refundPercentage;
+        }
+
+        public static List<PoliticaCancelacion> forNewPublications() {
+            return List.of(NO_REEMBOLSABLE, REEMBOLSABLE, REEMBOLSABLE_50_PER);
+        }
     }
 
     @Id

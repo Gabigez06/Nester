@@ -134,9 +134,7 @@ public class RentalRequestService {
                 guests,
                 totalPrice,
                 requiresApproval);
-        if (!requiresApproval) {
-            rentalRequest.startPaymentPeriod();
-        }
+        rentalRequest.startPaymentPeriod();
 
         RentalRequest savedRequest = rentalRequestRepository.save(rentalRequest);
         if (requiresApproval) {
@@ -297,9 +295,9 @@ public class RentalRequestService {
                             : "La habitación ya está reservada en esas fechas.");
         }
 
-        request.startPaymentPeriod();
+        request.confirmAfterApproval();
         RentalRequest savedRequest = rentalRequestRepository.save(request);
-        userNotificationService.notifyTenantOfApproval(savedRequest);
+        userNotificationService.notifyTenantOfDecision(savedRequest);
 
         return savedRequest;
     }
@@ -339,13 +337,38 @@ public class RentalRequestService {
     @Transactional
     public RentalRequest rejectRental(Long requestId, User owner) {
         RentalRequest request = getPendingRequestForOwner(requestId, owner);
+        BigDecimal refundAmount = refundRejectedRequest(request, requestId);
 
         request.reject();
 
         RentalRequest savedRequest = rentalRequestRepository.save(request);
         userNotificationService.notifyTenantOfDecision(savedRequest);
+        if (refundAmount.signum() > 0) {
+            userNotificationService.notifyTenantOfRefund(savedRequest, refundAmount);
+        }
 
         return savedRequest;
+    }
+
+    private BigDecimal refundRejectedRequest(RentalRequest request, Long requestId) {
+        Payment payment = paymentRepository.findByRentalRequestId(requestId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No se ha encontrado el pago de esta reserva."));
+        if (payment.getStatus() != Payment.Status.COMPLETADO) {
+            throw new IllegalArgumentException(
+                    "Solo se puede reembolsar un pago completado.");
+        }
+
+        int refundPercentage = request.getProperty().getPoliticaCancelacion()
+                .getRefundPercentage();
+        BigDecimal refundAmount = payment.getAmount()
+                .multiply(BigDecimal.valueOf(refundPercentage, 2))
+                .setScale(2, RoundingMode.HALF_UP);
+        if (refundAmount.signum() > 0) {
+            payment.refund(refundAmount);
+            paymentRepository.save(payment);
+        }
+        return refundAmount;
     }
 
     private RentalRequest getPendingRequestForOwner(

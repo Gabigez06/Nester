@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Restablecer contraseña - Nester</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css">
+</head>
+<body class="pagina-formulario">
+    <header th:replace="~{fragments/cabecera :: cabecera}"></header>
+
+    <main>
+        <h1>Elige una contraseña nueva</h1>
+        <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+
+        <form th:action="@{/restablecer-contrasena}" method="post">
+            <input type="hidden" name="token" th:value="${token}">
+
+            <label>Nueva contraseña (mínimo 8 caracteres)
+                <input type="password" name="password" autocomplete="new-password" minlength="8" required>
+            </label>
+
+            <label>Repite la contraseña
+                <input type="password" name="repeatedPassword" autocomplete="new-password" minlength="8" required>
+            </label>
+
+            <button type="submit">Cambiar contraseña</button>
+        </form>
+
+        <p><a class="back-link" th:href="@{/recuperar-contrasena}" href="/recuperar-contrasena">Solicitar otro enlace</a></p>
+    </main>
+
+    <footer th:replace="~{fragments/pie :: pie}"></footer>
+</body>
+</html>

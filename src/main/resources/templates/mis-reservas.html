@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mis reservas - Nester</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css">
+</head>
+<body>
+    <header th:replace="~{fragments/cabecera :: cabecera}"></header>
+
+    <main class="pagina-mis-reservas">
+        <h1>Mis reservas</h1>
+
+        <p class="mensaje-exito" th:if="${success}" th:text="${success}"></p>
+        <p class="error" th:if="${error}" th:text="${error}"></p>
+
+        <p th:if="${#lists.isEmpty(reservas)}">
+            No tienes reservas futuras pendientes de pago o confirmadas.
+        </p>
+
+        <article class="tarjeta-solicitud" th:each="reserva : ${reservas}">
+            <h2 th:text="${reserva.property.title}">Inmueble</h2>
+
+            <p>
+                Unidad:
+                <span th:text="${reserva.room == null
+                    ? 'Vivienda completa'
+                    : reserva.room.name}">
+                    Vivienda completa
+                </span>
+            </p>
+
+            <p>
+                Entrada:
+                <span th:text="${reserva.checkIn}">fecha</span>
+            </p>
+
+            <p>
+                Salida:
+                <span th:text="${reserva.checkOut}">fecha</span>
+            </p>
+
+            <p>
+                Total:
+                <span th:text="|${reserva.totalPrice} €|">0 €</span>
+            </p>
+
+            <p>
+                Estado:
+                <strong th:if="${reserva.status.name() == 'SOLICITADA'}">
+                    Pendiente de respuesta del propietario
+                </strong>
+                <strong th:if="${reserva.status.name() == 'PENDIENTE_PAGO'}">
+                    Pendiente de pago
+                </strong>
+                <strong th:if="${reserva.status.name() == 'CONFIRMADA'}">
+                    Confirmada
+                </strong>
+            </p>
+
+            <p th:if="${reserva.status.name() == 'PENDIENTE_PAGO' and reserva.paymentDeadline != null}">
+                <strong>Tiempo para pagar:</strong>
+                <span data-seconds-remaining="0"
+                      th:attr="data-seconds-remaining=${tiempoRestantePorSolicitud[reserva.id]}">
+                    Calculando tiempo restante…
+                </span>
+            </p>
+
+            <a class="boton boton-pago"
+               th:if="${reserva.status.name() == 'PENDIENTE_PAGO'}"
+               th:href="@{/pagos/{requestId}(requestId=${reserva.id})}">
+                Completar pago
+            </a>
+
+            <form th:action="@{/inquilino/reservas/{requestId}/cancelar(requestId=${reserva.id})}"
+                  method="post"
+                  th:if="${reserva.status.name() == 'SOLICITADA'
+                           or reserva.status.name() == 'PENDIENTE_PAGO'
+                           or reserva.status.name() == 'CONFIRMADA'}">
+                <button class="boton-rechazar" type="submit">
+                    Cancelar solicitud o reserva
+                </button>
+            </form>
+        </article>
+    </main>
+
+    <footer th:replace="~{fragments/pie :: pie}"></footer>
+    <script th:src="@{/js/payment-countdown.js}" defer></script>
+</body>
+</html>

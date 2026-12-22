@@ -25,3 +25,12 @@ replay_pid*
 
 # Taget Maven #
 /target/
+
+# carpeta creada por visual
+.vscode
+
+# imagenes
+/uploads/
+
+# evidencias generadas por el testing
+/src/test/evidencias/

@@ -1,179 +1,59 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<html xmlns:th="http://www.thymeleaf.org" lang="es"
+      th:with="esEdicion=${edicion != null and edicion},
+               porHabitaciones=${inmueble != null and inmueble.type.name() == 'HABITACION'}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Publicar inmueble - Nester</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            font-family: Arial, sans-serif;
-            background: #f4f6f8;
-            color: #202830;
-        }
-
-        .barra {
-            display: flex;
-            align-items: center;
-            min-height: 75px;
-            padding: 1rem 2rem;
-            background: white;
-            box-shadow: 0 2px 8px #00000014;
-        }
-
-        .barra h1 {
-            margin: 0;
-            color: #176b5b;
-            font-size: 1.5rem;
-        }
-
-        .barra h1 a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        main {
-            max-width: 760px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-
-        main h1 {
-            margin-bottom: 24px;
-        }
-
-        form {
-            display: grid;
-            gap: 20px;
-            padding: 28px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 16px #00000014;
-        }
-
-        form > label {
-            display: grid;
-            gap: 8px;
-        }
-
-        input:not([type="checkbox"]),
-        select,
-        textarea {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #cbd2d9;
-            border-radius: 6px;
-            font: inherit;
-        }
-
-        textarea {
-            min-height: 120px;
-            resize: vertical;
-        }
-
-        fieldset {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 14px;
-            margin: 0;
-            padding: 16px;
-            border: 1px solid #cbd2d9;
-            border-radius: 6px;
-        }
-
-        fieldset label {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        button {
-            margin-top: 8px;
-            padding: 12px 16px;
-            border: 0;
-            border-radius: 6px;
-            background: #176b5b;
-            color: white;
-            font: inherit;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #105244;
-        }
-
-        .error {
-            padding: 12px;
-            border-radius: 6px;
-            background: #fdeaea;
-            color: #a12626;
-        }
-
-        .back-link {
-            display: inline-block;
-            margin-top: 20px;
-            color: #176b5b;
-        }
-
-        @media (max-width: 480px) {
-            .barra {
-                padding: 1rem;
-            }
-
-            form {
-                padding: 20px;
-            }
-        }
-    </style>
+    <title th:text="${esEdicion} ? 'Editar inmueble - Nester' : 'Publicar inmueble - Nester'">Publicar inmueble - Nester</title>
+    <script th:src="@{/js/habitaciones-publicacion.js}" defer></script>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css">
 </head>
-<body>
-    <header class="barra">
-        <h1><a th:href="@{/}">Nester</a></h1>
-    </header>
+<body class="pagina-formulario pagina-publicar">
+    <header th:replace="~{fragments/cabecera :: cabecera}"></header>
 
     <main>
-        <h1>Publicar inmueble</h1>
+        <h1 th:text="${esEdicion} ? 'Editar inmueble' : 'Publicar inmueble'">Publicar inmueble</h1>
 
         <p class="error" th:if="${error}" th:text="${error}"></p>
 
-        <form th:action="@{/propiedades/nueva}" method="post">
+        <form th:action="${esEdicion and inmueble != null} ? @{/propietario/propiedades/{id}/editar(id=${inmueble.id})} : @{/propiedades/nueva}"
+              method="post"
+              enctype="multipart/form-data">
             <label>
                 Título
-                <input type="text" name="title" required>
+                <input type="text" name="title" th:value="${inmueble != null ? inmueble.title : ''}" required>
             </label>
 
             <label>
                 País
-                <input type="text" name="country" required>
+                <input type="text" name="country" th:value="${inmueble != null ? inmueble.country : ''}" required>
             </label>
 
             <label>
                 Ciudad
-                <input type="text" name="city" required>
+                <input type="text" name="city" th:value="${inmueble != null ? inmueble.city : ''}" required>
             </label>
 
             <label>
                 Código postal
-                <input type="text" name="postalCode" required>
+                <input type="text" name="postalCode" inputmode="numeric" pattern="[0-9]+"
+                       title="Introduce solo números"
+                       th:value="${inmueble != null ? inmueble.postalCode : ''}" required>
             </label>
 
             <label>
                 Dirección
-                <input type="text" name="address" required>
+                <input type="text" name="address" th:value="${inmueble != null ? inmueble.address : ''}" required>
             </label>
 
             <label>
                 Tipo
                 <select name="type" required>
-                    <option value="" disabled selected>Selecciona un tipo</option>
+                    <option value="" disabled th:selected="${inmueble == null}">Selecciona un tipo</option>
                     <option th:each="tipo : ${tipos}"
                             th:value="${tipo}"
+                            th:selected="${inmueble != null and inmueble.type == tipo}"
                             th:text="${tipo}">
                     </option>
                 </select>
@@ -181,22 +61,22 @@
 
             <label>
                 Habitaciones
-                <input type="number" name="bedrooms" min="0" required>
+                <input type="number" name="bedrooms" min="1" th:value="${inmueble != null ? inmueble.bedrooms : ''}" required>
             </label>
 
             <label>
                 Camas
-                <input type="number" name="beds" min="0" required>
+                <input type="number" name="beds" min="1" th:value="${inmueble != null ? inmueble.beds : ''}" required>
             </label>
 
             <label>
                 Baños
-                <input type="number" name="bathrooms" min="0" required>
+                <input type="number" name="bathrooms" min="1" th:value="${inmueble != null ? inmueble.bathrooms : ''}" required>
             </label>
 
             <label>
                 Capacidad de huéspedes
-                <input type="number" name="guestCapacity" min="1" required>
+                <input type="number" name="guestCapacity" min="1" th:value="${inmueble != null ? inmueble.guestCapacity : ''}" required>
             </label>
 
             <fieldset>
@@ -205,29 +85,124 @@
                 <label th:each="complemento : ${complementosDisponibles}">
                     <input type="checkbox"
                            name="complements"
-                           th:value="${complemento}">
-                    <span th:text="${complemento}"></span>
+                           th:value="${complemento.name()}"
+                           th:checked="${inmueble != null and inmueble.complements.contains(complemento)}">
+                    <span th:text="${complemento.displayName}"></span>
                 </label>
             </fieldset>
 
-            <label>
-                Descripción
-                <textarea name="description" maxlength="2000" required></textarea>
+            <fieldset th:if="${esEdicion and inmueble != null and !#lists.isEmpty(inmueble.imagePaths)}">
+                <legend>Imágenes actuales</legend>
+                <p>Marca las imágenes que quieras eliminar. Las demás se conservarán.</p>
+                <div class="galeria-inmueble">
+                    <label th:each="imagePath, iterStat : ${inmueble.imagePaths}">
+                        <img th:src="${imagePath}"
+                             th:alt="|Imagen ${iterStat.count} de ${inmueble.title}|">
+                        <input type="checkbox"
+                               name="imagePathsToRemove"
+                               th:value="${imagePath}">
+                        Eliminar esta imagen
+                    </label>
+                </div>
+            </fieldset>
+
+            <label for="images"
+                   th:text="${esEdicion} ? 'Añadir imágenes (máximo 5 en total; JPG, PNG o WebP; hasta 5 MB cada una)' : 'Imágenes del inmueble (máximo 5; JPG, PNG o WebP; hasta 5 MB cada una)'">
+                Imágenes del inmueble (máximo 5; JPG, PNG o WebP; hasta 5 MB cada una)
             </label>
+            <input id="images"
+                   type="file"
+                   name="images"
+                   accept="image/jpeg,image/png,image/webp"
+                   multiple>
 
             <label>
+                Descripción
+                <textarea name="description"
+                          maxlength="2000"
+                          th:text="${inmueble != null ? inmueble.description : ''}"
+                          required></textarea>
+            </label>
+
+            <label id="precioVivienda" th:hidden="${porHabitaciones}">
                 Precio por noche (€)
                 <input type="number"
                        name="pricePerNight"
                        min="0.01"
                        step="0.01"
-                       required>
+                       th:value="${inmueble != null and !porHabitaciones ? inmueble.pricePerNight : ''}"
+                       th:disabled="${porHabitaciones}"
+                       th:required="${!porHabitaciones}">
             </label>
 
-            <button type="submit">Publicar inmueble</button>
+            <fieldset id="configuracionHabitaciones"
+                      th:hidden="${!porHabitaciones}"
+                      th:disabled="${!porHabitaciones}">
+                <legend>Alquilar habitaciones</legend>
+                <label>
+                    Número de habitaciones ofertadas
+                    <input type="number"
+                           id="numeroHabitaciones"
+                           min="1" step="1" required
+                           aria-describedby="errorNumeroHabitaciones"
+                           th:value="${!#lists.isEmpty(habitaciones) ? #lists.size(habitaciones) : 1}">
+                </label>
+                <p id="errorNumeroHabitaciones" class="error" aria-live="polite" hidden></p>
+                <div id="camposHabitaciones">
+                    <fieldset th:each="habitacion, iterStat : ${habitaciones}">
+                        <legend th:text="|Habitación ${iterStat.count}|">Habitación</legend>
+                        <label>Nombre
+                            <input type="text" name="roomNames" th:value="${habitacion.name}" required>
+                        </label>
+                        <label>Capacidad de huéspedes
+                            <input type="number" name="roomCapacities" min="1" th:value="${habitacion.guestCapacity}" required>
+                        </label>
+                        <label>Precio por noche (€)
+                            <input type="number" name="roomPrices" min="0.01" step="0.01" th:value="${habitacion.pricePerNight}" required>
+                        </label>
+                    </fieldset>
+                </div>
+            </fieldset>
+            <label>
+                Modalidad de reserva
+                <select name="bookingMode" required>
+                    <option value="" disabled selected>
+                        Selecciona una modalidad
+                    </option>
+                    <option th:each="modo : ${modosReserva}"
+                            th:value="${modo}"
+                            th:selected="${inmueble != null and inmueble.bookingMode == modo}"
+                            th:text="${modo.name() == 'DIRECT'
+                                ? 'Solo reserva directa'
+                                : (modo.name() == 'BOTH'
+                                    ? 'Solicitud o reserva directa'
+                                    : 'Solo por solicitud')}">
+                    </option>
+                </select>
+            </label>
+
+            <label>
+                Política de cancelación
+                <select name="politicaCancelacion" required>
+                    <option value="" disabled selected>
+                        Selecciona una política
+                    </option>
+                    <option th:each="politica : ${politicasCancelacion}"
+                            th:value="${politica}"
+                            th:selected="${inmueble != null and inmueble.politicaCancelacion == politica}"
+                            th:text="${politica.displayName}">
+                    </option>
+                </select>
+            </label>
+
+            <button type="submit" th:text="${esEdicion} ? 'Guardar cambios' : 'Publicar inmueble'">Publicar inmueble</button>
         </form>
 
-        <a class="back-link" th:href="@{/lista}">Volver a los inmuebles</a>
+        <a class="back-link" th:href="@{/propietario/propiedades}">
+            Volver a mis propiedades
+        </a>
     </main>
+
+    <footer th:replace="~{fragments/pie :: pie}"></footer>
 </body>
 </html>

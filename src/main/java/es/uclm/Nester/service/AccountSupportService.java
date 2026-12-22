@@ -1,0 +1,91 @@
+package es.uclm.Nester.service;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import org.apache.commons.validator.routines.EmailValidator;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.stereotype.Service;
+
+import es.uclm.Nester.domain.User;
+import es.uclm.Nester.repository.UserRepository;
+import es.uclm.Nester.service.EmailLoginService.PendingLogin;
+
+@Service
+public class AccountSupportService {
+
+    private final EmailLoginService emailLoginService;
+    private final UserRepository users;
+    private final JavaMailSender mailSender;
+    private final String sender;
+    private final String supportAddress;
+
+    public AccountSupportService(EmailLoginService emailLoginService, UserRepository users,
+            JavaMailSender mailSender, @Value("${nester.registration.from}") String sender,
+            @Value("${nester.support.to}") String supportAddress) {
+        this.emailLoginService = emailLoginService;
+        this.users = users;
+        this.mailSender = mailSender;
+        this.sender = sender;
+        this.supportAddress = supportAddress;
+    }
+
+    public Optional<String> findPendingEmail(PendingLogin pending) {
+        if (pending == null || !emailLoginService.isPending(pending)) {
+            return Optional.empty();
+        }
+
+        return users.findById(pending.userId()).map(User::getEmail);
+    }
+
+    public String sendRequest(String accountEmail, String contactEmail, String description, String subject) {
+        if (contactEmail == null || description == null || subject == null) {
+            throw new IllegalArgumentException(
+                    "Rellena el correo de contacto, el asunto y la descripción.");
+        }
+
+        String contact = contactEmail.strip();
+        String details = description.strip();
+        String topic = subject.strip();
+
+        if (contact.isEmpty() || topic.isEmpty() || details.isEmpty()) {
+            throw new IllegalArgumentException("Rellena el correo de contacto, el asunto y la descripción.");
+        }
+
+        if (contact.length() > 254 || !EmailValidator.getInstance().isValid(contact)
+                || contact.indexOf('\r') >= 0 || contact.indexOf('\n') >= 0) {
+            throw new IllegalArgumentException("Introduce un correo de contacto válido.");
+        }
+        if (topic.length() > 120 || topic.indexOf('\r') >= 0 || topic.indexOf('\n') >= 0) {
+            throw new IllegalArgumentException("Escribe el asunto en una sola línea de hasta 120 caracteres.");
+        }
+        if (details.length() > 1000) {
+            throw new IllegalArgumentException("Describe qué ha pasado en un máximo de 1000 caracteres.");
+        }
+
+        String reference = UUID.randomUUID().toString();
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(sender);
+        message.setTo(supportAddress);
+        message.setReplyTo(contact);
+        message.setSubject("Nester | " + topic + " | " + reference);
+        String accountDetails = accountEmail == null ? "" : """
+                Correo asociado a la cuenta
+                %s
+
+                """.formatted(accountEmail);
+        message.setText("""
+                Solicitud de soporte de Nester
+
+                %sCorreo de contacto
+                %s
+
+                Descripción
+                %s
+                """.formatted(accountDetails, contact, details));
+        mailSender.send(message);
+        return reference;
+    }
+}

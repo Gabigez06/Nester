@@ -1,7 +1,9 @@
 package es.uclm.Nester.service;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
+import org.apache.commons.validator.routines.EmailValidator;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -11,6 +13,8 @@ import es.uclm.Nester.repository.UserRepository;
 
 @Service
 public class UserService {
+
+    private static final String EMAIL_REQUIRED = "El email es obligatorio.";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -39,22 +43,14 @@ public class UserService {
         }
 
         if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("El email es obligatorio.");
+            throw new IllegalArgumentException(EMAIL_REQUIRED);
         }
 
         if (phone == null || phone.isBlank()) {
             throw new IllegalArgumentException("El teléfono es obligatorio.");
         }
 
-        // Se recortan los espacios exteriores; la contraseña no se modifica.
-        if (password == null || password.isBlank()) {
-            throw new IllegalArgumentException("La contraseña es obligatoria.");
-        }
-
-        if (password.length() < 8) {
-            throw new IllegalArgumentException(
-                    "La contraseña debe tener al menos 8 caracteres.");
-        }
+        validateNewPassword(password);
 
         if (role == null) {
             throw new IllegalArgumentException("Selecciona un tipo de usuario.");
@@ -62,12 +58,11 @@ public class UserService {
 
         String normalizedName = name.trim();
         String normalizedSurname = surname.trim();
-        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+        String normalizedEmail = normalizeRegistrationEmail(email);
         String normalizedPhone = phone.trim();
 
-        // Comprobación básica del formato del email.
-        if (!normalizedEmail.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
-            throw new IllegalArgumentException("El formato del email no es válido.");
+        if (normalizedName.length() > 255 || normalizedSurname.length() > 255 || normalizedPhone.length() > 255) {
+            throw new IllegalArgumentException("El nombre, los apellidos y el teléfono admiten hasta 255 caracteres.");
         }
 
         // Acepta números con +, espacios, guiones o paréntesis.
@@ -91,9 +86,39 @@ public class UserService {
 
         return userRepository.save(user);
     }
-        public User login(String email, String password) {
+
+    void changePassword(User user, String newPassword) {
+        validateNewPassword(newPassword);
+        user.updatePasswordHash(passwordEncoder.encode(newPassword));
+    }
+
+    private static void validateNewPassword(String password) {
+        if (password == null || password.isBlank()) {
+            throw new IllegalArgumentException("La contraseña es obligatoria.");
+        }
+        if (password.length() < 8) {
+            throw new IllegalArgumentException("La contraseña debe tener al menos 8 caracteres.");
+        }
+        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalArgumentException("La contraseña es demasiado larga.");
+        }
+    }
+
+    static String normalizeRegistrationEmail(String email) {
         if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("El email es obligatorio.");
+            throw new IllegalArgumentException(EMAIL_REQUIRED);
+        }
+
+        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+        if (normalizedEmail.length() > 255 || !EmailValidator.getInstance().isValid(normalizedEmail)) {
+            throw new IllegalArgumentException("El formato del email no es válido.");
+        }
+        return normalizedEmail;
+    }
+
+    public User login(String email, String password) {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException(EMAIL_REQUIRED);
         }
         if (password == null || password.isBlank()) {
             throw new IllegalArgumentException("La contraseña es obligatoria.");

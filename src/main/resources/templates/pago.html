@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Completar pago - Nester</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css">
+</head>
+<body class="pagina-formulario pagina-pago">
+    <header th:replace="~{fragments/cabecera :: cabecera}"></header>
+
+    <main>
+        <div class="pago-encabezado">
+            <p class="pago-etiqueta">RESERVA</p>
+            <h1>Finaliza tu reserva</h1>
+            <p>Revisa los detalles de tu estancia y completa el pago.</p>
+        </div>
+
+        <p class="error pago-mensaje" th:if="${error}" th:text="${error}"></p>
+
+        <p class="error pago-mensaje"
+           th:if="${error == null and pago != null and pago.status.name() == 'FALLIDO'}">
+            No se ha podido completar el pago. Revisa los datos e inténtalo de nuevo.
+        </p>
+
+        <p class="error pago-mensaje" th:if="${plazoPagoVencido}">
+            El plazo para pagar ha vencido. La solicitud se cancelará automáticamente.
+        </p>
+
+        <p class="pago-mensaje pago-estado"
+           th:if="${pago != null and pago.status.name() == 'COMPLETADO' and solicitud.status.name() == 'SOLICITADA'}">
+            Esta solicitud ya está pagada y está pendiente de la decisión del propietario.
+        </p>
+
+        <p class="pago-mensaje pago-estado"
+           th:if="${pago != null and pago.status.name() == 'COMPLETADO' and solicitud.status.name() == 'CONFIRMADA'}">
+            Esta solicitud ya está pagada y la reserva está confirmada.
+        </p>
+
+        <div class="pago-distribucion">
+            <section class="pago-resumen" aria-labelledby="resumen-titulo">
+                <div class="pago-resumen-cabecera">
+                    <p class="pago-etiqueta">RESUMEN DE LA RESERVA</p>
+                    <h2 id="resumen-titulo" th:text="${solicitud.property.title}">Inmueble</h2>
+                </div>
+
+                <dl class="pago-detalles">
+                    <div>
+                        <dt>Entrada</dt>
+                        <dd th:text="${solicitud.checkIn}">Fecha de entrada</dd>
+                    </div>
+                    <div>
+                        <dt>Salida</dt>
+                        <dd th:text="${solicitud.checkOut}">Fecha de salida</dd>
+                    </div>
+                    <div>
+                        <dt>Política de cancelación</dt>
+                        <dd th:text="${solicitud.property.politicaCancelacion.displayName}">
+                            Política de cancelación
+                        </dd>
+                    </div>
+                </dl>
+
+                <p class="pago-cancelacion">La reserva se puede cancelar antes del día de entrada.</p>
+
+                <div class="pago-total">
+                    <span>Total a pagar</span>
+                    <strong th:text="|${solicitud.totalPrice} €|">0 €</strong>
+                </div>
+
+                <div class="pago-vencimiento" th:if="${solicitud.status.name() == 'PENDIENTE_PAGO'}">
+                    <span>Completa el pago antes de</span>
+                    <strong th:text="${fechaLimitePago}">Fecha límite</strong>
+                </div>
+            </section>
+
+            <section class="pago-panel" aria-labelledby="pago-titulo">
+                <div class="pago-panel-cabecera">
+                    <div>
+                        <p class="pago-etiqueta">DETALLES DE PAGO</p>
+                        <h2 id="pago-titulo">Método de pago</h2>
+                    </div>
+                    <span class="pago-metodos-resumen" aria-hidden="true">Tarjeta · PayPal</span>
+                </div>
+
+                <form th:if="${solicitud.status.name() == 'PENDIENTE_PAGO'
+                              and (pago == null or pago.status.name() != 'COMPLETADO')
+                              and !plazoPagoVencido}"
+                      th:action="@{/pagos/{requestId}(requestId=${solicitud.id})}"
+                      method="post" th:object="${form}" class="pago-formulario">
+                    <label class="pago-campo" for="method">
+                        <span>Selecciona cómo quieres pagar</span>
+                        <select id="method" th:field="*{method}" required data-payment-method>
+                            <option value="" disabled>Selecciona un método</option>
+                            <option th:each="metodo : ${metodosPago}"
+                                    th:value="${metodo.name()}"
+                                    th:text="${metodo.name() == 'TARJETA_CREDITO' ? 'Tarjeta de crédito' : (metodo.name() == 'TARJETA_DEBITO' ? 'Tarjeta de débito' : 'PayPal')}">
+                                Método de pago
+                            </option>
+                        </select>
+                    </label>
+
+                    <div class="pago-campos-tarjeta" data-method-fields="card" style="display: none">
+                        <label class="pago-campo" for="cardholder">
+                            <span>Nombre del titular</span>
+                            <input id="cardholder" th:field="*{cardholder}" type="text"
+                                   maxlength="80" autocomplete="cc-name" placeholder="Nombre como aparece en la tarjeta" disabled>
+                        </label>
+
+                        <label class="pago-campo" for="cardNumber">
+                            <span>Número de tarjeta</span>
+                            <input id="cardNumber" th:field="*{cardNumber}" type="text"
+                                   inputmode="numeric" pattern="[0-9]{4}( [0-9]{4}){3}" maxlength="19"
+                                   autocomplete="cc-number" placeholder="0000 0000 0000 0000" disabled>
+                        </label>
+
+                        <div class="pago-fila-campos">
+                            <label class="pago-campo" for="cardExpiry">
+                                <span>Fecha de caducidad</span>
+                                <input id="cardExpiry" th:field="*{cardExpiry}" type="text"
+                                       inputmode="numeric" placeholder="MM/AA"
+                                       maxlength="5" autocomplete="cc-exp" disabled>
+                            </label>
+
+                            <label class="pago-campo" for="cardSecurityCode">
+                                <span>CVV</span>
+                                <input id="cardSecurityCode" th:field="*{cardSecurityCode}" type="text"
+                                       inputmode="numeric" pattern="[0-9]{3}" maxlength="3"
+                                       autocomplete="cc-csc" placeholder="123" disabled>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="pago-campos-paypal" data-method-fields="paypal" style="display: none">
+                        <label class="pago-campo" for="paypalEmail">
+                            <span>Correo electrónico de PayPal</span>
+                            <input id="paypalEmail" th:field="*{paypalEmail}" type="email"
+                                   autocomplete="email" placeholder="nombre@correo.com" disabled>
+                        </label>
+                    </div>
+
+                    <button class="pago-boton" type="submit">Pagar</button>
+                    <p class="pago-nota">Al continuar, aceptas las condiciones de la reserva.</p>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/pie :: pie}"></footer>
+    <script th:src="@{/js/payment-method-fields.js}" defer></script>
+</body>
+</html>

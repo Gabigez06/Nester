@@ -428,14 +428,6 @@ public class RentalRequestService {
             userNotificationService.notifyTenantOfRefund(savedRequest, refundAmount);
         }
 
-        RentalRequest savedRequest = rentalRequestRepository.save(request);
-        userNotificationService.notifyOwnerOfCancellation(savedRequest);
-        if (refundedPayment != null) {
-            userNotificationService.notifyTenantOfRefund(
-                    savedRequest,
-                    refundedPayment.getAmount());
-        }
-
         return savedRequest;
     }
 

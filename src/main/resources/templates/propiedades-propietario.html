@@ -17,9 +17,9 @@
         </p>
 
         <p class="error" th:if="${error}" th:text="${error}"></p>
-        <p th:if="${mensaje}" th:text="${mensaje}"></p>
+        <p class="mensaje-exito" th:if="${mensaje}" th:text="${mensaje}"></p>
 
-        <p>
+        <p class="acciones-propiedades">
             <a class="boton" th:href="@{/propiedades/nueva}">
                 Publicar una propiedad
             </a>

@@ -22,6 +22,10 @@ import es.uclm.Nester.service.AuthenticatedUserService;
 @Controller
 public class RentalRequestController {
 
+    private static final String LOGIN_REDIRECT = "redirect:/login";
+    private static final String HOME_REDIRECT = "redirect:/";
+    private static final String ERROR_ATTRIBUTE = "error";
+
     private final RentalRequestService rentalRequestService;
     private final AuthenticatedUserService authenticatedUserService;
 
@@ -49,16 +53,16 @@ public class RentalRequestController {
 
         User tenant = authenticatedUserService.findUser(session).orElse(null);
         if (tenant == null) {
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
 
         if (tenant.getRole() != UserRole.INQUILINO) {
-            return "redirect:/";
+            return HOME_REDIRECT;
         }
 
         String destino = "lista".equals(origen)
                 ? "redirect:/lista"
-                : "redirect:/";
+                : HOME_REDIRECT;
 
         try {
             RentalRequest request = rentalRequestService.requestRental(
@@ -76,7 +80,7 @@ public class RentalRequestController {
                     "Solicitud de alquiler enviada al propietario.");
         } catch (IllegalArgumentException exception) {
             redirectAttributes.addFlashAttribute(
-                    "error",
+                    ERROR_ATTRIBUTE,
                     exception.getMessage());
         }
 
@@ -99,11 +103,11 @@ public class RentalRequestController {
 
         User tenant = authenticatedUserService.findUser(session).orElse(null);
         if (tenant == null) {
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
 
         if (tenant.getRole() != UserRole.INQUILINO) {
-            return "redirect:/";
+            return HOME_REDIRECT;
         }
 
         try {
@@ -118,9 +122,9 @@ public class RentalRequestController {
             return "redirect:/pagos/" + reservation.getId();
         } catch (IllegalArgumentException exception) {
             redirectAttributes.addFlashAttribute(
-                    "error",
+                    ERROR_ATTRIBUTE,
                     exception.getMessage());
-            return "redirect:/";
+            return HOME_REDIRECT;
         }
     }
 
@@ -128,11 +132,11 @@ public class RentalRequestController {
 public String showReservations(HttpSession session, Model model) {
     User tenant = authenticatedUserService.findUser(session).orElse(null);
     if (tenant == null) {
-        return "redirect:/login";
+        return LOGIN_REDIRECT;
     }
 
     if (tenant.getRole() != UserRole.INQUILINO) {
-        return "redirect:/";
+        return HOME_REDIRECT;
     }
 
     var reservas = rentalRequestService.getUpcomingReservationsForTenant(tenant);
@@ -151,11 +155,11 @@ public String cancelReservation(
         RedirectAttributes redirectAttributes) {
     User tenant = authenticatedUserService.findUser(session).orElse(null);
     if (tenant == null) {
-        return "redirect:/login";
+        return LOGIN_REDIRECT;
     }
 
     if (tenant.getRole() != UserRole.INQUILINO) {
-        return "redirect:/";
+        return HOME_REDIRECT;
     }
 
     try {
@@ -165,7 +169,7 @@ public String cancelReservation(
                 "Reserva cancelada. Si estaba pagada, se ha registrado el reembolso simulado.");
     } catch (IllegalArgumentException exception) {
         redirectAttributes.addFlashAttribute(
-                "error",
+                ERROR_ATTRIBUTE,
                 exception.getMessage());
     }
 

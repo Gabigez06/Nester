@@ -49,6 +49,11 @@ Sprint 3: inicia el 21/12  - Mantenimiento y finalización del proyecto
 - Añadimos funcionalidad para que las propiedades registradas por los propietarios sean visibles para todos en el Home de la web.
 - En el home se podrá hacer click en una propiedad para poder ver sus detalles y te dará la opción de reservar.
 - Añadimos funcionalidad de búsqueda de alojamiento por destino y tipo de inmueble en el Home.
+- Añadimos filtros avanzados de búsqueda: reserva inmediata, comodidades y política de cancelación.
+- Añadimos la opción de ofertar viviendas completas o habitaciones individuales.
+- Añadimos la política de cancelación al modelo de inmueble (`NO_REEMBOLSABLE`, `REEMBOLSABLE`, `REEMBOLSABLE_90_PER`).
+- Añadimos la modalidad de reserva directa o por solicitud (`BookingMode.DIRECT`, `REQUEST`, `BOTH`).
+- Añadimos funcionalidad de lista de deseos para usuarios registrados (solo inquilinos).
 - Añadimos funcionalidad de alquilar una propiedad.
 - añadimos sistema de notificaciones.
 - añadimos botón de cerrar sesión.
@@ -62,11 +67,12 @@ Sprint 3: inicia el 21/12  - Mantenimiento y finalización del proyecto
 - Ampliamos la publicación de inmuebles con nuevos complementos e imágenes. Los inquilinos pueden consultar las imágenes en el inicio, el catálogo y su lista de deseos, y los propietarios en su panel.
 - Permitimos ampliar las imágenes de las propiedades para verlas completas, conservando sus proporciones, desde el inicio, el catálogo, la lista de deseos y el panel del propietario.
 - Corregimos la reserva directa: el botón tiene el estilo disponible, las solicitudes sin fechas muestran un error controlado y el flujo válido lleva al pago.
-- Corregimos la reserva directa: el botón tiene el estilo disponible, las solicitudes sin fechas muestran un error controlado y el flujo válido lleva al pago.
 - Desde la lista de deseos, los inquilinos pueden consultar las opciones de alquiler y seguir el flujo de fechas, huéspedes y reserva disponible en el inicio.
 - Ampliamos la búsqueda del catálogo con fechas de entrada/salida, rango de precio y número de huéspedes, excluyendo los inmuebles con solicitudes activas que se solapen con esas fechas y manteniendo los filtros existentes (destino, tipo, modalidad, política y comodidades) accesibles sin iniciar sesión.
 - Invertimos el flujo de reserva para cobrar al enviar la solicitud: el inquilino paga antes de la decisión del propietario, se permite reintentar el pago sin duplicar la solicitud, la aprobación confirma sin segundo cobro y el rechazo o la cancelación de una reserva pagada devuelven el importe una sola vez.
 - Aplicamos la política de cancelación anunciada en el pago y en los reembolsos parciales o totales.
+- Restringimos la lista de deseos al rol de inquilino, de modo que un propietario no la ve ni puede acceder a ella (#92).
+- Corregimos varios bugs en reservas, notificaciones, botones y presentación, y unificamos la rama de pulido con `desarrollo` (PR #98).
 
 # Base tecnológica
 

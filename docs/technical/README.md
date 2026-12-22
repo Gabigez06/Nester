@@ -172,6 +172,41 @@ Reglas aplicadas en `PropertyService.buscarAlojamiento`:
 
 En `home.html`, las fechas y los huéspedes se muestran en la barra principal y el rango de precio dentro de «Filtros avanzados». El bloque de filtros avanzados se abre automáticamente cuando hay algún filtro avanzado activo y todos los valores se conservan tras enviar el formulario. La búsqueda sigue siendo accesible sin iniciar sesión.
 
+## Búsqueda básica de alojamiento (Issue #37)
+
+`GET /` admite los parámetros opcionales `destino` y `type`. El filtro por `destino` se aplica sobre `city`, `country` y `title`, sin distinguir mayúsculas y con coincidencia parcial. Si un parámetro no se informa o está vacío, no se aplica. Si ambos faltan, se devuelven todos los inmuebles publicados. La búsqueda es accesible sin iniciar sesión.
+
+## Filtros avanzados de búsqueda (Issue #38)
+
+En la misma página, el panel «Filtros avanzados» añade `bookingMode`, `politicaCancelacion` y `complements`. El filtro de comodidades aplica intersección: solo devuelve inmuebles que tienen todas las comodidades seleccionadas. El filtro de `bookingMode = DIRECT` incluye `{DIRECT, BOTH}`; `REQUEST` incluye `{REQUEST, BOTH}`; si no se informa, se aceptan todos los modos.
+
+`Property` incorpora el enum `PoliticaCancelacion` (`NO_REEMBOLSABLE`, `REEMBOLSABLE`, `REEMBOLSABLE_90_PER`) y el campo `politicaCancelacion` en la tabla `properties`. `publicar.html` incluye un selector de política de cancelación y `PropertyController.publicar` lo recibe y persiste.
+
+## Lista de deseos (Issues #40, #49 y #92)
+
+La entidad `Wishlist` se guarda en la tabla `wishlists` (1-a-1 con `User` y tabla intermedia `wishlist_properties`). Cada usuario tiene como máximo una lista, que se crea de forma perezosa la primera vez que la necesita.
+
+Solo los usuarios con rol `INQUILINO` disponen de lista de deseos. `WishlistService` rechaza cualquier rol distinto con `IllegalArgumentException` (`requireInquilino`); `WishlistController` redirige a `/` si el rol no es `INQUILINO`; y las vistas (`cabecera.html`, `home.html`, `lista.html`) usan `esInquilino` para mostrar el enlace y los botones.
+
+Rutas:
+
+- `GET /lista-deseos`: muestra la lista del inquilino logueado.
+- `POST /lista-deseos/{propertyId}/agregar` y `POST /lista-deseos/{propertyId}/quitar`: aceptan `origen` opcional (`deseos`, `lista`, otro o ausente) y redirigen a `/lista-deseos`, `/lista` o `/` respectivamente.
+
+`Property` implementa `equals`/`hashCode` por `id` para que `Set<Property>` funcione con JPA.
+
+## Habitaciones y reserva directa (Issues #33 y #35)
+
+La entidad `PropertyRoom` pertenece a una `Property` y define nombre, capacidad y precio por noche. La publicación en `publicar.html` permite ofertar habitaciones individuales además de la vivienda completa. Las solicitudes y reservas pueden asociarse a una habitación o a la vivienda completa.
+
+`Property.BookingMode` (`DIRECT`, `REQUEST`, `BOTH`) determina el flujo de reserva:
+
+- `DIRECT`: reserva directa con pago en `POST /alquileres/reservar`.
+- `REQUEST`: solicitud con aprobación del propietario en `POST /alquileres/solicitar`.
+- `BOTH`: el inquilino elige entre solicitud y reserva directa.
+
+Los conflictos de fechas se comprueban por habitación cuando se reserva una habitación concreta, y por vivienda completa cuando se reserva la vivienda completa.
+
 ## Gestión y navegación de propiedades
 
 - `GET /` muestra el catálogo público y los filtros. La ruta `/lista` y su plantilla se retiraron.
@@ -311,7 +346,6 @@ Las imágenes de portada y de galería se pueden abrir en un visor compartido de
 - Imágenes locales en `uploads/properties`, excluidas de Git.
 - Pasarela de pago simulada con datos ficticios; no se almacenan tarjetas ni credenciales reales.
 - La clave HMAC del código de inicio de sesión reside en memoria del proceso.
-Las imágenes de portada y de galería se pueden abrir en un visor compartido desde el inicio, el catálogo, la lista de deseos y el panel del propietario. El visor conserva las proporciones de la imagen para mostrarla completa y se puede cerrar con el botón, con `Esc` o haciendo clic fuera de ella.
 
 ## Corrección de la reserva directa (Issue #140)
 
@@ -326,3 +360,16 @@ El controlador acepta fechas ausentes para que `RentalRequestService` pueda vali
 Las tarjetas de la lista de deseos ofrecen las opciones de alquiler según el modo de reserva del inmueble. El inquilino puede elegir vivienda completa o habitación, seleccionar fechas y huéspedes y consultar el precio, igual que desde el inicio. Se conserva la opción de quitar el inmueble de la lista.
 
 Los formularios indican el origen `deseos`. Las solicitudes y los errores vuelven a la lista de deseos; una reserva directa válida continúa a la página de pago. Se mantienen las restricciones de acceso para inquilinos.
+
+## Pulido de detalles y corrección de bugs (Issue #85 / PR #98)
+
+Conjunto de correcciones aplicadas en la rama `caracteristica/85-pulir-detalles` y fusionadas con `desarrollo` en la PR #98, con conflictos resueltos manualmente:
+
+- **Reserva directa con habitación (#2.1).** `RentalRequestController.reserveImmediately` recibe `roomId` y `RentalRequestService.reserveImmediately` lo usa para capacidad, precio y comprobación de conflictos por habitación.
+- **Reserva directa en `/lista` (#2.2, #2.3).** La lista muestra el botón correcto según `bookingMode` (`DIRECT` / `REQUEST` / `BOTH`) y permite la reserva directa cuando corresponde. El texto de `BOTH` es coherente con `home.html`.
+- **Solicitudes visibles y cancelables (#2.5, #2.6).** `getUpcomingReservationsForTenant` incluye `SOLICITADA` además de `PENDIENTE_PAGO` y `CONFIRMADA`. `cancelRental` permite cancelar también solicitudes `SOLICITADA`. `RentalRequest.cancelBeforePayment()` acepta `SOLICITADA` y `PENDIENTE_PAGO`.
+- **Notificación al propietario (#2.7).** `PaymentService.pay` notifica al propietario cuando el pago se completa. Se evita la doble notificación que aparecía por llamar a la vez a `notifyOfConfirmation` y `notifyOwnerOfConfirmedReservation`.
+- **Conflictos por habitación (#2.8).** `hasConflictingRequest` filtra por `roomId` en ambos flujos (solicitud y reserva directa).
+- **Redirección tras reserva directa (#2.9).** Si la reserva queda pendiente de pago, se redirige a `/pagos/{id}`.
+- **Presentación (#2.4).** `publicar.html` usa el fragmento común de cabecera en lugar de una cabecera inline. `lista.html` se convierte a tarjetas desplegables con los mismos estilos que la portada. `mis-reservas.html` se limpia de estados `APROBADA` deprecated.
+- **Estilos.** `styles.css` combina las reglas nuevas (tarjetas de lista, tarjetas de mis reservas, botón de reserva directa habilitado) con las de filtros y wishlist; se eliminan duplicados.

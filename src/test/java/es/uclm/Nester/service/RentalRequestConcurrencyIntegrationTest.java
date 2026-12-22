@@ -19,9 +19,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import es.uclm.Nester.domain.Payment;
 import es.uclm.Nester.domain.Property;
 import es.uclm.Nester.domain.RentalRequest;
 import es.uclm.Nester.domain.User;
+import es.uclm.Nester.repository.PaymentRepository;
 import es.uclm.Nester.repository.PropertyRepository;
 import es.uclm.Nester.repository.RentalRequestRepository;
 import es.uclm.Nester.repository.UserRepository;
@@ -45,6 +47,9 @@ class RentalRequestConcurrencyIntegrationTest {
     private RentalRequestRepository rentalRequestRepository;
 
     @Autowired
+    private PaymentRepository paymentRepository;
+
+    @Autowired
     private PlatformTransactionManager transactionManager;
 
     @MockitoBean
@@ -65,10 +70,10 @@ class RentalRequestConcurrencyIntegrationTest {
         assertThat(first.getRoom().getId()).isNotEqualTo(second.getRoom().getId());
         assertThat(rentalRequestRepository.findById(first.getId()))
                 .get().extracting(RentalRequest::getStatus)
-                .isEqualTo(RentalRequest.Status.SOLICITADA);
+                .isEqualTo(RentalRequest.Status.PENDIENTE_PAGO);
         assertThat(rentalRequestRepository.findById(second.getId()))
                 .get().extracting(RentalRequest::getStatus)
-                .isEqualTo(RentalRequest.Status.SOLICITADA);
+                .isEqualTo(RentalRequest.Status.PENDIENTE_PAGO);
     }
 
     @Test
@@ -76,9 +81,9 @@ class RentalRequestConcurrencyIntegrationTest {
         Fixture fixture = createFixture(false);
         LocalDate checkIn = LocalDate.now().plusDays(10);
         LocalDate checkOut = checkIn.plusDays(3);
-        Long firstRequestId = createRequest(fixture, fixture.tenant(), checkIn, checkOut);
+        Long firstRequestId = createPaidRequest(fixture, fixture.tenant(), checkIn, checkOut);
         User secondTenant = createTenant();
-        Long secondRequestId = createRequest(fixture, secondTenant, checkIn.plusDays(1), checkOut.plusDays(1));
+        Long secondRequestId = createPaidRequest(fixture, secondTenant, checkIn.plusDays(1), checkOut.plusDays(1));
 
         CountDownLatch ready = new CountDownLatch(2);
         CountDownLatch start = new CountDownLatch(1);
@@ -98,16 +103,11 @@ class RentalRequestConcurrencyIntegrationTest {
             executor.shutdownNow();
         }
 
-        assertThat(rentalRequestRepository.findById(firstRequestId))
-                .get().extracting(RentalRequest::getStatus)
-                .isIn(RentalRequest.Status.SOLICITADA, RentalRequest.Status.PENDIENTE_PAGO);
-        assertThat(rentalRequestRepository.findById(secondRequestId))
-                .get().extracting(RentalRequest::getStatus)
-                .isIn(RentalRequest.Status.SOLICITADA, RentalRequest.Status.PENDIENTE_PAGO);
         assertThat(java.util.stream.Stream.of(firstRequestId, secondRequestId)
-                .map(id -> rentalRequestRepository.findById(id).orElseThrow().getStatus())
-                .filter(status -> status == RentalRequest.Status.PENDIENTE_PAGO)
-                .count()).isEqualTo(1);
+                .map(id -> rentalRequestRepository.findById(id).orElseThrow().getStatus()))
+                .containsExactlyInAnyOrder(
+                        RentalRequest.Status.CONFIRMADA,
+                        RentalRequest.Status.SOLICITADA);
     }
 
     private boolean approveAfterGate(
@@ -160,7 +160,7 @@ class RentalRequestConcurrencyIntegrationTest {
         });
     }
 
-    private Long createRequest(
+    private Long createPaidRequest(
             Fixture fixture,
             User tenant,
             LocalDate checkIn,
@@ -168,8 +168,14 @@ class RentalRequestConcurrencyIntegrationTest {
         return new TransactionTemplate(transactionManager).execute(status -> {
             Property property = propertyRepository.findById(fixture.propertyId()).orElseThrow();
             RentalRequest request = new RentalRequest(
-                    property, tenant, checkIn, checkOut, 1, new BigDecimal("100.00"));
-            return rentalRequestRepository.save(request).getId();
+                    property, tenant, checkIn, checkOut, 1, new BigDecimal("100.00"), true);
+            request.startPaymentPeriod();
+            RentalRequest saved = rentalRequestRepository.save(request);
+            Payment payment = new Payment(saved, Payment.Method.PAYPAL);
+            payment.complete();
+            paymentRepository.save(payment);
+            saved.markPaidPendingDecision();
+            return rentalRequestRepository.save(saved).getId();
         });
     }
 

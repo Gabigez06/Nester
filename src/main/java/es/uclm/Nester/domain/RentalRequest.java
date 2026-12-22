@@ -84,6 +84,9 @@ public class RentalRequest {
     @Column(name = "payment_deadline")
     private LocalDateTime paymentDeadline;
 
+    @Column(name = "requires_approval", nullable = false)
+    private boolean requiresApproval;
+
     protected RentalRequest() {
     }
 
@@ -105,6 +108,37 @@ public class RentalRequest {
             LocalDate checkOut,
             int guests,
             BigDecimal totalPrice) {
+        this(
+                property,
+                room,
+                tenant,
+                checkIn,
+                checkOut,
+                guests,
+                totalPrice,
+                property == null || property.getBookingMode() != Property.BookingMode.DIRECT);
+    }
+
+    public RentalRequest(
+            Property property,
+            User tenant,
+            LocalDate checkIn,
+            LocalDate checkOut,
+            int guests,
+            BigDecimal totalPrice,
+            boolean requiresApproval) {
+        this(property, null, tenant, checkIn, checkOut, guests, totalPrice, requiresApproval);
+    }
+
+    public RentalRequest(
+            Property property,
+            PropertyRoom room,
+            User tenant,
+            LocalDate checkIn,
+            LocalDate checkOut,
+            int guests,
+            BigDecimal totalPrice,
+            boolean requiresApproval) {
         this.property = property;
         this.room = room;
         this.tenant = tenant;
@@ -114,6 +148,7 @@ public class RentalRequest {
         this.totalPrice = totalPrice;
         this.status = Status.SOLICITADA;
         this.requestedAt = LocalDateTime.now();
+        this.requiresApproval = requiresApproval;
     }
 
     public Long getId() {
@@ -160,6 +195,10 @@ public class RentalRequest {
         return paymentDeadline;
     }
 
+    public boolean isRequiresApproval() {
+        return requiresApproval;
+    }
+
     @Deprecated
     public void setStatus(Status status) {
         this.status = status;
@@ -171,11 +210,22 @@ public class RentalRequest {
         this.status = Status.PENDIENTE_PAGO;
     }
 
+    public void markPaidPendingDecision() {
+        requireStatus(Status.PENDIENTE_PAGO);
+        this.paymentDeadline = null;
+        this.status = Status.SOLICITADA;
+    }
+
     public void confirm() {
         if (status != Status.PENDIENTE_PAGO) {
             throw new IllegalStateException(
-                    "Solo se puede confirmar una solicitud aprobada y pendiente de pago.");
+                    "Solo se puede confirmar una solicitud pendiente de pago.");
         }
+        this.status = Status.CONFIRMADA;
+    }
+
+    public void confirmAfterApproval() {
+        requireStatus(Status.SOLICITADA);
         this.status = Status.CONFIRMADA;
     }
 
@@ -185,11 +235,12 @@ public class RentalRequest {
     }
 
     public void cancelBeforePayment() {
-        if (status != Status.PENDIENTE_PAGO
-                && status != Status.SOLICITADA) {
-            throw new IllegalStateException(
-                    "Solo se pueden cancelar solicitudes pendientes o reservas pendientes de pago.");
-        }
+        requireStatus(Status.PENDIENTE_PAGO);
+        this.status = Status.CANCELADA;
+    }
+
+    public void cancelPaidPendingDecision() {
+        requireStatus(Status.SOLICITADA);
         this.status = Status.CANCELADA;
     }
 

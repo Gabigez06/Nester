@@ -100,7 +100,6 @@ class PaymentServiceIntegrationTest {
         Reservation reservation = createReservation(Property.BookingMode.REQUEST);
 
         Payment failedPayment = pay(reservation, "rechazado@nester.test");
-
         assertEquals(Payment.Status.FALLIDO, failedPayment.getStatus());
         assertEquals(
                 RentalRequest.Status.PENDIENTE_PAGO,
@@ -110,7 +109,6 @@ class PaymentServiceIntegrationTest {
         assertEquals(1L, rentalRequestRepository.count());
 
         Payment retriedPayment = pay(reservation, "aprobado@nester.test");
-
         assertEquals(failedPayment.getId(), retriedPayment.getId());
         assertEquals(Payment.Status.COMPLETADO, retriedPayment.getStatus());
         assertEquals(1L, rentalRequestRepository.count());

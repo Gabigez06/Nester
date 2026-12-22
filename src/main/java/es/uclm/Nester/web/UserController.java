@@ -66,11 +66,12 @@ public class UserController {
 
     @PostMapping("/registro")
     public String requestRegistration(@RequestParam String email, RedirectAttributes redirectAttributes) {
+        boolean invalidEmail = false;
         try {
             registrationService.requestConfirmation(email);
         } catch (IllegalArgumentException exception) {
             redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE, exception.getMessage());
-            return REGISTRATION_REDIRECT;
+            invalidEmail = true;
         } catch (MailException exception) {
             LOGGER.warn("No se pudo enviar un correo de confirmación de registro.");
         } catch (DataIntegrityViolationException exception) {
@@ -78,10 +79,12 @@ public class UserController {
             LOGGER.debug("Se produjo un conflicto al guardar una solicitud de registro.");
         }
 
-        redirectAttributes.addFlashAttribute(EMAIL_ATTRIBUTE, email);
-        redirectAttributes.addFlashAttribute(MESSAGE_ATTRIBUTE,
-                "Si se puede registrar esta dirección, recibirás un enlace. "
-                        + "Si ya lo solicitaste, espera un minuto antes de reenviarlo.");
+        if (!invalidEmail) {
+            redirectAttributes.addFlashAttribute(EMAIL_ATTRIBUTE, email);
+            redirectAttributes.addFlashAttribute(MESSAGE_ATTRIBUTE,
+                    "Si se puede registrar esta dirección, recibirás un enlace. "
+                            + "Si ya lo solicitaste, espera un minuto antes de reenviarlo.");
+        }
         return REGISTRATION_REDIRECT;
     }
 

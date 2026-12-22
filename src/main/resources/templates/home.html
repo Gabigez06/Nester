@@ -119,6 +119,10 @@
             <details class="tarjeta-inmueble"
                      th:each="inmueble : ${inmuebles}">
                 <summary>
+                    <img class="imagen-portada"
+                         th:if="${!#lists.isEmpty(inmueble.imagePaths)}"
+                         th:src="${inmueble.imagePaths[0]}"
+                         th:alt="|Imagen principal de ${inmueble.title}|">
                     <div class="resumen-cabecera">
                         <div>
                             <h3 th:text="${inmueble.title}">Título del inmueble</h3>
@@ -144,6 +148,14 @@
                         <span th:text="${inmueble.type}">PISO</span>
                     </div>
                 </summary>
+
+                <div class="galeria-inmueble"
+                     th:if="${!#lists.isEmpty(inmueble.imagePaths)}">
+                    <img th:each="imagePath, iterStat : ${inmueble.imagePaths}"
+                         th:src="${imagePath}"
+                         th:alt="|Imagen ${iterStat.count} de ${inmueble.title}|"
+                         loading="lazy">
+                </div>
 
                 <div class="detalles-inmueble">
                     <p>

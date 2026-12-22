@@ -29,6 +29,10 @@
         <section class="inmuebles" th:unless="${#sets.isEmpty(inmuebles)}">
             <details class="tarjeta-inmueble" th:each="inmueble : ${inmuebles}">
                 <summary>
+                    <img class="imagen-portada"
+                         th:if="${!#lists.isEmpty(inmueble.imagePaths)}"
+                         th:src="${inmueble.imagePaths[0]}"
+                         th:alt="|Imagen principal de ${inmueble.title}|">
                     <div class="resumen-cabecera">
                         <div>
                             <h3 th:text="${inmueble.title}">Título</h3>
@@ -43,6 +47,13 @@
                         </p>
                     </div>
                 </summary>
+                <div class="galeria-inmueble"
+                     th:if="${!#lists.isEmpty(inmueble.imagePaths)}">
+                    <img th:each="imagePath, iterStat : ${inmueble.imagePaths}"
+                         th:src="${imagePath}"
+                         th:alt="|Imagen ${iterStat.count} de ${inmueble.title}|"
+                         loading="lazy">
+                </div>
 
                 <div class="detalles-inmueble">
                     <p>

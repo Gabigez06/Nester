@@ -16,7 +16,9 @@
 
         <p class="error" th:if="${error}" th:text="${error}"></p>
 
-        <form th:action="@{/propiedades/nueva}" method="post">
+        <form th:action="@{/propiedades/nueva}"
+              method="post"
+              enctype="multipart/form-data">
             <label>
                 Título
                 <input type="text" name="title" required>
@@ -83,6 +85,15 @@
                     <span th:text="${complemento.displayName}"></span>
                 </label>
             </fieldset>
+
+            <label for="images">
+                Imágenes del inmueble (máximo 5; JPG, PNG o WebP; hasta 5 MB cada una)
+            </label>
+            <input id="images"
+                   type="file"
+                   name="images"
+                   accept="image/jpeg,image/png,image/webp"
+                   multiple>
 
             <label>
                 Descripción

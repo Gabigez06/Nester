@@ -12,24 +12,29 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.multipart.MultipartFile;
 
 import es.uclm.Nester.domain.Property;
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.User.UserRole;
 import es.uclm.Nester.service.PropertyService;
 import es.uclm.Nester.service.AuthenticatedUserService;
+import es.uclm.Nester.service.PropertyImageStorageService;
 
 @Controller
 public class PropertyController {
 
     private final PropertyService propertyService;
     private final AuthenticatedUserService authenticatedUserService;
+    private final PropertyImageStorageService propertyImageStorageService;
 
     public PropertyController(
             PropertyService propertyService,
-            AuthenticatedUserService authenticatedUserService) {
+            AuthenticatedUserService authenticatedUserService,
+            PropertyImageStorageService propertyImageStorageService) {
         this.propertyService = propertyService;
         this.authenticatedUserService = authenticatedUserService;
+        this.propertyImageStorageService = propertyImageStorageService;
     }
 
     @GetMapping("/propietario/propiedades")
@@ -88,6 +93,7 @@ public class PropertyController {
             @RequestParam int guestCapacity,
             @RequestParam(required = false)
                     Set<Property.Complement> complements,
+            @RequestParam(required = false) List<MultipartFile> images,
             @RequestParam String description,
             @RequestParam BigDecimal pricePerNight,
             @RequestParam(required = false) List<String> roomNames,
@@ -106,6 +112,8 @@ public class PropertyController {
         if (usuario.getRole() != UserRole.PROPIETARIO) {
             return "redirect:/";
         }
+
+        List<String> storedImagePaths = List.of();
 
         try {
             boolean noRooms = roomNames == null
@@ -148,9 +156,16 @@ public class PropertyController {
                 }
             }
 
+            storedImagePaths = propertyImageStorageService.storeImages(images);
+
+            for (String imagePath : storedImagePaths) {
+                property.addImagePath(imagePath);
+            }
+
             propertyService.publish(property);
             return "redirect:/lista";
         } catch (IllegalArgumentException exception) {
+            propertyImageStorageService.deleteImages(storedImagePaths);
             redirectAttributes.addFlashAttribute(
                     "error",
                     exception.getMessage());

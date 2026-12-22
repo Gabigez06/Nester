@@ -22,10 +22,12 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.OrderColumn;
 
 @Entity
 @Table(name = "properties")
 public class Property {
+    public static final int MAX_IMAGES = 5;
 
     public enum PropertyType {
         PISO,
@@ -118,6 +120,15 @@ public class Property {
     @Enumerated(EnumType.STRING)
     @Column(name = "complement")
     private Set<Complement> complements = new LinkedHashSet<>();
+
+    @ElementCollection
+    @CollectionTable(
+            name = "property_images",
+            joinColumns = @JoinColumn(name = "property_id")
+    )
+    @OrderColumn(name = "image_order")
+    @Column(name = "image_path", nullable = false, length = 512)
+    private List<String> imagePaths = new ArrayList<>();
 
     @Column(nullable = false, length = 2000)
     private String description;
@@ -316,6 +327,22 @@ public class Property {
 
     public Set<Complement> getComplements() {
         return Collections.unmodifiableSet(complements);
+    }
+
+    public List<String> getImagePaths() {
+        return Collections.unmodifiableList(imagePaths);
+    }
+
+    public void addImagePath(String imagePath) {
+        if (imagePath == null || imagePath.isBlank()) {
+            throw new IllegalArgumentException("La ruta de la imagen es obligatoria.");
+        }
+        if (imagePaths.size() >= MAX_IMAGES) {
+            throw new IllegalArgumentException(
+                    "Un inmueble puede tener como máximo 5 imágenes.");
+        }
+
+        imagePaths.add(imagePath.trim());
     }
 
     public String getDescription() {

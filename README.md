@@ -121,9 +121,15 @@ Nester muestra el mismo mensaje al solicitar el enlace, tanto si el correo tiene
 
 El correo de soporte se configura con la variable `NESTER_SUPPORT_EMAIL`. El envío crea una solicitud de revisión. Recuperar el acceso requiere que soporte compruebe la identidad por un medio previamente verificado.
 
+## Seguridad actual
+
+`SecurityConfig` permite explícitamente las rutas públicas de inicio, registro, recuperación, recursos estáticos y detalle de notificaciones, además de la consola H2. Las rutas de propietario (`/propiedades/nueva`, `/propietario/**`) y de inquilino (`/alquileres/**`, `/inquilino/**`, `/lista-deseos/**`) requieren su rol correspondiente. Pagos, notificaciones y cierre de sesión requieren autenticación; las demás rutas también requieren autenticación (`anyRequest().authenticated()`).
+
+Los controladores y servicios realizan comprobaciones adicionales de usuario y rol en los flujos que gestionan.
+
 ## Pruebas automatizadas de cuentas
 
-[`AccountFlowTest`](src/test/java/es/uclm/Nester/web/AccountFlowTest.java) incluye ocho pruebas de integración para el registro, el inicio de sesión con código y la recuperación de contraseña. Comprueba la caducidad y el uso único de los enlaces, el límite de intentos del código, la invalidación de sesiones tras cambiar la contraseña y el reintento tras un fallo de correo.
+[`AccountFlowTest`](src/test/java/es/uclm/Nester/web/AccountFlowTest.java) incluye 14 pruebas de integración para el registro, el inicio de sesión con código, la recuperación de contraseña y entradas vacías en ayuda, recuperación y restablecimiento. Comprueba la caducidad y el uso único de los enlaces, el límite de intentos del código, la invalidación de sesiones tras cambiar la contraseña y el reintento tras un fallo de correo.
 
 Las pruebas usan JUnit, Spring MockMvc y H2 en memoria. El envío de correo está simulado, por lo que se pueden ejecutar sin Mailpit. Desde la raíz del proyecto, ejecuta la verificación y abre el informe de cobertura en PowerShell.
 
@@ -135,5 +141,5 @@ Invoke-Item .\target\site\jacoco\index.html
 - `target/surefire-reports/` recoge las pruebas ejecutadas y sus resultados.
 - `target/site/jacoco/index.html` permite consultar las instrucciones y ramas ejecutadas por paquete, clase y método.
 
-En la ejecución del 21/12/2026, Surefire registró diez pruebas, ocho de cuentas y dos anteriores, con cero fallos, errores u omisiones. Consulta el [plan de pruebas](docs/testing/TESTS_PLAN.md#10-verificación-y-relación-con-cobertura-y-calidad) para más detalles sobre la interpretación de la cobertura.
+En la ejecución actual, Surefire registra 30 pruebas: 14 de cuentas y 16 del resto del proyecto, con cero fallos, errores u omisiones. Consulta el [plan de pruebas](docs/testing/TESTS_PLAN.md#10-verificación-y-relación-con-cobertura-y-calidad) para más detalles sobre la interpretación de la cobertura.
 

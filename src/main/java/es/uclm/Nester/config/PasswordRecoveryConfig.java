@@ -1,4 +1,4 @@
-package es.uclm.Nester.config;
+package es.uclm.nester.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -9,12 +9,15 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 @EnableAsync
 public class PasswordRecoveryConfig {
 
+    private static final int MAX_POOL_SIZE = 2;
+    private static final int QUEUE_CAPACITY = 32;
+
     @Bean
     public ThreadPoolTaskExecutor passwordRecoveryExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         executor.setCorePoolSize(1);
-        executor.setMaxPoolSize(2);
-        executor.setQueueCapacity(32);
+        executor.setMaxPoolSize(MAX_POOL_SIZE);
+        executor.setQueueCapacity(QUEUE_CAPACITY);
         executor.setThreadNamePrefix("password-recovery-");
         return executor;
     }

@@ -1,8 +1,8 @@
-package es.uclm.Nester.repository;
+package es.uclm.nester.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import es.uclm.Nester.domain.EmailLoginChallenge;
+import es.uclm.nester.domain.EmailLoginChallenge;
 
 public interface EmailLoginChallengeRepository extends JpaRepository<EmailLoginChallenge, Long> {
 }

@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -26,19 +26,19 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-import es.uclm.Nester.config.AuthenticatedUserSession;
-import es.uclm.Nester.domain.Payment;
-import es.uclm.Nester.domain.Property;
-import es.uclm.Nester.domain.Property.PoliticaCancelacion;
-import es.uclm.Nester.domain.RentalRequest;
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.UserNotification;
-import es.uclm.Nester.repository.PaymentRepository;
-import es.uclm.Nester.repository.PropertyRepository;
-import es.uclm.Nester.repository.RentalRequestRepository;
-import es.uclm.Nester.repository.UserNotificationRepository;
-import es.uclm.Nester.repository.UserRepository;
-import es.uclm.Nester.service.WishlistService;
+import es.uclm.nester.config.AuthenticatedUserSession;
+import es.uclm.nester.domain.Payment;
+import es.uclm.nester.domain.Property;
+import es.uclm.nester.domain.Property.PoliticaCancelacion;
+import es.uclm.nester.domain.RentalRequest;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.UserNotification;
+import es.uclm.nester.repository.PaymentRepository;
+import es.uclm.nester.repository.PropertyRepository;
+import es.uclm.nester.repository.RentalRequestRepository;
+import es.uclm.nester.repository.UserNotificationRepository;
+import es.uclm.nester.repository.UserRepository;
+import es.uclm.nester.service.WishlistService;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
@@ -157,11 +157,11 @@ class PaymentServiceIntegrationTest {
     @Test
     void rejectPaidRequestRefundsOnceAndNotifiesTenant() {
         Reservation reservation = createReservation(Property.BookingMode.REQUEST);
+        Long requestId = reservation.request().getId();
+        User owner = reservation.owner();
         pay(reservation, "aprobado@nester.test");
 
-        rentalRequestService.rejectRental(
-                reservation.request().getId(),
-                reservation.owner());
+        rentalRequestService.rejectRental(requestId, owner);
 
         assertEquals(
                 RentalRequest.Status.RECHAZADA,
@@ -188,9 +188,7 @@ class PaymentServiceIntegrationTest {
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> rentalRequestService.rejectRental(
-                        reservation.request().getId(),
-                        reservation.owner()));
+                () -> rentalRequestService.rejectRental(requestId, owner));
 
         Payment afterSecondReject = paymentRepository
                 .findByRentalRequestId(reservation.request().getId())
@@ -243,9 +241,10 @@ class PaymentServiceIntegrationTest {
         BigDecimal originalAmount = new BigDecimal("100.01");
         Reservation reservation = createReservation(policy, originalAmount);
         Long requestId = reservation.request().getId();
+        User tenant = reservation.tenant();
         pay(reservation, "aprobado@nester.test");
 
-        rentalRequestService.cancelRental(requestId, reservation.tenant());
+        rentalRequestService.cancelRental(requestId, tenant);
         entityManager.flush();
         entityManager.clear();
 
@@ -280,7 +279,7 @@ class PaymentServiceIntegrationTest {
                         UserNotification.Type.RESERVA_CANCELADA).size());
         assertThrows(
                 IllegalArgumentException.class,
-                () -> rentalRequestService.cancelRental(requestId, reservation.tenant()));
+                () -> rentalRequestService.cancelRental(requestId, tenant));
     }
 
     @Test
@@ -442,22 +441,12 @@ class PaymentServiceIntegrationTest {
                 User.UserRole.PROPIETARIO));
 
         Property property = propertyRepository.save(new Property(
-                "Piso de prueba",
-                "España",
-                "Madrid",
-                "28001",
-                "Calle de prueba 1",
-                Property.PropertyType.PISO,
-                2,
-                2,
-                1,
-                2,
-                Set.of(),
-                "Descripción de prueba",
-                nightlyPrice,
-                owner,
-                bookingMode,
-                policy));
+                new Property.Details("Piso de prueba",
+                        new Property.Location("España", "Madrid", "28001", "Calle de prueba 1"),
+                        Property.PropertyType.PISO, new Property.Layout(2, 2, 1, 2),
+                        Set.of(), "Descripción de prueba"),
+                new Property.Offer(nightlyPrice, bookingMode, policy),
+                owner));
 
         LocalDate checkIn = LocalDate.now().plusDays(10);
         LocalDate checkOut = checkIn.plusDays(1);
@@ -488,12 +477,7 @@ class PaymentServiceIntegrationTest {
         return paymentService.pay(
                 reservation.request().getId(),
                 reservation.tenant(),
-                Payment.Method.PAYPAL,
-                null,
-                null,
-                null,
-                null,
-                paypalEmail);
+                new PaymentService.PaymentDetails(Payment.Method.PAYPAL, null, null, null, null, paypalEmail));
     }
 
     private long countNotifications(

@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import java.util.Optional;
 
@@ -6,9 +6,9 @@ import jakarta.servlet.http.HttpSession;
 
 import org.springframework.stereotype.Service;
 
-import es.uclm.Nester.config.AuthenticatedUserSession;
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.repository.UserRepository;
+import es.uclm.nester.config.AuthenticatedUserSession;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.repository.UserRepository;
 
 @Service
 public class AuthenticatedUserService {

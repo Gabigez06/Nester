@@ -1,4 +1,4 @@
-package es.uclm.Nester.web;
+package es.uclm.nester.web;
 
 import java.util.List;
 
@@ -7,8 +7,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.uclm.Nester.service.RentalRequestService;
-import es.uclm.Nester.web.dto.OccupiedPeriodResponse;
+import es.uclm.nester.service.RentalRequestService;
+import es.uclm.nester.web.dto.OccupiedPeriodResponse;
 
 @RestController
 public class RentalAvailabilityController {

@@ -1,7 +1,8 @@
-package es.uclm.Nester.web;
+package es.uclm.nester.web;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import org.springframework.stereotype.Controller;
@@ -13,16 +14,21 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import es.uclm.Nester.domain.Property;
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.User.UserRole;
-import es.uclm.Nester.service.AuthenticatedUserService;
-import es.uclm.Nester.service.PropertyImageStorageService;
-import es.uclm.Nester.service.PropertyService;
+import es.uclm.nester.domain.Property;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.User.UserRole;
+import es.uclm.nester.service.AuthenticatedUserService;
+import es.uclm.nester.service.PropertyImageStorageService;
+import es.uclm.nester.service.PropertyService;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class PropertyController {
+
+    private static final String LOGIN_REDIRECT = "redirect:/login";
+    private static final String HOME_REDIRECT = "redirect:/";
+    private static final String OWNER_PROPERTIES_REDIRECT = "redirect:/propietario/propiedades";
+    private static final String ERROR_ATTRIBUTE = "error";
 
     private final PropertyService propertyService;
     private final AuthenticatedUserService authenticatedUserService;
@@ -42,11 +48,11 @@ public class PropertyController {
         User propietario = authenticatedUserService.findUser(session).orElse(null);
 
         if (propietario == null) {
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
 
         if (propietario.getRole() != UserRole.PROPIETARIO) {
-            return "redirect:/";
+            return HOME_REDIRECT;
         }
 
         model.addAttribute(
@@ -60,11 +66,11 @@ public class PropertyController {
     public String mostrarFormulario(HttpSession session, Model model) {
         User usuario = authenticatedUserService.findUser(session).orElse(null);
         if (usuario == null) {
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
 
         if (usuario.getRole() != UserRole.PROPIETARIO) {
-            return "redirect:/";
+            return HOME_REDIRECT;
         }
 
         model.addAttribute("tipos", Property.PropertyType.values());
@@ -89,10 +95,10 @@ public class PropertyController {
             RedirectAttributes redirectAttributes) {
         User propietario = authenticatedUserService.findUser(session).orElse(null);
         if (propietario == null) {
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
         if (propietario.getRole() != UserRole.PROPIETARIO) {
-            return "redirect:/";
+            return HOME_REDIRECT;
         }
 
         try {
@@ -103,8 +109,8 @@ public class PropertyController {
             model.addAttribute("habitaciones", inmueble.getRooms());
             return "publicar";
         } catch (IllegalArgumentException exception) {
-            redirectAttributes.addFlashAttribute("error", exception.getMessage());
-            return "redirect:/propietario/propiedades";
+            redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE, exception.getMessage());
+            return OWNER_PROPERTIES_REDIRECT;
         }
     }
 
@@ -135,33 +141,23 @@ public class PropertyController {
 
         User usuario = authenticatedUserService.findUser(session).orElse(null);
         if (usuario == null) {
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
 
         if (usuario.getRole() != UserRole.PROPIETARIO) {
-            return "redirect:/";
+            return HOME_REDIRECT;
         }
 
         List<String> storedImagePaths = List.of();
 
         try {
             Property property = new Property(
-                    title,
-                    country,
-                    city,
-                    postalCode,
-                    address,
-                    type,
-                    bedrooms,
-                    beds,
-                    bathrooms,
-                    guestCapacity,
-                    complements,
-                    description,
-                    type == Property.PropertyType.HABITACION ? null : pricePerNight,
-                    usuario,
-                    bookingMode,
-                    politicaCancelacion);
+                    new Property.Details(title, new Property.Location(country, city, postalCode, address),
+                            type, new Property.Layout(bedrooms, beds, bathrooms, guestCapacity),
+                            complements, description),
+                    new Property.Offer(type == Property.PropertyType.HABITACION ? null : pricePerNight,
+                            bookingMode, politicaCancelacion),
+                    usuario);
 
             addRooms(property, roomNames, roomCapacities, roomPrices);
 
@@ -172,11 +168,11 @@ public class PropertyController {
             }
 
             propertyService.publish(property);
-            return "redirect:/propietario/propiedades";
+            return OWNER_PROPERTIES_REDIRECT;
         } catch (IllegalArgumentException exception) {
             propertyImageStorageService.deleteImages(storedImagePaths);
             redirectAttributes.addFlashAttribute(
-                    "error",
+                    ERROR_ATTRIBUTE,
                     exception.getMessage());
             return "redirect:/propiedades/nueva";
         }
@@ -209,10 +205,10 @@ public class PropertyController {
             RedirectAttributes redirectAttributes) {
         User propietario = authenticatedUserService.findUser(session).orElse(null);
         if (propietario == null) {
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
         if (propietario.getRole() != UserRole.PROPIETARIO) {
-            return "redirect:/";
+            return HOME_REDIRECT;
         }
 
         List<String> storedImagePaths = List.of();
@@ -221,45 +217,42 @@ public class PropertyController {
                     propertyService.getPropertyForOwner(propertyId, propietario).getImagePaths());
             storedImagePaths = propertyImageStorageService.storeImages(images);
             Property updatedProperty = new Property(
-                    title,
-                    country,
-                    city,
-                    postalCode,
-                    address,
-                    type,
-                    bedrooms,
-                    beds,
-                    bathrooms,
-                    guestCapacity,
-                    complements,
-                    description,
-                    type == Property.PropertyType.HABITACION ? null : pricePerNight,
-                    propietario,
-                    bookingMode,
-                    politicaCancelacion);
+                    new Property.Details(title, new Property.Location(country, city, postalCode, address),
+                            type, new Property.Layout(bedrooms, beds, bathrooms, guestCapacity),
+                            complements, description),
+                    new Property.Offer(type == Property.PropertyType.HABITACION ? null : pricePerNight,
+                            bookingMode, politicaCancelacion),
+                    propietario);
             addRooms(updatedProperty, roomNames, roomCapacities, roomPrices);
-            Property savedProperty = propertyService.updateProperty(
-                    propertyId,
-                    propietario,
-                    updatedProperty,
-                    imagePathsToRemove,
-                    storedImagePaths);
-            List<String> removedImagePaths = previousImagePaths.stream()
-                    .filter(imagePath -> !savedProperty.getImagePaths().contains(imagePath))
-                    .toList();
-            propertyImageStorageService.deleteImages(removedImagePaths);
+            saveEditedProperty(propertyId, propietario, updatedProperty, imagePathsToRemove,
+                    storedImagePaths, previousImagePaths);
             redirectAttributes.addFlashAttribute(
                     "mensaje",
                     "La propiedad se ha actualizado correctamente.");
-            return "redirect:/propietario/propiedades";
+            return OWNER_PROPERTIES_REDIRECT;
         } catch (IllegalArgumentException exception) {
             propertyImageStorageService.deleteImages(storedImagePaths);
-            redirectAttributes.addFlashAttribute("error", exception.getMessage());
-            return "redirect:/propietario/propiedades/" + propertyId + "/editar";
+            redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE, exception.getMessage());
+            return OWNER_PROPERTIES_REDIRECT + "/" + propertyId + "/editar";
         } catch (RuntimeException exception) {
             propertyImageStorageService.deleteImages(storedImagePaths);
             throw exception;
         }
+    }
+
+    private void saveEditedProperty(
+            Long propertyId,
+            User owner,
+            Property updatedProperty,
+            List<String> imagePathsToRemove,
+            List<String> storedImagePaths,
+            List<String> previousImagePaths) {
+        Property savedProperty = propertyService.updateProperty(
+                propertyId, owner, updatedProperty, imagePathsToRemove, storedImagePaths);
+        List<String> removedImagePaths = previousImagePaths.stream()
+                .filter(imagePath -> !savedProperty.getImagePaths().contains(imagePath))
+                .toList();
+        propertyImageStorageService.deleteImages(removedImagePaths);
     }
 
     @PostMapping("/propietario/propiedades/{propertyId}/borrar")
@@ -269,10 +262,10 @@ public class PropertyController {
             RedirectAttributes redirectAttributes) {
         User propietario = authenticatedUserService.findUser(session).orElse(null);
         if (propietario == null) {
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
         if (propietario.getRole() != UserRole.PROPIETARIO) {
-            return "redirect:/";
+            return HOME_REDIRECT;
         }
 
         try {
@@ -280,9 +273,9 @@ public class PropertyController {
             propertyImageStorageService.deleteImages(removedImagePaths);
             redirectAttributes.addFlashAttribute("mensaje", "El inmueble se ha borrado correctamente.");
         } catch (IllegalArgumentException exception) {
-            redirectAttributes.addFlashAttribute("error", exception.getMessage());
+            redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE, exception.getMessage());
         }
-        return "redirect:/propietario/propiedades";
+        return OWNER_PROPERTIES_REDIRECT;
     }
 
     private static void addFormOptions(Model model) {
@@ -304,7 +297,7 @@ public class PropertyController {
         if (roomNames == null || roomCapacities == null || roomPrices == null
                 || roomNames.size() != roomCapacities.size()
                 || roomNames.size() != roomPrices.size()
-                || roomCapacities.stream().anyMatch(capacity -> capacity == null)) {
+                || roomCapacities.stream().anyMatch(Objects::isNull)) {
             throw new IllegalArgumentException(
                     "Completa nombre, capacidad y precio para cada habitación.");
         }

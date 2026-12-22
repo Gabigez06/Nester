@@ -1,12 +1,12 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import java.time.YearMonth;
 import java.util.Locale;
 
 import org.springframework.stereotype.Service;
 
-import es.uclm.Nester.domain.Payment.Method;
-import es.uclm.Nester.domain.Payment.SimulatedResult;
+import es.uclm.nester.domain.Payment.Method;
+import es.uclm.nester.domain.Payment.SimulatedResult;
 
 @Service
 public class SimulatedPaymentGateway {
@@ -15,6 +15,7 @@ public class SimulatedPaymentGateway {
     private static final String DECLINED_TEST_CARD = "0000000000000002";
     private static final String APPROVED_PAYPAL_EMAIL = "aprobado@nester.test";
     private static final String DECLINED_PAYPAL_EMAIL = "rechazado@nester.test";
+    private static final int EXPIRY_YEAR_BASE = 2000;
 
     public SimulatedResult process(
             Method method,
@@ -83,13 +84,14 @@ public class SimulatedPaymentGateway {
                     "Introduce la fecha de caducidad de la tarjeta.");
         }
 
-        if (!cardExpiry.matches("(0[1-9]|1[0-2])/[0-9]{2}")) {
+        if (!cardExpiry.matches("(0[1-9]|1[0-2])/\\d{2}")) {
             throw new PaymentDataValidationException(
                     "La fecha de caducidad debe tener el formato MM/AA, por ejemplo 08/28.");
         }
 
-        int month = Integer.parseInt(cardExpiry.substring(0, 2));
-        int year = 2000 + Integer.parseInt(cardExpiry.substring(3, 5));
+        String[] expiration = cardExpiry.split("/");
+        int month = Integer.parseInt(expiration[0]);
+        int year = EXPIRY_YEAR_BASE + Integer.parseInt(expiration[1]);
         YearMonth expiry = YearMonth.of(year, month);
         if (expiry.isBefore(YearMonth.now())) {
             throw new PaymentDataValidationException(

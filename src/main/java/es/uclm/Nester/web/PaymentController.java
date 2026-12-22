@@ -1,4 +1,4 @@
-package es.uclm.Nester.web;
+package es.uclm.nester.web;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -13,13 +13,14 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import es.uclm.Nester.domain.Payment;
-import es.uclm.Nester.domain.RentalRequest;
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.User.UserRole;
-import es.uclm.Nester.service.PaymentDataValidationException;
-import es.uclm.Nester.service.PaymentService;
-import es.uclm.Nester.service.AuthenticatedUserService;
+import es.uclm.nester.domain.Payment;
+import es.uclm.nester.domain.RentalRequest;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.User.UserRole;
+import es.uclm.nester.service.PaymentDataValidationException;
+import es.uclm.nester.service.PaymentService;
+import es.uclm.nester.service.PaymentService.PaymentDetails;
+import es.uclm.nester.service.AuthenticatedUserService;
 
 @Controller
 public class PaymentController {
@@ -73,22 +74,7 @@ public class PaymentController {
         }
 
         try {
-            Payment.Method method;
-            try {
-                method = Payment.Method.valueOf(form.getMethod());
-            } catch (IllegalArgumentException | NullPointerException exception) {
-                throw new PaymentDataValidationException("Selecciona un método de pago.");
-            }
-
-            Payment payment = paymentService.pay(
-                    requestId,
-                    tenant,
-                    method,
-                    form.getCardholder(),
-                    form.getCardNumber(),
-                    form.getCardExpiry(),
-                    form.getCardSecurityCode(),
-                    form.getPaypalEmail());
+            Payment payment = paymentService.pay(requestId, tenant, paymentDetailsFrom(form));
             if (payment.getStatus() == Payment.Status.FALLIDO) {
                 model.addAttribute(
                         ERROR_ATTRIBUTE,
@@ -109,17 +95,39 @@ public class PaymentController {
             }
             return NOTIFICATIONS_REDIRECT;
         } catch (PaymentDataValidationException exception) {
-            model.addAttribute(ERROR_ATTRIBUTE, exception.getMessage());
-            try {
-                populatePaymentPage(requestId, tenant, model, form);
-                return "pago";
-            } catch (IllegalArgumentException pageException) {
-                redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE, pageException.getMessage());
-                return NOTIFICATIONS_REDIRECT;
-            }
+            return showPaymentValidationError(
+                    requestId, tenant, model, form, redirectAttributes, exception.getMessage());
         } catch (IllegalArgumentException exception) {
             redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE, exception.getMessage());
             return "redirect:/pagos/" + requestId;
+        }
+    }
+
+    private static PaymentDetails paymentDetailsFrom(PaymentForm form) {
+        Payment.Method method;
+        try {
+            method = Payment.Method.valueOf(form.getMethod());
+        } catch (IllegalArgumentException | NullPointerException exception) {
+            throw new PaymentDataValidationException("Selecciona un método de pago.");
+        }
+        return new PaymentDetails(method, form.getCardholder(), form.getCardNumber(),
+                form.getCardExpiry(), form.getCardSecurityCode(), form.getPaypalEmail());
+    }
+
+    private String showPaymentValidationError(
+            Long requestId,
+            User tenant,
+            Model model,
+            PaymentForm form,
+            RedirectAttributes redirectAttributes,
+            String errorMessage) {
+        model.addAttribute(ERROR_ATTRIBUTE, errorMessage);
+        try {
+            populatePaymentPage(requestId, tenant, model, form);
+            return "pago";
+        } catch (IllegalArgumentException exception) {
+            redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE, exception.getMessage());
+            return NOTIFICATIONS_REDIRECT;
         }
     }
 

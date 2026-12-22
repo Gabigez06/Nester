@@ -1,4 +1,4 @@
-package es.uclm.Nester.web;
+package es.uclm.nester.web;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -13,12 +13,13 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import es.uclm.Nester.domain.Property;
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.User.UserRole;
-import es.uclm.Nester.service.PropertyService;
-import es.uclm.Nester.service.WishlistService;
-import es.uclm.Nester.service.AuthenticatedUserService;
+import es.uclm.nester.domain.Property;
+import es.uclm.nester.domain.PropertySearchStay;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.User.UserRole;
+import es.uclm.nester.service.PropertyService;
+import es.uclm.nester.service.WishlistService;
+import es.uclm.nester.service.AuthenticatedUserService;
 
 @Controller
 public class HomeController {
@@ -72,11 +73,7 @@ public class HomeController {
                             bookingMode,
                             politicaCancelacion,
                             selectedComplements,
-                            checkIn,
-                            checkOut,
-                            minPrice,
-                            maxPrice,
-                            guests));
+                            new PropertySearchStay(checkIn, checkOut, minPrice, maxPrice, guests)));
         } catch (IllegalArgumentException exception) {
             model.addAttribute("error", exception.getMessage());
             model.addAttribute(PROPERTIES_ATTRIBUTE, List.of());

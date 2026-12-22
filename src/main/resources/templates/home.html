@@ -408,18 +408,20 @@
                                 <strong data-precio-total>0 €</strong>
                             </p>
 
-                            <button class="boton boton-solicitar"
-                                    type="submit"
-                                    th:if="${inmueble.bookingMode.name() != 'DIRECT'}">
-                                Enviar solicitud
-                            </button>
+                            <div class="acciones-inmueble">
+                                <button class="boton boton-solicitar"
+                                        type="submit"
+                                        th:if="${inmueble.bookingMode.name() != 'DIRECT'}">
+                                    Enviar solicitud
+                                </button>
 
-                            <button class="boton boton-reservar"
-                                    type="submit"
-                                    th:formaction="@{/alquileres/reservar}"
-                                    th:if="${inmueble.bookingMode.name() != 'REQUEST'}">
-                                Reservar directamente
-                            </button>
+                                <button class="boton boton-reservar"
+                                        type="submit"
+                                        th:formaction="@{/alquileres/reservar}"
+                                        th:if="${inmueble.bookingMode.name() != 'REQUEST'}">
+                                    Reservar directamente
+                                </button>
+                            </div>
                         </form>
                     </section>
                 </div>

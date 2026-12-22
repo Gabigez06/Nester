@@ -1,4 +1,4 @@
-package es.uclm.Nester.domain;
+package es.uclm.nester.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

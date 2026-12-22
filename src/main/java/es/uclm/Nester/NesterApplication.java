@@ -1,4 +1,4 @@
-package es.uclm.Nester;
+package es.uclm.nester;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

@@ -1,4 +1,4 @@
-package es.uclm.Nester.domain;
+package es.uclm.nester.domain;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -25,12 +25,13 @@ import jakarta.persistence.Table;
 public class RentalRequest {
 
     private static final long PAYMENT_DEADLINE_DAYS = 3;
+    private static final long PAYMENT_CUTOFF_HOURS_BEFORE_CHECK_IN = 24;
 
     public enum Status {
         SOLICITADA("Solicitada"),
         PENDIENTE_PAGO("Pendiente de pago"),
         CONFIRMADA("Confirmada"),
-        @Deprecated
+        @Deprecated(forRemoval = false)
         APROBADA("Aprobada"),
         RECHAZADA("Rechazada"),
         CANCELADA("Cancelada");
@@ -112,9 +113,7 @@ public class RentalRequest {
                 property,
                 room,
                 tenant,
-                checkIn,
-                checkOut,
-                guests,
+                new Stay(checkIn, checkOut, guests),
                 totalPrice,
                 property == null || property.getBookingMode() != Property.BookingMode.DIRECT);
     }
@@ -127,24 +126,25 @@ public class RentalRequest {
             int guests,
             BigDecimal totalPrice,
             boolean requiresApproval) {
-        this(property, null, tenant, checkIn, checkOut, guests, totalPrice, requiresApproval);
+        this(property, null, tenant, new Stay(checkIn, checkOut, guests), totalPrice, requiresApproval);
+    }
+
+    public record Stay(LocalDate checkIn, LocalDate checkOut, int guests) {
     }
 
     public RentalRequest(
             Property property,
             PropertyRoom room,
             User tenant,
-            LocalDate checkIn,
-            LocalDate checkOut,
-            int guests,
+            Stay stay,
             BigDecimal totalPrice,
             boolean requiresApproval) {
         this.property = property;
         this.room = room;
         this.tenant = tenant;
-        this.checkIn = checkIn;
-        this.checkOut = checkOut;
-        this.guests = guests;
+        this.checkIn = stay.checkIn();
+        this.checkOut = stay.checkOut();
+        this.guests = stay.guests();
         this.totalPrice = totalPrice;
         this.status = Status.SOLICITADA;
         this.requestedAt = LocalDateTime.now();
@@ -199,7 +199,7 @@ public class RentalRequest {
         return requiresApproval;
     }
 
-    @Deprecated
+    @Deprecated(forRemoval = false)
     public void setStatus(Status status) {
         this.status = status;
     }
@@ -207,11 +207,15 @@ public class RentalRequest {
     public void startPaymentPeriod() {
         requireStatus(Status.SOLICITADA);
         LocalDateTime deadline = LocalDateTime.now().plusDays(PAYMENT_DEADLINE_DAYS);
-        LocalDateTime checkInDeadline = checkIn.atStartOfDay().minusHours(24);
+        LocalDateTime checkInDeadline = getPaymentCutoff();
         this.paymentDeadline = checkInDeadline.isBefore(deadline)
                 ? checkInDeadline
                 : deadline;
         this.status = Status.PENDIENTE_PAGO;
+    }
+
+    public LocalDateTime getPaymentCutoff() {
+        return checkIn.atStartOfDay().minusHours(PAYMENT_CUTOFF_HOURS_BEFORE_CHECK_IN);
     }
 
     public void markPaidPendingDecision() {

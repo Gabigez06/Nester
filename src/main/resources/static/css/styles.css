@@ -704,7 +704,7 @@ body > main { width: 100%; }
     justify-content: center;
     margin: 3rem auto;
     padding: 0 1rem;
-    max-width: 950px;
+    max-width: 1050px;
 }
 
 .form-busqueda {
@@ -751,6 +751,31 @@ body > main { width: 100%; }
     width: 100%;
     font-family: inherit;
     cursor: pointer;
+}
+
+.campo-fechas {
+    flex: 1.8;
+}
+
+.campo-huespedes {
+    flex: 0.75;
+}
+
+.rango-fechas {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.rango-fechas input[type="date"] {
+    min-width: 0;
+    flex: 1;
+}
+
+.guion-fecha {
+    color: #65727b;
+    font-weight: 700;
+    user-select: none;
 }
 
 .separador-busqueda {
@@ -850,6 +875,15 @@ body > main { width: 100%; }
     cursor: pointer;
 }
 
+.filtro-select input[type="date"],
+.filtro-select input[type="number"] {
+    padding: 8px 10px;
+    border: 1px solid #cbd2d9;
+    border-radius: 6px;
+    font: inherit;
+    background: white;
+}
+
 .filtro-comodidades {
     grid-column: 1 / -1;
     margin: 0;
@@ -887,7 +921,7 @@ body > main { width: 100%; }
     cursor: pointer;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 960px) {
     .form-busqueda {
         padding: 16px;
     }

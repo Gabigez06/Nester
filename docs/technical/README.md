@@ -126,9 +126,9 @@ Para comprobar el recorrido en local, crea una solicitud de alquiler con una cue
 
 ## Ayuda de acceso
 
-`GET /login/ayuda` muestra el formulario solo cuando el navegador tiene un inicio de sesión pendiente tras comprobar la contraseña. `POST /login/ayuda` valida el correo de contacto y la descripción, y admite una referencia de reserva opcional. El correo anterior se obtiene de la cuenta vinculada al intento de inicio de sesión.
+`GET /login/ayuda` muestra el formulario enlazado desde el pie de página y la pantalla de verificación. `POST /login/ayuda` exige correo de contacto, asunto y descripción. El servicio comprueba el formato del correo con Apache Commons Validator. Si hay una verificación pendiente, el correo asociado se obtiene de la cuenta vinculada al intento.
 
-`AccountSupportService` envía el mensaje al destinatario configurado en `NESTER_SUPPORT_EMAIL` mediante el mismo servidor SMTP del registro. Se guarda la referencia del envío en la sesión para evitar duplicados dentro del mismo intento. Si falla el envío, se muestra un error que permite reintentar. La cuenta conserva sus credenciales y su estado durante este proceso.
+`AccountSupportService` envía el mensaje al destinatario configurado en `NESTER_SUPPORT_EMAIL` mediante el mismo servidor SMTP del registro. La confirmación muestra una referencia. Durante la verificación, la sesión conserva esa referencia para evitar duplicados dentro del mismo intento. Si falla el envío, se muestra un error que permite reintentar. La cuenta conserva sus credenciales y su estado durante este proceso.
 
 ## Base de datos
 

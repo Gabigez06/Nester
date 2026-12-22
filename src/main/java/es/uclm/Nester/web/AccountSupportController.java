@@ -38,15 +38,14 @@ public class AccountSupportController {
     @GetMapping("/login/ayuda")
     public String showForm(
             @SessionAttribute(name = UserController.PENDING_LOGIN, required = false) PendingLogin pending,
-            HttpSession session, HttpServletResponse response, Model model, RedirectAttributes redirectAttributes) {
+            HttpSession session, HttpServletResponse response, Model model) {
         response.setHeader("Cache-Control", "no-store");
-        String accountEmail = support.findPendingEmail(pending).orElse(null);
-        if (accountEmail == null) {
-            return restartLogin(redirectAttributes);
-        }
-
-        model.addAttribute("accountEmail", accountEmail);
-        model.addAttribute("supportReference", findReference(session, pending));
+        support.findPendingEmail(pending).ifPresent(accountEmail -> {
+            model.addAttribute("accountEmail", accountEmail);
+            if (!model.containsAttribute("supportReference")) {
+                model.addAttribute("supportReference", findReference(session, pending));
+            }
+        });
         return VIEW;
     }
 
@@ -55,34 +54,38 @@ public class AccountSupportController {
             @SessionAttribute(name = UserController.PENDING_LOGIN, required = false) PendingLogin pending,
             @RequestParam(defaultValue = "") String contactEmail,
             @RequestParam(defaultValue = "") String description,
-            @RequestParam(defaultValue = "") String reservationReference,
+            @RequestParam(defaultValue = "") String subject,
+            @RequestParam(defaultValue = "false") boolean accountHelp,
             HttpSession session, HttpServletResponse response, Model model, RedirectAttributes redirectAttributes) {
         response.setHeader("Cache-Control", "no-store");
         synchronized (WebUtils.getSessionMutex(session)) {
             String accountEmail = support.findPendingEmail(pending).orElse(null);
-            if (accountEmail == null) {
+            if (accountHelp && accountEmail == null) {
                 return restartLogin(redirectAttributes);
             }
 
-            if (findReference(session, pending) != null) {
+            if (accountEmail != null && findReference(session, pending) != null) {
                 return SUPPORT_REDIRECT;
             }
 
             try {
-                String reference = support.sendRequest(accountEmail, contactEmail, description, reservationReference);
-                session.setAttribute(RECEIPT, new SupportReceipt(pending.flowId(), reference));
+                String reference = support.sendRequest(accountEmail, contactEmail, description, subject);
+                if (accountEmail != null) {
+                    session.setAttribute(RECEIPT, new SupportReceipt(pending.flowId(), reference));
+                }
+                redirectAttributes.addFlashAttribute("supportReference", reference);
                 return SUPPORT_REDIRECT;
             } catch (IllegalArgumentException exception) {
-                model.addAttribute("error", exception.getMessage());
+                model.addAttribute("validationError", exception.getMessage());
             } catch (MailException exception) {
                 LOGGER.warn("No se pudo enviar una solicitud de ayuda de acceso.");
-                model.addAttribute("error", "No se pudo enviar la solicitud. Inténtalo de nuevo.");
+                model.addAttribute("deliveryError", true);
             }
 
             model.addAttribute("accountEmail", accountEmail);
             model.addAttribute("contactEmail", contactEmail);
             model.addAttribute("description", description);
-            model.addAttribute("reservationReference", reservationReference);
+            model.addAttribute("subject", subject);
             return VIEW;
         }
     }
@@ -97,7 +100,7 @@ public class AccountSupportController {
 
     private static String restartLogin(RedirectAttributes redirectAttributes) {
         redirectAttributes.addFlashAttribute("error",
-                "Introduce tu correo y contraseña para enviar una solicitud de ayuda.");
+                "La verificación ha caducado. Vuelve a introducir tu correo y contraseña.");
         return "redirect:/login";
     }
 

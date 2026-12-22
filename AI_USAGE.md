@@ -51,16 +51,24 @@ Este documento recoge los usos relevantes de inteligencia artificial realizados 
 - **Qué se revisó y adaptó:** Se añadió la opción de reserva inmediata al modelo `Property` y al formulario de publicación. Se incorporaron validaciones para que solo un inquilino pueda reservar propiedades habilitadas, con fechas disponibles y dentro de la capacidad permitida. La reserva se guarda como pendiente de pago y se muestra en «Mis reservas», manteniendo el flujo existente de solicitudes con aprobación del propietario. No se modificó el procesamiento del pago.
 - **Verificación:** Revisión del código, las rutas y las validaciones. Queda pendiente la prueba manual local del flujo completo.
 
-## Hito 3 - Detalle de notificaciones (Issue #108)
+## Detalle de notificaciones (Issue #108)
 
 - **Tarea** Diagnosticar por qué se pierde el enlace al iniciar sesión y guardar el estado de lectura al abrir el detalle.
 - **Herramienta** Codex.
 - **Revisión** El usuario aprobó la propuesta antes de editar. Se comprobó que el controlador ya resolvía la sesión y que `verifyLogin` ya devolvía al inicio cuando no había una notificación pendiente. Se ajustó la regla de acceso para que el controlador pueda guardar el identificador y se limitó la lectura al destinatario.
 - **Verificación** Dos pruebas reprodujeron los defectos antes del cambio. Después, `.\mvnw.cmd clean verify` terminó con 17 pruebas correctas. [Plan de pruebas](docs/testing/TESTS_PLAN.md#9-ejecución-reproducible-del-conjunto-de-pruebas).
 - **Evidencia en navegador** Con cuentas ficticias y un servidor SMTP local, Edge abrió el enlace del correo, completó la verificación y mostró el detalle como **Leída**. La captura y los informes de la ejecución están en [src/test/evidencias](src/test/evidencias/).
+
 ## Implementación del Panel «Mis propiedades» del propietario (Issue #109)
 
 - **Tarea delegada:** Implementación de un panel donde cada propietario pueda consultar sus inmuebles publicados.
 - **Herramienta utilizada:** Asistente de IA (Codex).
 - **Qué se revisó y adaptó:** Se añadió la consulta de inmuebles por propietario, la validación del rol, la ruta protegida `/propietario/propiedades` y una vista con el estilo de las tarjetas de inmuebles. Se actualizó el enlace «Mis propiedades» del inicio. `/lista` se mantiene como catálogo público.
 - **Verificación:** `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS` y 14 pruebas aprobadas. Queda pendiente comprobar manualmente el acceso de propietario e inquilino.
+
+## Hito 3 - Refactorización del dominio y los servicios (Issue #116)
+
+- **Tarea delegada:** Mejorar la encapsulación de las colecciones del dominio, corregir la comparación de habitaciones, normalizar los textos de los inmuebles publicados y reducir la duplicación en la creación de solicitudes y reservas.
+- **Herramienta utilizada:** Asistente de IA (Codex).
+- **Qué se revisó y adaptó:** Se hicieron de solo lectura las colecciones expuestas por `Property` y `Wishlist`. El controlador de favoritos obtiene las propiedades mediante un método transaccional del servicio. `PropertyRoom` compara las habitaciones por identificador y `PropertyService.publish` recorta los espacios exteriores de los campos de texto. Se extrajo a `RentalRequestService` la lógica compartida de validación, cálculo del precio y creación de solicitudes, conservando las diferencias entre solicitudes y reservas inmediatas.
+- **Verificación:** Se añadieron pruebas para la eliminación de habitaciones y la normalización de textos. `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS`.

@@ -57,6 +57,7 @@ Sprint 3: inicia el 21/12  - Mantenimiento y finalización del proyecto
 ## Sprint 3
 
 - Creamos una forma para que los propietarios consulten una lista con sus propios inmuebles publicados.
+- Mejoramos la encapsulación de las colecciones del dominio, la comparación de habitaciones y la normalización de los textos al publicar inmuebles. También redujimos la duplicación en la creación de solicitudes y reservas.
 
 # Base tecnológica
 

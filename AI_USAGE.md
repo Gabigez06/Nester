@@ -110,3 +110,10 @@ Codex preparó el enlace del pie de página, actualizó el formulario y sus vali
 - **Herramienta utilizada:** Codex.
 - **Qué se revisó y adaptó:** Se añadieron validaciones antes de recortar cadenas, se protege la actualización del hash de contraseña, se incorporaron comprobaciones con MockMvc y de dominio, y se actualizaron README.md y docs/technical/README.md. La referencia de soporte se genera internamente y no es una entrada de sendRequest.
 - **Verificación:** `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS`: 30 pruebas, 0 fallos, 0 errores y 0 omitidas. `AccountFlowTest` ejecutó 14 pruebas y `UserTest` cubrió hash nulo, vacío y en blanco.
+
+## Ampliación de imágenes de propiedades (Issue #141)
+
+- **Tarea delegada:** Permitir ampliar las imágenes de las propiedades para consultarlas completas.
+- **Herramienta utilizada:** Asistente de IA (Codex).
+- **Qué se revisó y adaptó:** Se incorporó un visor compartido para las imágenes de portada y galería en el inicio, el catálogo, la lista de deseos y el panel del propietario. El visor conserva las proporciones de cada imagen y permite cerrarlo con el botón, con `Esc` o haciendo clic fuera.
+- **Verificación:** `git diff --check` terminó correctamente. Queda pendiente la prueba manual en el navegador; no se ha ejecutado `clean verify`.

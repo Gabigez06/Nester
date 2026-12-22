@@ -141,5 +141,13 @@ Invoke-Item .\target\site\jacoco\index.html
 - `target/surefire-reports/` recoge las pruebas ejecutadas y sus resultados.
 - `target/site/jacoco/index.html` permite consultar las instrucciones y ramas ejecutadas por paquete, clase y método.
 
-En la ejecución actual, Surefire registra 30 pruebas: 14 de cuentas y 16 del resto del proyecto, con cero fallos, errores u omisiones. Consulta el [plan de pruebas](docs/testing/TESTS_PLAN.md#10-verificación-y-relación-con-cobertura-y-calidad) para más detalles sobre la interpretación de la cobertura.
+En la ejecución actual, Surefire registra 34 pruebas: 14 de cuentas y 20 del resto del proyecto, con cero fallos, errores u omisiones. Consulta el [plan de pruebas](docs/testing/TESTS_PLAN.md#10-verificación-y-relación-con-cobertura-y-calidad) para más detalles sobre la interpretación de la cobertura.
+
+## Pruebas de interfaz con Selenium
+
+[`SeleniumPageSmokeTest`](src/test/java/es/uclm/Nester/web/SeleniumPageSmokeTest.java) abre la aplicación con Chrome en modo headless y comprueba que las páginas de inicio de sesión, registro y recuperación muestran sus formularios y controles principales. Selenium Manager resuelve el driver y, si hace falta, el navegador; la primera ejecución puede necesitar acceso a Internet.
+
+```powershell
+.\mvnw.cmd -Dtest=SeleniumPageSmokeTest test
+```
 

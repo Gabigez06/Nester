@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<html xmlns:th="http://www.thymeleaf.org" lang="es"
+      th:with="esEdicion=${edicion != null and edicion}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${edicion} ? 'Editar inmueble - Nester' : 'Publicar inmueble - Nester'">Publicar inmueble - Nester</title>
+    <title th:text="${esEdicion} ? 'Editar inmueble - Nester' : 'Publicar inmueble - Nester'">Publicar inmueble - Nester</title>
     <script th:src="@{/js/habitaciones-publicacion.js}" defer></script>
-    
     <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css">
 </head>
 <body class="pagina-formulario pagina-publicar">
     <header th:replace="~{fragments/cabecera :: cabecera}"></header>
 
     <main>
-        <h1 th:text="${edicion} ? 'Editar inmueble' : 'Publicar inmueble'">Publicar inmueble</h1>
+        <h1 th:text="${esEdicion} ? 'Editar inmueble' : 'Publicar inmueble'">Publicar inmueble</h1>
 
         <p class="error" th:if="${error}" th:text="${error}"></p>
 
-        <form th:action="${edicion} ? @{/propietario/propiedades/{id}/editar(id=${inmueble.id})} : @{/propiedades/nueva}"
+        <form th:action="${esEdicion and inmueble != null} ? @{/propietario/propiedades/{id}/editar(id=${inmueble.id})} : @{/propiedades/nueva}"
               method="post"
               enctype="multipart/form-data">
             <label>
@@ -88,7 +88,7 @@
                 </label>
             </fieldset>
 
-            <fieldset th:if="${edicion and !#lists.isEmpty(inmueble.imagePaths)}">
+            <fieldset th:if="${esEdicion and inmueble != null and !#lists.isEmpty(inmueble.imagePaths)}">
                 <legend>Imágenes actuales</legend>
                 <p>Marca las imágenes que quieras eliminar. Las demás se conservarán.</p>
                 <div class="galeria-inmueble">
@@ -104,7 +104,7 @@
             </fieldset>
 
             <label for="images"
-                   th:text="${edicion} ? 'Añadir imágenes (máximo 5 en total; JPG, PNG o WebP; hasta 5 MB cada una)' : 'Imágenes del inmueble (máximo 5; JPG, PNG o WebP; hasta 5 MB cada una)'">
+                   th:text="${esEdicion} ? 'Añadir imágenes (máximo 5 en total; JPG, PNG o WebP; hasta 5 MB cada una)' : 'Imágenes del inmueble (máximo 5; JPG, PNG o WebP; hasta 5 MB cada una)'">
                 Imágenes del inmueble (máximo 5; JPG, PNG o WebP; hasta 5 MB cada una)
             </label>
             <input id="images"
@@ -199,7 +199,7 @@
                 </select>
             </label>
 
-            <button type="submit" th:text="${edicion} ? 'Guardar cambios' : 'Publicar inmueble'">Publicar inmueble</button>
+            <button type="submit" th:text="${esEdicion} ? 'Guardar cambios' : 'Publicar inmueble'">Publicar inmueble</button>
         </form>
 
         <a class="back-link" th:href="@{/propietario/propiedades}">

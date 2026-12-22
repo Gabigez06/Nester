@@ -47,6 +47,7 @@ public class RentalRequestController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate checkOut,
             @RequestParam int guests,
+            @RequestParam(required = false) String origen,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
@@ -79,7 +80,7 @@ public class RentalRequestController {
                     exception.getMessage());
         }
 
-        return "redirect:/";
+        return redirectToOrigin(origen);
     }
 
     @PostMapping("/alquileres/reservar")
@@ -93,6 +94,7 @@ public class RentalRequestController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate checkOut,
             @RequestParam int guests,
+            @RequestParam(required = false) String origen,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
@@ -119,7 +121,7 @@ public class RentalRequestController {
             redirectAttributes.addFlashAttribute(
                     ERROR_ATTRIBUTE,
                     exception.getMessage());
-            return HOME_REDIRECT;
+            return redirectToOrigin(origen);
         }
     }
 
@@ -169,5 +171,11 @@ public String cancelReservation(
     }
 
     return "redirect:/inquilino/reservas";
-}
+    }
+
+    private String redirectToOrigin(String origen) {
+        return "deseos".equals(origen)
+                ? "redirect:/lista-deseos"
+                : HOME_REDIRECT;
+    }
 }

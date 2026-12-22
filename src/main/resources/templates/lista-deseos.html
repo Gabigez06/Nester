@@ -6,6 +6,7 @@
     <title>Lista de deseos - Nester</title>
     <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css">
     <script th:src="@{/js/visor-imagenes.js}" defer></script>
+    <script th:src="@{/js/calendario-alquiler.js}" defer></script>
 </head>
 <body class="pagina-home">
     <header th:replace="~{fragments/cabecera :: cabecera}"></header>
@@ -90,6 +91,19 @@
                     </p>
 
                     <div class="acciones-alquiler">
+                        <button class="boton boton-alquilar"
+                                type="button"
+                                data-alquilar
+                                th:if="${esInquilino}"
+                                aria-expanded="false">
+                            <span th:text="${inmueble.bookingMode.name() == 'DIRECT'
+                                    ? 'Reservar ahora'
+                                    : (inmueble.bookingMode.name() == 'BOTH'
+                                        ? 'Ver opciones de reserva'
+                                        : 'Solicitar alquiler')}">
+                                Solicitar alquiler
+                            </span>
+                        </button>
                         <form th:action="@{/lista-deseos/{id}/quitar(id=${inmueble.id})}"
                               method="post">
                             <input type="hidden" name="origen" value="deseos">
@@ -98,6 +112,113 @@
                             </button>
                         </form>
                     </div>
+
+                    <section class="panel-alquiler"
+                             th:if="${esInquilino}"
+                             hidden
+                             th:attr="data-property-id=${inmueble.id},
+                                      data-price-per-night=${inmueble.pricePerNight},
+                                      data-guest-capacity=${inmueble.guestCapacity}">
+
+                        <h4>Selecciona las fechas de tu estancia</h4>
+
+                        <label th:if="${!#lists.isEmpty(inmueble.rooms)}">
+                            Qué quieres reservar
+                            <select data-room-selector>
+                                <option value=""
+                                        th:attr="data-price-per-night=${inmueble.pricePerNight},
+                                                 data-guest-capacity=${inmueble.guestCapacity}">
+                                    Vivienda completa
+                                </option>
+                                <option th:each="habitacion : ${inmueble.rooms}"
+                                        th:value="${habitacion.id}"
+                                        th:attr="data-price-per-night=${habitacion.pricePerNight},
+                                                 data-guest-capacity=${habitacion.guestCapacity}"
+                                        th:text="|${habitacion.name} — ${habitacion.pricePerNight} €/noche, hasta ${habitacion.guestCapacity} huéspedes|">
+                                    Habitación
+                                </option>
+                            </select>
+                        </label>
+
+                        <div class="calendario">
+                            <div class="calendario-navegacion">
+                                <button type="button"
+                                        data-mes-anterior
+                                        aria-label="Mes anterior">‹</button>
+
+                                <h5 data-mes-actual></h5>
+
+                                <button type="button"
+                                        data-mes-siguiente
+                                        aria-label="Mes siguiente">›</button>
+                            </div>
+
+                            <div class="calendario-dias-semana">
+                                <span>L</span><span>M</span><span>X</span>
+                                <span>J</span><span>V</span><span>S</span>
+                                <span>D</span>
+                            </div>
+
+                            <div class="calendario-dias" data-calendario-dias></div>
+                        </div>
+
+                        <p data-mensaje-fechas aria-live="polite">
+                            Elige primero el día de entrada.
+                        </p>
+
+                        <form th:action="@{/alquileres/solicitar}"
+                              method="post"
+                              hidden
+                              data-formulario-alquiler>
+
+                            <input type="hidden"
+                                   name="propertyId"
+                                   th:value="${inmueble.id}">
+
+                            <input type="hidden" name="origen" value="deseos">
+
+                            <input type="hidden"
+                                   name="roomId"
+                                   data-room-id>
+
+                            <input type="hidden"
+                                   name="checkIn"
+                                   data-fecha-entrada>
+
+                            <input type="hidden"
+                                   name="checkOut"
+                                   data-fecha-salida>
+
+                            <label>
+                                Número de huéspedes
+                                <input type="number"
+                                       name="guests"
+                                       min="1"
+                                       th:attr="max=${inmueble.guestCapacity}"
+                                       value="1"
+                                       required
+                                       data-numero-huespedes>
+                            </label>
+
+                            <p>
+                                Precio total:
+                                <strong data-precio-total>0 €</strong>
+                            </p>
+
+                            <button class="boton boton-solicitar"
+                                    type="submit"
+                                    th:if="${inmueble.bookingMode.name() != 'DIRECT'}">
+                                Enviar solicitud
+                            </button>
+
+                            <button class="boton boton-reservar"
+                                    type="submit"
+                                    th:formaction="@{/alquileres/reservar}"
+                                    th:if="${inmueble.bookingMode.name() != 'REQUEST'}">
+                                Reservar directamente
+                            </button>
+                        </form>
+                    </section>
                 </div>
             </details>
         </section>

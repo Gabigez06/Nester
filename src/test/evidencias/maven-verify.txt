@@ -1,7 +1,0 @@
-﻿[WARNING] 'build.plugins.plugin.version' for org.sonarsource.scanner.maven:sonar-maven-plugin is missing. @ line 112, column 11
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.131 s -- in es.uclm.Nester.NesterApplicationTests
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.425 s -- in es.uclm.Nester.service.PropertyServiceTest
-[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.672 s -- in es.uclm.Nester.web.AccountFlowTest
-[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0
-[INFO] Analyzed bundle '' with 66 classes
-[INFO] BUILD SUCCESS

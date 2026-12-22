@@ -2,6 +2,8 @@ package es.uclm.Nester.service;
 
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +34,14 @@ public class WishlistService {
 
         return wishlistRepository.findByUserId(user.getId())
                 .orElseGet(() -> wishlistRepository.save(new Wishlist(user)));
+    }
+
+    @Transactional
+    public Set<Property> getPropertiesForUser(User user) {
+        Wishlist wishlist = getOrCreateForUser(user);
+
+        return Collections.unmodifiableSet(
+                new LinkedHashSet<>(wishlist.getProperties()));
     }
 
     @Transactional

@@ -49,7 +49,7 @@ public class RentalRequestService {
         this.userNotificationService = userNotificationService;
     }
 
-    @Transactional 
+    @Transactional
     public RentalRequest requestRental(
             Long propertyId,
             Long roomId,
@@ -58,83 +58,19 @@ public class RentalRequestService {
             LocalDate checkOut,
             int guests) {
 
-        if (tenant == null || tenant.getRole() != UserRole.INQUILINO) {
-            throw new IllegalArgumentException(
-                    "Solo un inquilino puede solicitar un alquiler.");
-        }
-
-        Property property = propertyRepository.findById(propertyId)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "No se ha encontrado el inmueble."));
-
-        PropertyRoom room = roomId == null
-                ? null
-                : propertyRoomRepository.findByIdAndPropertyId(roomId, propertyId)
-                        .orElseThrow(() -> new IllegalArgumentException(
-                                "La habitación no pertenece a este inmueble."));
-
-        if (Objects.equals(property.getOwner().getId(), tenant.getId())) {
-            throw new IllegalArgumentException(
-                    "No puedes solicitar tu propio inmueble.");
-        }
-
-        if (checkIn == null || checkOut == null
-                || checkIn.isBefore(LocalDate.now())
-                || !checkOut.isAfter(checkIn)) {
-            throw new IllegalArgumentException(
-                    "Selecciona fechas válidas de entrada y salida.");
-        }
-
-        if (rentalRequestRepository
-                .existsByProperty_IdAndTenant_IdAndStatusAndCheckInLessThanAndCheckOutGreaterThan(
-                        propertyId,
-                        tenant.getId(),
-                        Status.SOLICITADA,
-                        checkOut,
-                        checkIn)) {
-            throw new IllegalArgumentException(
-                    "Ya tienes una solicitud pendiente para este inmueble en esas fechas.");
-        }
-
-        int guestCapacity = room == null
-                ? property.getGuestCapacity()
-                : room.getGuestCapacity();
-        if (guests < 1 || guests > guestCapacity) {
-            throw new IllegalArgumentException(
-                    "El número de huéspedes supera la capacidad del inmueble.");
-        }
-
-        if (hasConflictingRequest(propertyId, roomId, checkIn, checkOut)) {
-            throw new IllegalArgumentException(
-                    room == null
-                            ? "El inmueble o alguna de sus habitaciones ya está ocupado en esas fechas."
-                            : "La habitación ya está ocupada en esas fechas.");
-        }
-
-        long nights = ChronoUnit.DAYS.between(checkIn, checkOut);
-        BigDecimal nightlyPrice = room == null
-                ? property.getPricePerNight()
-                : room.getPricePerNight();
-        BigDecimal totalPrice = nightlyPrice
-                .multiply(BigDecimal.valueOf(nights));
-
-        RentalRequest request = new RentalRequest(
-                property,
-                room,
+        RentalRequest savedRequest = createRentalRequest(
+                propertyId,
+                roomId,
                 tenant,
                 checkIn,
                 checkOut,
                 guests,
-                totalPrice);
+                false);
 
-        if (property.getBookingMode() == Property.BookingMode.DIRECT) {
-            request.startPaymentPeriod();
-        }
-
-        RentalRequest savedRequest = rentalRequestRepository.save(request);
         if (savedRequest.getStatus() == Status.SOLICITADA) {
             userNotificationService.notifyOwnerOfRequest(savedRequest);
         }
+
         return savedRequest;
     }
 
@@ -147,9 +83,30 @@ public class RentalRequestService {
             LocalDate checkOut,
             int guests) {
 
+        return createRentalRequest(
+                propertyId,
+                roomId,
+                tenant,
+                checkIn,
+                checkOut,
+                guests,
+                true);
+    }
+
+    private RentalRequest createRentalRequest(
+            Long propertyId,
+            Long roomId,
+            User tenant,
+            LocalDate checkIn,
+            LocalDate checkOut,
+            int guests,
+            boolean immediateReservation) {
+
+        String action = immediateReservation ? "reservar" : "solicitar un alquiler";
+
         if (tenant == null || tenant.getRole() != UserRole.INQUILINO) {
             throw new IllegalArgumentException(
-                    "Solo un inquilino puede reservar un inmueble.");
+                    "Solo un inquilino puede " + action + ".");
         }
 
         Property property = propertyRepository.findById(propertyId)
@@ -162,14 +119,16 @@ public class RentalRequestService {
                         .orElseThrow(() -> new IllegalArgumentException(
                                 "La habitación no pertenece a este inmueble."));
 
-        if (!property.isImmediateReservationAllowed()) {
+        if (immediateReservation && !property.isImmediateReservationAllowed()) {
             throw new IllegalArgumentException(
                     "Este inmueble no permite reserva inmediata.");
         }
 
         if (Objects.equals(property.getOwner().getId(), tenant.getId())) {
             throw new IllegalArgumentException(
-                    "No puedes reservar tu propio inmueble.");
+                    immediateReservation
+                            ? "No puedes reservar tu propio inmueble."
+                            : "No puedes solicitar tu propio inmueble.");
         }
 
         if (checkIn == null || checkOut == null
@@ -177,6 +136,18 @@ public class RentalRequestService {
                 || !checkOut.isAfter(checkIn)) {
             throw new IllegalArgumentException(
                     "Selecciona fechas válidas de entrada y salida.");
+        }
+
+        if (!immediateReservation
+                && rentalRequestRepository
+                        .existsByProperty_IdAndTenant_IdAndStatusAndCheckInLessThanAndCheckOutGreaterThan(
+                                propertyId,
+                                tenant.getId(),
+                                Status.SOLICITADA,
+                                checkOut,
+                                checkIn)) {
+            throw new IllegalArgumentException(
+                    "Ya tienes una solicitud pendiente para este inmueble en esas fechas.");
         }
 
         int guestCapacity = room == null
@@ -199,10 +170,9 @@ public class RentalRequestService {
         BigDecimal nightlyPrice = room == null
                 ? property.getPricePerNight()
                 : room.getPricePerNight();
-        BigDecimal totalPrice = nightlyPrice
-                .multiply(BigDecimal.valueOf(nights));
+        BigDecimal totalPrice = nightlyPrice.multiply(BigDecimal.valueOf(nights));
 
-        RentalRequest reservation = new RentalRequest(
+        RentalRequest rentalRequest = new RentalRequest(
                 property,
                 room,
                 tenant,
@@ -211,9 +181,12 @@ public class RentalRequestService {
                 guests,
                 totalPrice);
 
-        reservation.startPaymentPeriod();
+        if (immediateReservation
+                || property.getBookingMode() == Property.BookingMode.DIRECT) {
+            rentalRequest.startPaymentPeriod();
+        }
 
-        return rentalRequestRepository.save(reservation);
+        return rentalRequestRepository.save(rentalRequest);
     }
 
     public List<OccupiedPeriodResponse> getOccupiedPeriods(

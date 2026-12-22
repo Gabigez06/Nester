@@ -233,6 +233,19 @@ public class Property {
                 immediateReservationAllowed ? BookingMode.BOTH : BookingMode.REQUEST);
     }
 
+    public void trimTextFields() {
+        title = trimIfPresent(title);
+        country = trimIfPresent(country);
+        city = trimIfPresent(city);
+        postalCode = trimIfPresent(postalCode);
+        address = trimIfPresent(address);
+        description = trimIfPresent(description);
+    }
+
+    private static String trimIfPresent(String value) {
+        return value == null ? null : value.trim();
+    }
+
     public Long getId() {
         return id;
     }
@@ -278,7 +291,7 @@ public class Property {
     }
 
     public Set<Complement> getComplements() {
-        return complements;
+        return Collections.unmodifiableSet(complements);
     }
 
     public String getDescription() {

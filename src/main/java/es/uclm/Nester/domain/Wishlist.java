@@ -2,6 +2,7 @@ package es.uclm.Nester.domain;
 
 import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.Collections;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -48,7 +49,7 @@ public class Wishlist {
     }
 
     public Set<Property> getProperties() {
-        return properties;
+        return Collections.unmodifiableSet(properties);
     }
 
     public void addProperty(Property property) {

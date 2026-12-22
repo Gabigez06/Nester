@@ -179,7 +179,6 @@ La aplicación local se inicia normalmente en `http://localhost:8080`.
 
 - `../testing/TESTS_PLAN.md`: casos y estado de pruebas.
 - `../QUALITY_PLAN.md`: objetivos de calidad y deuda priorizada.
-- `../pagos.md`: comportamiento del pago simulado.
 ## Sesion 7
 Hemos añadido JaCoCo al pom.xml
 Hemos añadido en el AGENTS.md la skill para que el asistente de IA entienda que hacer con el JaCoCo.
@@ -199,3 +198,13 @@ Hemos añadido en el AGENTS.md la skill para que el asistente de IA entienda que
 - Enviar una solicitud para un inmueble `REQUEST`, aprobarla como propietario y comprobar el plazo de pago. Consultar las fechas ocupadas de la vivienda completa y de una habitación.
 - Simular un pago fallido y reintentarlo con un pago aprobado. Comprobar que se conserva un solo registro de pago, que la reserva sigue pendiente tras el fallo y que se confirma al aprobarse.
 - Añadir y retirar una habitación sin reservas asociadas. Comprobar que la publicación muestra las habitaciones restantes y que JPA elimina la habitación retirada.
+
+## Encapsulación del dominio y refactorización de servicios (Issue #116)
+
+`Property.getComplements()` y `Wishlist.getProperties()` devuelven vistas de solo lectura de sus colecciones. El controlador de favoritos accede a las propiedades mediante `WishlistService`, que carga la colección dentro de una transacción.
+
+`PropertyRoom.equals()` y `hashCode()` se basan en el identificador de persistencia, para que `removeRoom` pueda retirar una habitación obtenida desde la base de datos. Al publicar una propiedad, `PropertyService` elimina los espacios exteriores del título, país, ciudad, código postal, dirección y descripción antes de validar y guardar el inmueble.
+
+`RentalRequestService` comparte la validación de usuario, propiedad, habitación, fechas, capacidad y conflictos, además del cálculo del precio y la creación de `RentalRequest`. Se conservan las diferencias funcionales entre una solicitud de alquiler y una reserva inmediata.
+
+La prueba de `PropertyRoom` comprueba la eliminación de una habitación recuperada de la base de datos. Las pruebas de `PropertyService` comprueban el rechazo de datos inválidos y el recorte de espacios en los campos de texto.

@@ -60,6 +60,7 @@ Sprint 3: inicia el 21/12  - Mantenimiento y finalización del proyecto
 - Mejoramos la encapsulación de las colecciones del dominio, la comparación de habitaciones y la normalización de los textos al publicar inmuebles. También redujimos la duplicación en la creación de solicitudes y reservas.
 - Ampliamos la publicación de inmuebles con nuevos complementos e imágenes. Los inquilinos pueden consultar las imágenes en el inicio, el catálogo y su lista de deseos, y los propietarios en su panel.
 - Permitimos ampliar las imágenes de las propiedades para verlas completas, conservando sus proporciones, desde el inicio, el catálogo, la lista de deseos y el panel del propietario.
+- Corregimos la reserva directa: el botón tiene el estilo disponible, las solicitudes sin fechas muestran un error controlado y el flujo válido lleva al pago.
 
 # Base tecnológica
 

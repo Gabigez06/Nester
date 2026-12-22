@@ -79,8 +79,8 @@
                 <label th:each="complemento : ${complementosDisponibles}">
                     <input type="checkbox"
                            name="complements"
-                           th:value="${complemento}">
-                    <span th:text="${complemento}"></span>
+                           th:value="${complemento.name()}">
+                    <span th:text="${complemento.displayName}"></span>
                 </label>
             </fieldset>
 

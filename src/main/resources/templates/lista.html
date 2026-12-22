@@ -101,8 +101,10 @@
                         <span th:if="${#sets.isEmpty(inmueble.complements)}">
                             Ninguno
                         </span>
-                        <span th:unless="${#sets.isEmpty(inmueble.complements)}"
-                              th:text="${#strings.setJoin(inmueble.complements, ', ')}">
+                        <span th:unless="${#sets.isEmpty(inmueble.complements)}">
+                            <span th:each="complemento, iterStat : ${inmueble.complements}"
+                                  th:text="${complemento.displayName + (iterStat.last ? '' : ', ')}">
+                            </span>
                         </span>
                     </p>
 

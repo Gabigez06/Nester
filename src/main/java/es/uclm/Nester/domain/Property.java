@@ -36,7 +36,31 @@ public class Property {
     public enum Complement {
         WIFI,
         LAVADORA,
-        AIRE_ACONDICIONADO
+        AIRE_ACONDICIONADO,
+        CALEFACCION,
+        COCINA,
+        TELEVISION,
+        PARKING,
+        PISCINA,
+        JACUZZI,
+        ASCENSOR,
+        BALCON;
+
+        public String getDisplayName() {
+            return switch (this) {
+                case WIFI -> "Wifi";
+                case LAVADORA -> "Lavadora";
+                case AIRE_ACONDICIONADO -> "Aire acondicionado";
+                case CALEFACCION -> "Calefacción";
+                case COCINA -> "Cocina";
+                case TELEVISION -> "Televisión";
+                case PARKING -> "Parking";
+                case PISCINA -> "Piscina";
+                case JACUZZI -> "Jacuzzi";
+                case ASCENSOR -> "Ascensor";
+                case BALCON -> "Balcón";
+            };
+        }
     }
 
     public enum BookingMode {

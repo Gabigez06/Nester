@@ -61,6 +61,18 @@
                     </p>
 
                     <p>
+                        <strong>Complementos:</strong>
+                        <span th:if="${#sets.isEmpty(inmueble.complements)}">
+                            Ninguno
+                        </span>
+                        <span th:unless="${#sets.isEmpty(inmueble.complements)}">
+                            <span th:each="complemento, iterStat : ${inmueble.complements}"
+                                  th:text="${complemento.displayName + (iterStat.last ? '' : ', ')}">
+                            </span>
+                        </span>
+                    </p>
+
+                    <p>
                         <strong>Propietario:</strong>
                         <span th:text="${inmueble.owner.name}">Nombre</span>
                     </p>

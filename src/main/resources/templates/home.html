@@ -98,14 +98,9 @@
                                 <label th:each="complemento : ${complementosDisponibles}">
                                     <input type="checkbox"
                                            name="complements"
-                                           th:value="${complemento}"
+                                           th:value="${complemento.name()}"
                                            th:checked="${complementosBuscados.contains(complemento)}">
-                                    <span th:text="${complemento.name() == 'WIFI'
-                                        ? 'Wifi'
-                                        : (complemento.name() == 'LAVADORA'
-                                            ? 'Lavadora'
-                                            : 'Aire acondicionado')}">
-                                    </span>
+                                    <span th:text="${complemento.displayName}"></span>
                                 </label>
                             </div>
                         </fieldset>
@@ -201,8 +196,10 @@
                         <span th:if="${#sets.isEmpty(inmueble.complements)}">
                             Ninguno
                         </span>
-                        <span th:unless="${#sets.isEmpty(inmueble.complements)}"
-                              th:text="${#strings.setJoin(inmueble.complements, ', ')}">
+                        <span th:unless="${#sets.isEmpty(inmueble.complements)}">
+                            <span th:each="complemento, iterStat : ${inmueble.complements}"
+                                  th:text="${complemento.displayName + (iterStat.last ? '' : ', ')}">
+                            </span>
                         </span>
                     </p>
 

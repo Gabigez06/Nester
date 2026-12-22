@@ -91,10 +91,10 @@ public class RentalRequestController {
     public String reserveImmediately(
             @RequestParam Long propertyId,
             @RequestParam(required = false) Long roomId,
-            @RequestParam
+            @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate checkIn,
-            @RequestParam
+            @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate checkOut,
             @RequestParam int guests,

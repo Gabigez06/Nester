@@ -36,6 +36,8 @@ class PropertyServiceTest {
         User owner = owner(1L, "owner@example.com");
         Property existing = property("Piso antiguo", "España", "Madrid", 2, 2, 1, 3, "80.00");
         ReflectionTestUtils.setField(existing.getOwner(), "id", 1L);
+        ReflectionTestUtils.setField(
+                existing, "politicaCancelacion", Property.PoliticaCancelacion.REEMBOLSABLE_90_PER);
         existing.addImagePath("/uploads/properties/cover.jpg");
         existing.addImagePath("/uploads/properties/room.jpg");
         when(repository.findById(10L)).thenReturn(Optional.of(existing));
@@ -45,7 +47,7 @@ class PropertyServiceTest {
                 "Piso actualizado", "España", "Toledo", "45001", "Calle 2",
                 Property.PropertyType.CASA, 2, 3, 1, 3, Set.of(Property.Complement.WIFI),
                 "Descripción actualizada", new BigDecimal("95.00"), owner,
-                Property.BookingMode.BOTH, Property.PoliticaCancelacion.REEMBOLSABLE);
+                Property.BookingMode.BOTH, Property.PoliticaCancelacion.REEMBOLSABLE_90_PER);
         updated.addRoom("Habitación A", 2, new BigDecimal("45.00"));
 
         Property result = service.updateProperty(
@@ -58,6 +60,8 @@ class PropertyServiceTest {
         assertEquals("Piso actualizado", result.getTitle());
         assertEquals("Toledo", result.getCity());
         assertEquals(new BigDecimal("95.00"), result.getPricePerNight());
+        assertEquals(Property.PoliticaCancelacion.REEMBOLSABLE_90_PER,
+                result.getPoliticaCancelacion());
         assertEquals(Set.of(Property.Complement.WIFI), result.getComplements());
         assertEquals(1, result.getRooms().size());
         assertEquals(

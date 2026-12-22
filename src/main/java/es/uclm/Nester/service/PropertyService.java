@@ -36,6 +36,11 @@ public class PropertyService {
             throw new IllegalArgumentException("El inmueble es obligatorio.");
         }
 
+        validateProperty(property, true);
+        return propertyRepository.save(property);
+    }
+
+    private static void validateProperty(Property property, boolean newPublication) {
         property.trimTextFields();
 
         requireText(property.getTitle(), "El título");
@@ -58,7 +63,7 @@ public class PropertyService {
                     "Solo un propietario puede publicar inmuebles.");
         }
 
-        if (!Property.PoliticaCancelacion.forNewPublications()
+        if (newPublication && !Property.PoliticaCancelacion.forNewPublications()
                 .contains(property.getPoliticaCancelacion())) {
             throw new IllegalArgumentException(
                     "Selecciona una política de cancelación para nuevas publicaciones.");
@@ -83,8 +88,6 @@ public class PropertyService {
             throw new IllegalArgumentException(
                     "La capacidad ofertada por habitaciones no puede superar la capacidad total del inmueble.");
         }
-
-        return propertyRepository.save(property);
     }
 
     @Transactional(readOnly = true)
@@ -134,7 +137,8 @@ public class PropertyService {
         existingProperty.replaceEditableDetails(updatedProperty);
         requestedRemovals.forEach(existingProperty::removeImagePath);
         newImagePaths.forEach(existingProperty::addImagePath);
-        return publish(existingProperty);
+        validateProperty(existingProperty, false);
+        return propertyRepository.save(existingProperty);
     }
 
     private Property findPropertyForOwner(Long propertyId, User owner) {

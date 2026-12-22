@@ -129,11 +129,10 @@ public class RentalRequestService {
                 checkIn,
                 checkOut,
                 guests,
-                totalPrice);
+                totalPrice,
+                requiresApproval);
 
-        if (!requiresApproval) {
-            rentalRequest.startPaymentPeriod();
-        }
+        rentalRequest.startPaymentPeriod();
 
         return rentalRequestRepository.save(rentalRequest);
     }
@@ -221,21 +220,6 @@ public class RentalRequestService {
                     : "La habitación ya está ocupada en esas fechas.";
             throw new IllegalArgumentException(message);
         }
-        
-        boolean requiresApproval = !immediateReservation
-                && property.getBookingMode() != Property.BookingMode.DIRECT;
-
-        RentalRequest rentalRequest = new RentalRequest(
-                property,
-                room,
-                tenant,
-                checkIn,
-                checkOut,
-                guests,
-                totalPrice,
-                requiresApproval);
-        rentalRequest.startPaymentPeriod();
-        return rentalRequestRepository.save(rentalRequest);
     }
 
     @Transactional(readOnly = true)

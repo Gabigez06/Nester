@@ -117,3 +117,10 @@ Codex preparó el enlace del pie de página, actualizó el formulario y sus vali
 - **Herramienta utilizada:** Asistente de IA (Codex).
 - **Qué se revisó y adaptó:** Se incorporó un visor compartido para las imágenes de portada y galería en el inicio, el catálogo, la lista de deseos y el panel del propietario. El visor conserva las proporciones de cada imagen y permite cerrarlo con el botón, con `Esc` o haciendo clic fuera.
 - **Verificación:** `git diff --check` terminó correctamente. Queda pendiente la prueba manual en el navegador; no se ha ejecutado `clean verify`.
+
+## Edición de inmuebles del propietario
+
+- **Tarea delegada:** Revisar y actualizar el flujo para que un propietario pueda editar sus inmuebles publicados.
+- **Herramienta utilizada:** Asistente de IA (Codex).
+- **Qué se revisó y adaptó:** Se conectaron el formulario de publicación y el controlador para cargar los datos actuales, modificar los detalles y habitaciones, y añadir o eliminar imágenes. Se mantuvieron las comprobaciones de acceso y se ajustó el servicio para validar los cambios sin aplicar restricciones de publicación nueva a inmuebles ya existentes.
+- **Verificación:** No se ha ejecutado una verificación durante esta revisión.

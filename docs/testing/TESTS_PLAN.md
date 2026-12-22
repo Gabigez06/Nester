@@ -16,7 +16,7 @@
 - **Versión del documento:** 0.1  
 - **Responsable de mantener el plan:**  
 - **Sprint / iteración actual:** Hito 3 — mantenimiento de calidad (S9)  
-- **Última actualización:** 20/12/2026  
+- **Última actualización:** 22/12/2026
 
 ---
 
@@ -57,6 +57,7 @@
 | FP-01 |  |  |  | Pendiente / Parcial / Cubierto |
 | FP-02 |  |  |  | Pendiente / Parcial / Cubierto |
 | FP-03 |  |  |  | Pendiente / Parcial / Cubierto |
+| FP-04 | Edición de propiedades propias e imágenes (issue #137) | Un propietario solo modifica sus propiedades y puede añadir o eliminar imágenes individuales respetando el máximo de cinco | Protege autorización, persistencia y conservación de imágenes no seleccionadas | Parcial: pruebas del servicio, sin cobertura del flujo web |
 
 ---
 
@@ -81,6 +82,16 @@
 - **Inválido:** comprueba que una entrada o situación incorrecta se trata de forma controlada.
 - **Límite:** comprueba valores frontera o casos especialmente sensibles.
 - **Regresión:** protege un comportamiento ante cambios futuros.
+
+### Casos de edición de propiedades (issue #137)
+
+| ID | Funcionalidad | Criterio protegido | Tipo de caso | Entrada / situación | Resultado esperado | Prioridad |
+|---|---|---|---|---|---|---|
+| CP-09 | Edición de propiedad | Actualizar datos y gestionar imágenes individuales | Válido | Editar una propiedad propia, retirar una imagen y añadir otra | Se guardan los cambios y se conservan las imágenes no seleccionadas | Alta |
+| CP-10 | Edición de propiedad | No retirar imágenes de otra propiedad | Inválido | Enviar una ruta que no pertenece a la propiedad | Se rechaza la actualización | Alta |
+| CP-11 | Edición de propiedad | Respetar el máximo de cinco imágenes | Límite | Añadir una imagen cuando ya hay cinco y no se retira ninguna | Se rechaza la actualización y se conservan las anteriores | Alta |
+| CP-12 | Edición de propiedad | Restringir la edición al propietario | Inválido | Intentar modificar una propiedad de otro propietario | Se rechaza la actualización | Alta |
+| CP-13 | Edición de propiedad | Rechazar una propiedad inexistente | Inválido | Intentar editar un identificador inexistente | Se rechaza la actualización | Alta |
 
 ---
 
@@ -130,6 +141,18 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 - fallar cuando se rompe el comportamiento protegido;
 - evitar dependencias innecesarias de detalles internos;
 - ser repetibles desde Maven.
+
+### Pruebas de servicio de edición de propiedades
+
+| ID caso | Clase / método JUnit | Tipo | Comportamiento protegido | Estado |
+|---|---|---|---|---|
+| CP-09 | `PropertyServiceTest.shouldUpdatePropertyAndManageImagesIndividually` | Unitaria | Actualiza datos y habitaciones, retira y añade imágenes y conserva las restantes | Implementada |
+| CP-10 | `PropertyServiceTest.shouldRejectRemovingAnImageThatDoesNotBelongToProperty` | Unitaria | Rechaza una ruta que no pertenece a la propiedad | Implementada |
+| CP-11 | `PropertyServiceTest.shouldRejectImageChangesThatExceedMaximumCount` | Unitaria | Rechaza superar las cinco imágenes | Implementada |
+| CP-12 | `PropertyServiceTest.shouldRejectUpdateWhenPropertyBelongsToAnotherOwner` | Unitaria | Impide modificar una propiedad de otro propietario | Implementada |
+| CP-13 | `PropertyServiceTest.shouldRejectUpdateWhenPropertyDoesNotExist` | Unitaria | Rechaza editar una propiedad inexistente | Implementada |
+
+Estas pruebas cubren reglas del servicio. No cubren todavía las rutas web, las redirecciones ni el renderizado del formulario de edición.
 
 ---
 
@@ -198,11 +221,11 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 ### Estado actual
 
 - [x] El conjunto de pruebas puede ejecutarse desde Maven.
-- [x] El build completo finaliza correctamente.
-- [ ] Los fallos existentes están identificados y documentados.
-- [ ] No existen pruebas deshabilitadas o eliminadas únicamente para obtener un build verde.
+- [ ] El build completo finaliza correctamente.
+- [x] Los fallos existentes están identificados y documentados.
+- [x] No se han deshabilitado ni eliminado pruebas para obtener un build verde.
 
-### Última ejecución
+### Ejecución anterior (21/12/2026)
 
 - **Fecha** 21/12/2026.
 - **Resultado** `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS`. Surefire registró 17 pruebas, con 0 fallos, 0 errores y 0 omitidas.
@@ -218,6 +241,15 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 > Esta sección se completa progresivamente durante S7 y S8.
 >
 > **Importante:** la cobertura y Sonar aportan evidencias complementarias, pero no sustituyen el diseño de buenos casos de prueba. El **Hito 2** se cierra en **S7** con pruebas y verificación automatizada; Sonar pertenece a la dimensión de **Calidad** y prepara información para el mantenimiento posterior.
+
+### Última ejecución verificada (22/12/2026)
+
+- Comando: `mvn --% -Dmaven.repo.local=C:\Users\adria\.m2\repository clean verify`. Se uso Maven instalado porque `mvnw.cmd` fallo al evaluar `icm` en PowerShell.
+- Compilacion correcta; Surefire ejecuto 56 pruebas: 2 fallos, 8 errores y 0 omitidas. Resultado: `BUILD FAILURE`.
+- Las 14 pruebas de `PropertyServiceTest` pasaron, incluidas las de edicion e imagenes individuales.
+- `RentalRequestConcurrencyIntegrationTest.tenantCanRequestDifferentRoomsForTheSameDates` esperaba `PENDIENTE_PAGO` y obtuvo `SOLICITADA`.
+- `PaymentServiceIntegrationTest.paymentPageShowsTheCancellationPolicyBeforePayment` esperaba el boton `Pagar`, ausente en la respuesta. Otros 8 errores de esa clase fallaron al ejecutar `pay` con `Esta solicitud ya esta pagada.`
+- Detalle: `target/surefire-reports/`.
 
 ### 10.1 Verificación — S7 · Maven y Surefire
 

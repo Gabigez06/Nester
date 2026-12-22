@@ -304,6 +304,16 @@ body > main { width: 100%; }
     cursor: pointer;
 }
 
+.panel-alquiler .boton-reservar {
+    opacity: 1;
+    cursor: pointer;
+}
+
+.panel-alquiler .boton-reservar:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
 .acciones-alquiler .boton-reservar:disabled {
     opacity: 0.55;
     cursor: not-allowed;

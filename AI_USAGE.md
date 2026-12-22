@@ -83,3 +83,10 @@ Codex preparó el enlace del pie de página, actualizó el formulario y sus vali
 - **Herramienta utilizada:** Asistente de IA (Codex).
 - **Qué se revisó y adaptó:** Se limitó el renderizado del panel a usuarios con perfil de inquilino. En `calendario-alquiler.js` se protegió el listener del botón, se añadieron valores por defecto para precio y capacidad, se validaron los datos de la habitación seleccionada y se pasó el cálculo de noches a fechas UTC. En `payment-method-fields.js` se actualizaron todos los inputs de cada grupo.
 - **Verificación:** `git diff --check` terminó correctamente. No se pudo completar `.\mvnw.cmd clean verify`: el wrapper falló al invocar PowerShell y Maven instalado no pudo descargar dependencias porque el entorno denegó el acceso a Maven Central. Queda pendiente la comprobación manual en navegador.
+
+## Concurrencia y solicitudes por habitación (Issue #112)
+
+- **Tarea:** Evitar que aprobaciones concurrentes acepten solicitudes incompatibles, distinguir solicitudes duplicadas por habitación, retirar métodos de repositorio sin uso y marcar consultas de lectura como `readOnly`.
+- **Herramienta utilizada:** Codex.
+- **Qué se revisó y adaptó:** Se añadió un bloqueo pesimista sobre el inmueble antes de comprobar conflictos al aprobar. El control de duplicados ahora incluye el identificador de habitación. Se retiraron métodos de `RentalRequestRepository` sin llamadas y se añadieron transacciones de solo lectura a las consultas indicadas. Se incorporaron pruebas de integración con H2 para aprobaciones concurrentes y solicitudes en habitaciones distintas.
+- **Verificación:** `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS`: 30 pruebas, 0 fallos, 0 errores y 0 omitidas. Las pruebas nuevas de habitaciones distintas y aprobaciones concurrentes pasaron con H2.

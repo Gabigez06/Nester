@@ -19,20 +19,6 @@ import es.uclm.Nester.domain.RentalRequest.Status;
 public interface RentalRequestRepository
         extends JpaRepository<RentalRequest, Long> {
 
-    List<RentalRequest> findByPropertyIdAndStatus(
-            Long propertyId,
-            Status status);
-
-    List<RentalRequest> findByPropertyIdAndStatusIn(
-            Long propertyId,
-            Collection<Status> statuses);
-
-    List<RentalRequest> findByPropertyIdAndStatusAndCheckInBeforeAndCheckOutAfter(
-            Long propertyId,
-            Status status,
-            LocalDate requestedCheckOut,
-            LocalDate requestedCheckIn);
-
     @Query("""
             SELECT r FROM RentalRequest r
             WHERE r.property.id = :propertyId
@@ -58,19 +44,8 @@ public interface RentalRequestRepository
             @Param("propertyId") Long propertyId,
             @Param("status") Status status,
             @Param("roomId") Long roomId);
-    List<RentalRequest> findByPropertyIdAndStatusInAndCheckInBeforeAndCheckOutAfter(
-            Long propertyId,
-            Collection<Status> statuses,
-            LocalDate requestedCheckOut,
-            LocalDate requestedCheckIn);
-
     List<RentalRequest> findByProperty_Owner_IdOrderByRequestedAtDesc(
             Long ownerId);
-
-    List<RentalRequest> findByTenant_IdAndStatusAndCheckInAfterOrderByCheckInAsc(
-        Long tenantId,
-        Status status,
-        LocalDate checkIn);
 
     List<RentalRequest> findByTenant_IdAndStatusInAndCheckInAfterOrderByCheckInAsc(
             Long tenantId,
@@ -81,9 +56,10 @@ public interface RentalRequestRepository
             Status status,
             LocalDateTime paymentDeadline);
 
-    boolean existsByProperty_IdAndTenant_IdAndStatusAndCheckInLessThanAndCheckOutGreaterThan(
+    boolean existsByProperty_IdAndTenant_IdAndRoom_IdAndStatusAndCheckInLessThanAndCheckOutGreaterThan(
         Long propertyId,
         Long tenantId,
+        Long roomId,
         Status status,
         LocalDate requestedCheckOut,
         LocalDate requestedCheckIn);

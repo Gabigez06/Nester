@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: es.uclm.Nester.web.AccountFlowTest
--------------------------------------------------------------------------------
-Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.672 s -- in es.uclm.Nester.web.AccountFlowTest

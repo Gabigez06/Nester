@@ -215,4 +215,32 @@ El enum `Property.Complement` incluye calefacción, cocina, televisión, parking
 
 El formulario `POST /propiedades/nueva` permite subir hasta cinco imágenes JPG, PNG o WebP de hasta 5 MB cada una. Los archivos se guardan en `uploads/properties` con nombres generados por la aplicación. La propiedad conserva las rutas ordenadas en la colección JPA `property_images` y se sirven mediante `/uploads/**`. La carpeta local de subidas está excluida de Git. Se puede cambiar su ubicación con `NESTER_UPLOAD_DIR`.
 
-Las propiedades muestran una miniatura y una galería en la portada, la lista de deseos y el panel del propietario.
+Las propiedades muestran una miniatura y una galería en el inicio, el catálogo, la lista de deseos y el panel del propietario.
+
+## Política de cancelación y reembolsos (issue #132)
+
+La página de pago muestra la política del inmueble antes de confirmar el pago.
+Las publicaciones nuevas pueden elegir devolución total (100 %), parcial (50 %)
+o no reembolsable (0 %). Se adopta el 50 % de la política parcial que aparece
+en el diagrama del enunciado. Las propiedades existentes con la política del
+90 % conservan su valor y se pueden localizar con el filtro del catálogo.
+
+Cuando el inquilino cancela una reserva confirmada antes del día de entrada,
+`RentalRequestService` calcula la devolución sobre el importe del pago completado
+y redondea a céntimos con `HALF_UP`. Si el resultado es positivo, el pago se
+marca como `REEMBOLSADO`, conserva el importe original y guarda por separado
+el importe devuelto en `refunded_amount`. La notificación al inquilino indica
+ese importe. Con una devolución de cero euros, la reserva se cancela y el
+pago sigue completado. El propietario recibe el aviso de cancelación en ambos
+casos. Los reembolsos históricos sin importe registrado se interpretan como
+totales, que era el comportamiento anterior.
+
+Para comprobarlo, publica un inmueble con política parcial, realiza un pago
+simulado y cancela desde «Mis reservas». Antes de pagar debe aparecer «Reembolsable
+al 50 %». Un pago de 100,01 € debe generar un reembolso simulado de 50,01 €.
+`PaymentServiceIntegrationTest` comprueba la pantalla de pago, los casos de
+100 %, 50 %, 0 % y 90 %, y el rechazo de una segunda cancelación.
+
+Verificación del 22/12/2026 sobre la base `a6f182b` con los cambios de esta
+issue. `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS`. Surefire
+registró 48 pruebas, con 0 fallos, 0 errores y 0 omitidas.

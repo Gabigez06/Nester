@@ -26,13 +26,15 @@ public interface RentalRequestRepository
               AND r.checkIn < :requestedCheckOut
               AND r.checkOut > :requestedCheckIn
               AND (:roomId IS NULL OR r.room IS NULL OR r.room.id = :roomId)
+              AND (:excludeRequestId IS NULL OR r.id <> :excludeRequestId)
             """)
     List<RentalRequest> findConflictingRequests(
             @Param("propertyId") Long propertyId,
             @Param("status") Status status,
             @Param("requestedCheckOut") LocalDate requestedCheckOut,
             @Param("requestedCheckIn") LocalDate requestedCheckIn,
-            @Param("roomId") Long roomId);
+            @Param("roomId") Long roomId,
+            @Param("excludeRequestId") Long excludeRequestId);
 
     @Query("""
             SELECT r FROM RentalRequest r
@@ -44,6 +46,7 @@ public interface RentalRequestRepository
             @Param("propertyId") Long propertyId,
             @Param("status") Status status,
             @Param("roomId") Long roomId);
+
     List<RentalRequest> findByProperty_Owner_IdOrderByRequestedAtDesc(
             Long ownerId);
 
@@ -56,13 +59,22 @@ public interface RentalRequestRepository
             Status status,
             LocalDateTime paymentDeadline);
 
-    boolean existsByProperty_IdAndTenant_IdAndRoom_IdAndStatusAndCheckInLessThanAndCheckOutGreaterThan(
-        Long propertyId,
-        Long tenantId,
-        Long roomId,
-        Status status,
-        LocalDate requestedCheckOut,
-        LocalDate requestedCheckIn);
+    @Query("""
+            SELECT COUNT(r) FROM RentalRequest r
+            WHERE r.property.id = :propertyId
+              AND r.tenant.id = :tenantId
+              AND ((:roomId IS NULL AND r.room IS NULL) OR r.room.id = :roomId)
+              AND r.status IN :statuses
+              AND r.checkIn < :requestedCheckOut
+              AND r.checkOut > :requestedCheckIn
+            """)
+    long countActiveRequests(
+            @Param("propertyId") Long propertyId,
+            @Param("tenantId") Long tenantId,
+            @Param("roomId") Long roomId,
+            @Param("statuses") Collection<Status> statuses,
+            @Param("requestedCheckOut") LocalDate requestedCheckOut,
+            @Param("requestedCheckIn") LocalDate requestedCheckIn);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select request from RentalRequest request where request.id = :requestId")

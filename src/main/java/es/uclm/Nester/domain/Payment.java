@@ -47,6 +47,9 @@ public class Payment {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal amount;
 
+    @Column(precision = 10, scale = 2)
+    private BigDecimal refundedAmount;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Method method;
@@ -97,7 +100,18 @@ public class Payment {
     }
 
     public void refund() {
+        refund(amount);
+    }
+
+    public void refund(BigDecimal refundAmount) {
         requireStatus(Status.COMPLETADO);
+        if (refundAmount == null || refundAmount.signum() <= 0
+                || refundAmount.compareTo(amount) > 0) {
+            throw new IllegalArgumentException(
+                    "El reembolso debe ser positivo y no superar el importe pagado.");
+        }
+
+        this.refundedAmount = refundAmount.setScale(2);
         this.status = Status.REEMBOLSADO;
         this.updatedAt = LocalDateTime.now();
     }
@@ -119,6 +133,14 @@ public class Payment {
 
     public BigDecimal getAmount() {
         return amount;
+    }
+
+    public BigDecimal getRefundedAmount() {
+        if (status == Status.REEMBOLSADO && refundedAmount == null) {
+            // Los reembolsos anteriores al registro del importe siempre eran totales.
+            return amount;
+        }
+        return refundedAmount;
     }
 
     public Method getMethod() {

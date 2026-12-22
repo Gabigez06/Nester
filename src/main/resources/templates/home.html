@@ -119,11 +119,7 @@
                                 <option th:each="politica : ${politicasCancelacion}"
                                         th:value="${politica}"
                                         th:selected="${politica == politicaCancelacionBuscada}"
-                                        th:text="${politica.name() == 'NO_REEMBOLSABLE'
-                                            ? 'No reembolsable'
-                                            : (politica.name() == 'REEMBOLSABLE_90_PER'
-                                                ? 'Reembolsable al 90%'
-                                                : 'Reembolsable')}">
+                                        th:text="${politica.displayName}">
                                 </option>
                             </select>
                         </label>

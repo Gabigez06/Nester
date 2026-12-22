@@ -26,6 +26,13 @@
                 <strong>Total:</strong>
                 <span th:text="|${solicitud.totalPrice} €|">0 €</span>
             </p>
+            <p>
+                <strong>Política de cancelación:</strong>
+                <span th:text="${solicitud.property.politicaCancelacion.displayName}">
+                    Política de cancelación
+                </span>
+                <small>La reserva se puede cancelar antes del día de entrada.</small>
+            </p>
             <p th:if="${solicitud.status.name() == 'PENDIENTE_PAGO'}">
                 <strong>Fecha límite para pagar:</strong>
                 <span th:text="${fechaLimitePago}">fecha límite</span>
@@ -41,11 +48,17 @@
             El plazo para pagar ha vencido. La solicitud se cancelará automáticamente.
         </p>
 
-        <p th:if="${pago != null and pago.status.name() == 'COMPLETADO'}">
+        <p th:if="${pago != null and pago.status.name() == 'COMPLETADO' and solicitud.status.name() == 'SOLICITADA'}">
+            Esta solicitud ya está pagada y está pendiente de la decisión del propietario.
+        </p>
+
+        <p th:if="${pago != null and pago.status.name() == 'COMPLETADO' and solicitud.status.name() == 'CONFIRMADA'}">
             Esta solicitud ya está pagada y la reserva está confirmada.
         </p>
 
-        <form th:if="${(pago == null or pago.status.name() != 'COMPLETADO') and !plazoPagoVencido}"
+        <form th:if="${solicitud.status.name() == 'PENDIENTE_PAGO'
+                      and (pago == null or pago.status.name() != 'COMPLETADO')
+                      and !plazoPagoVencido}"
               th:action="@{/pagos/{requestId}(requestId=${solicitud.id})}"
               method="post" th:object="${form}">
             <label for="method">Método de pago</label>

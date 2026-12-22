@@ -48,13 +48,13 @@ public class UserNotificationService {
         Type type;
         String message;
 
-        if (request.getStatus() == Status.PENDIENTE_PAGO) {
-            type = Type.SOLICITUD_APROBADA;
+        if (request.getStatus() == Status.CONFIRMADA) {
+            type = Type.RESERVA_CONFIRMADA;
             message = "El propietario ha aprobado tu solicitud para "
                     + getRequestedUnit(request)
                     + " de "
                     + request.getProperty().getTitle()
-                    + ". Completa el pago para confirmar la reserva.";
+                    + ". Tu reserva está confirmada.";
         } else if (request.getStatus() == Status.RECHAZADA) {
             type = Type.SOLICITUD_RECHAZADA;
             message = "El propietario ha rechazado tu solicitud para "
@@ -68,8 +68,8 @@ public class UserNotificationService {
         }
 
         UserNotification notification = new UserNotification(request.getTenant(), request, type, message);
-        if (type == Type.SOLICITUD_APROBADA) {
-            saveAndSend(notification, "Solicitud de alquiler aceptada en Nester");
+        if (type == Type.RESERVA_CONFIRMADA) {
+            saveAndSend(notification, "Reserva confirmada en Nester");
         } else {
             notificationRepository.save(notification);
         }

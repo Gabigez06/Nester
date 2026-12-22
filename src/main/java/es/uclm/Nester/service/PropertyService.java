@@ -58,6 +58,12 @@ public class PropertyService {
                     "Solo un propietario puede publicar inmuebles.");
         }
 
+        if (!Property.PoliticaCancelacion.forNewPublications()
+                .contains(property.getPoliticaCancelacion())) {
+            throw new IllegalArgumentException(
+                    "Selecciona una política de cancelación para nuevas publicaciones.");
+        }
+
         if (property.getRooms().size() > property.getBedrooms()) {
             throw new IllegalArgumentException(
                     "No puedes ofertar más habitaciones que las que tiene el inmueble.");

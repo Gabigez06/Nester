@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 /** Indicates that submitted simulated payment details are invalid. */
 public class PaymentDataValidationException extends IllegalArgumentException {

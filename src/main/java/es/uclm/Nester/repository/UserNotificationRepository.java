@@ -1,11 +1,11 @@
-package es.uclm.Nester.repository;
+package es.uclm.nester.repository;
 
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import es.uclm.Nester.domain.UserNotification;
+import es.uclm.nester.domain.UserNotification;
 
 public interface UserNotificationRepository
         extends JpaRepository<UserNotification, Long> {

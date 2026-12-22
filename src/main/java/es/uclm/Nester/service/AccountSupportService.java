@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -9,12 +9,16 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.repository.UserRepository;
-import es.uclm.Nester.service.EmailLoginService.PendingLogin;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.repository.UserRepository;
+import es.uclm.nester.service.EmailLoginService.PendingLogin;
 
 @Service
 public class AccountSupportService {
+
+    private static final int MAX_CONTACT_EMAIL_LENGTH = 254;
+    private static final int MAX_SUBJECT_LENGTH = 120;
+    private static final int MAX_DESCRIPTION_LENGTH = 1000;
 
     private final EmailLoginService emailLoginService;
     private final UserRepository users;
@@ -54,14 +58,14 @@ public class AccountSupportService {
             throw new IllegalArgumentException("Rellena el correo de contacto, el asunto y la descripción.");
         }
 
-        if (contact.length() > 254 || !EmailValidator.getInstance().isValid(contact)
+        if (contact.length() > MAX_CONTACT_EMAIL_LENGTH || !EmailValidator.getInstance().isValid(contact)
                 || contact.indexOf('\r') >= 0 || contact.indexOf('\n') >= 0) {
             throw new IllegalArgumentException("Introduce un correo de contacto válido.");
         }
-        if (topic.length() > 120 || topic.indexOf('\r') >= 0 || topic.indexOf('\n') >= 0) {
+        if (topic.length() > MAX_SUBJECT_LENGTH || topic.indexOf('\r') >= 0 || topic.indexOf('\n') >= 0) {
             throw new IllegalArgumentException("Escribe el asunto en una sola línea de hasta 120 caracteres.");
         }
-        if (details.length() > 1000) {
+        if (details.length() > MAX_DESCRIPTION_LENGTH) {
             throw new IllegalArgumentException("Describe qué ha pasado en un máximo de 1000 caracteres.");
         }
 

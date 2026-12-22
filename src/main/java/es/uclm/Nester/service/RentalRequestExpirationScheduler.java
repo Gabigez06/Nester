@@ -1,17 +1,17 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import java.time.LocalDateTime;
 
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import es.uclm.Nester.domain.RentalRequest.Status;
-import es.uclm.Nester.repository.RentalRequestRepository;
+import es.uclm.nester.domain.RentalRequest.Status;
+import es.uclm.nester.repository.RentalRequestRepository;
 
 @Component
 public class RentalRequestExpirationScheduler {
 
-    private static final long CHECK_INTERVAL_MILLIS = 5 * 60 * 1000;
+    private static final long CHECK_INTERVAL_MILLIS = 5L * 60 * 1000;
 
     private final RentalRequestRepository rentalRequestRepository;
     private final RentalRequestService rentalRequestService;

@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -11,21 +11,24 @@ import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import es.uclm.Nester.domain.Payment;
-import es.uclm.Nester.domain.Property;
-import es.uclm.Nester.domain.PropertyRoom;
-import es.uclm.Nester.domain.RentalRequest;
-import es.uclm.Nester.domain.RentalRequest.Status;
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.User.UserRole;
-import es.uclm.Nester.repository.PaymentRepository;
-import es.uclm.Nester.repository.PropertyRepository;
-import es.uclm.Nester.repository.PropertyRoomRepository;
-import es.uclm.Nester.repository.RentalRequestRepository;
-import es.uclm.Nester.web.dto.OccupiedPeriodResponse;
+import es.uclm.nester.domain.Payment;
+import es.uclm.nester.domain.Property;
+import es.uclm.nester.domain.PropertyRoom;
+import es.uclm.nester.domain.RentalRequest;
+import es.uclm.nester.domain.RentalRequest.Status;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.User.UserRole;
+import es.uclm.nester.repository.PaymentRepository;
+import es.uclm.nester.repository.PropertyRepository;
+import es.uclm.nester.repository.PropertyRoomRepository;
+import es.uclm.nester.repository.RentalRequestRepository;
+import es.uclm.nester.web.dto.OccupiedPeriodResponse;
 
 @Service
 public class RentalRequestService {
+
+    private static final int REFUND_PERCENTAGE_SCALE = 2;
+    private static final int CURRENCY_SCALE = 2;
 
     private static final String PROPERTY_NOT_FOUND = "No se ha encontrado el inmueble.";
     private static final List<Status> STATUSES_BLOCKING_DATES = List.of(
@@ -123,13 +126,8 @@ public class RentalRequestService {
                 && property.getBookingMode() != Property.BookingMode.DIRECT;
 
         RentalRequest rentalRequest = new RentalRequest(
-                property,
-                room,
-                tenant,
-                checkIn,
-                checkOut,
-                guests,
-                totalPrice,
+                new RentalRequest.Details(
+                        property, room, tenant, checkIn, checkOut, guests, totalPrice),
                 requiresApproval);
         rentalRequest.startPaymentPeriod();
 
@@ -262,9 +260,9 @@ public class RentalRequestService {
     public RentalRequest approveRental(Long requestId, User owner) {
         RentalRequest request = getPendingRequestForOwner(requestId, owner);
         Long propertyId = request.getProperty().getId();
-        propertyRepository.findByIdForUpdate(propertyId)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        PROPERTY_NOT_FOUND));
+        if (propertyRepository.findByIdForUpdate(propertyId).isEmpty()) {
+            throw new IllegalArgumentException(PROPERTY_NOT_FOUND);
+        }
 
         Payment payment = paymentRepository.findByRentalRequestId(requestId)
                 .orElseThrow(() -> new IllegalArgumentException(
@@ -472,8 +470,8 @@ public class RentalRequestService {
         int refundPercentage = request.getProperty().getPoliticaCancelacion()
                 .getRefundPercentage();
         BigDecimal refundAmount = payment.getAmount()
-                .multiply(BigDecimal.valueOf(refundPercentage, 2))
-                .setScale(2, RoundingMode.HALF_UP);
+                .multiply(BigDecimal.valueOf(refundPercentage, REFUND_PERCENTAGE_SCALE))
+                .setScale(CURRENCY_SCALE, RoundingMode.HALF_UP);
         if (refundAmount.signum() > 0) {
             payment.refund(refundAmount);
             paymentRepository.save(payment);

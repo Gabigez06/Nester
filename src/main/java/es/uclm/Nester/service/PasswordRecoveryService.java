@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -24,14 +24,17 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import es.uclm.Nester.domain.PasswordResetRequest;
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.repository.EmailLoginChallengeRepository;
-import es.uclm.Nester.repository.PasswordResetRequestRepository;
-import es.uclm.Nester.repository.UserRepository;
+import es.uclm.nester.domain.PasswordResetRequest;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.repository.EmailLoginChallengeRepository;
+import es.uclm.nester.repository.PasswordResetRequestRepository;
+import es.uclm.nester.repository.UserRepository;
 
 @Service
 public class PasswordRecoveryService {
+
+    private static final int MAX_EMAIL_LENGTH = 255;
+    private static final int TOKEN_RANDOM_BYTES = 32;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PasswordRecoveryService.class);
     private static final Duration LINK_LIFETIME = Duration.ofMinutes(20);
@@ -69,7 +72,7 @@ public class PasswordRecoveryService {
         }
 
         String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
-        if (normalizedEmail.isEmpty() || normalizedEmail.length() > 255) {
+        if (normalizedEmail.isEmpty() || normalizedEmail.length() > MAX_EMAIL_LENGTH) {
             return;
         }
 
@@ -130,7 +133,7 @@ public class PasswordRecoveryService {
             return;
         }
 
-        byte[] randomBytes = new byte[32];
+        byte[] randomBytes = new byte[TOKEN_RANDOM_BYTES];
         random.nextBytes(randomBytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes);
         String tokenHash = hash(token);

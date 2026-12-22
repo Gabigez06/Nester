@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -26,19 +26,19 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-import es.uclm.Nester.config.AuthenticatedUserSession;
-import es.uclm.Nester.domain.Payment;
-import es.uclm.Nester.domain.Property;
-import es.uclm.Nester.domain.Property.PoliticaCancelacion;
-import es.uclm.Nester.domain.RentalRequest;
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.UserNotification;
-import es.uclm.Nester.repository.PaymentRepository;
-import es.uclm.Nester.repository.PropertyRepository;
-import es.uclm.Nester.repository.RentalRequestRepository;
-import es.uclm.Nester.repository.UserNotificationRepository;
-import es.uclm.Nester.repository.UserRepository;
-import es.uclm.Nester.service.WishlistService;
+import es.uclm.nester.config.AuthenticatedUserSession;
+import es.uclm.nester.domain.Payment;
+import es.uclm.nester.domain.Property;
+import es.uclm.nester.domain.Property.PoliticaCancelacion;
+import es.uclm.nester.domain.RentalRequest;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.UserNotification;
+import es.uclm.nester.repository.PaymentRepository;
+import es.uclm.nester.repository.PropertyRepository;
+import es.uclm.nester.repository.RentalRequestRepository;
+import es.uclm.nester.repository.UserNotificationRepository;
+import es.uclm.nester.repository.UserRepository;
+import es.uclm.nester.service.WishlistService;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
@@ -186,11 +186,11 @@ class PaymentServiceIntegrationTest {
                         reservation.request().getId(),
                         UserNotification.Type.REEMBOLSO_REALIZADO));
 
+        Long requestId = reservation.request().getId();
+        User owner = reservation.owner();
         assertThrows(
                 IllegalArgumentException.class,
-                () -> rentalRequestService.rejectRental(
-                        reservation.request().getId(),
-                        reservation.owner()));
+                () -> rentalRequestService.rejectRental(requestId, owner));
 
         Payment afterSecondReject = paymentRepository
                 .findByRentalRequestId(reservation.request().getId())
@@ -278,9 +278,10 @@ class PaymentServiceIntegrationTest {
                         reservation.owner(),
                         requestId,
                         UserNotification.Type.RESERVA_CANCELADA).size());
+        User tenant = reservation.tenant();
         assertThrows(
                 IllegalArgumentException.class,
-                () -> rentalRequestService.cancelRental(requestId, reservation.tenant()));
+                () -> rentalRequestService.cancelRental(requestId, tenant));
     }
 
     @Test
@@ -442,19 +443,9 @@ class PaymentServiceIntegrationTest {
                 User.UserRole.PROPIETARIO));
 
         Property property = propertyRepository.save(new Property(
-                "Piso de prueba",
-                "España",
-                "Madrid",
-                "28001",
-                "Calle de prueba 1",
-                Property.PropertyType.PISO,
-                2,
-                2,
-                1,
-                2,
-                Set.of(),
-                "Descripción de prueba",
-                nightlyPrice,
+                new Property.Identity("Piso de prueba", "España", "Madrid", "28001", "Calle de prueba 1", Property.PropertyType.PISO),
+                new Property.Capacity(2, 2, 1, 2, Set.of()),
+                new Property.Offer("Descripción de prueba", nightlyPrice),
                 owner,
                 bookingMode,
                 policy));
@@ -488,12 +479,13 @@ class PaymentServiceIntegrationTest {
         return paymentService.pay(
                 reservation.request().getId(),
                 reservation.tenant(),
-                Payment.Method.PAYPAL,
-                null,
-                null,
-                null,
-                null,
-                paypalEmail);
+                new PaymentDetails(
+                        Payment.Method.PAYPAL,
+                        null,
+                        null,
+                        null,
+                        null,
+                        paypalEmail));
     }
 
     private long countNotifications(

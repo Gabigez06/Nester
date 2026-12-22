@@ -1,4 +1,4 @@
-package es.uclm.Nester.config;
+package es.uclm.nester.config;
 
 import java.nio.file.Path;
 

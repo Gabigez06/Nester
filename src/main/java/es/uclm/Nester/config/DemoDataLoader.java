@@ -1,4 +1,4 @@
-package es.uclm.Nester.config;
+package es.uclm.nester.config;
 
 import java.math.BigDecimal;
 import java.util.Set;
@@ -8,11 +8,11 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import es.uclm.Nester.domain.Property;
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.User.UserRole;
-import es.uclm.Nester.repository.PropertyRepository;
-import es.uclm.Nester.repository.UserRepository;
+import es.uclm.nester.domain.Property;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.User.UserRole;
+import es.uclm.nester.repository.PropertyRepository;
+import es.uclm.nester.repository.UserRepository;
 
 @Component
 @Profile("dev")
@@ -42,35 +42,33 @@ public class DemoDataLoader implements CommandLineRunner {
                         passwordEncoder.encode("propietario"),
                         UserRole.PROPIETARIO)));
 
-        userRepository.findByEmail("usuario@gmail.com")
-                .orElseGet(() -> userRepository.save(new User(
+        if (userRepository.findByEmail("usuario@gmail.com").isEmpty()) {
+            userRepository.save(new User(
                         "Usuario",
                         "Demo",
                         "usuario@gmail.com",
                         "600654321",
                         passwordEncoder.encode("usuario"),
-                        UserRole.INQUILINO)));
+                        UserRole.INQUILINO));
+        }
 
         if (propertyRepository.count() > 0) {
             return;
         }
 
         Property property = new Property(
-                "Apartamento luminoso en el centro",
-                "España",
-                "Toledo",
-                "45001",
-                "Calle Mayor, 10",
-                Property.PropertyType.PISO,
-                2,
-                3,
-                1,
-                4,
-                Set.of(Property.Complement.WIFI, Property.Complement.LAVADORA),
-                "Apartamento de demostración, cómodo y bien situado.",
-                new BigDecimal("85.00"),
+                new Property.Identity(
+                        "Apartamento luminoso en el centro", "Espa\u00f1a", "Toledo",
+                        "45001", "Calle Mayor, 10", Property.PropertyType.PISO),
+                new Property.Capacity(
+                        2, 3, 1, 4,
+                        Set.of(Property.Complement.WIFI, Property.Complement.LAVADORA)),
+                new Property.Offer(
+                        "Apartamento de demostraci\u00f3n, c\u00f3modo y bien situado.",
+                        new BigDecimal("85.00")),
                 owner,
-                Property.BookingMode.BOTH);
+                Property.BookingMode.BOTH,
+                Property.PoliticaCancelacion.REEMBOLSABLE);
 
         propertyRepository.save(property);
     }

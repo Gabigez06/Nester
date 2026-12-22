@@ -1,4 +1,4 @@
-package es.uclm.Nester.web;
+package es.uclm.nester.web;
 
 import java.util.List;
 
@@ -14,10 +14,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.UserNotification;
-import es.uclm.Nester.service.UserNotificationService;
-import es.uclm.Nester.service.AuthenticatedUserService;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.UserNotification;
+import es.uclm.nester.service.UserNotificationService;
+import es.uclm.nester.service.AuthenticatedUserService;
 
 @Controller
 public class UserNotificationController {

@@ -1,4 +1,4 @@
-package es.uclm.Nester.domain;
+package es.uclm.nester.domain;
 
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -33,21 +33,12 @@ class PropertyRoomTest {
         entityManager.persist(owner);
 
         Property property = new Property(
-                "Piso de prueba",
-                "España",
-                "Madrid",
-                "28001",
-                "Calle de prueba 1",
-                Property.PropertyType.PISO,
-                1,
-                1,
-                1,
-                2,
-                Set.of(),
-                "Descripción de prueba",
-                new BigDecimal("50.00"),
+                new Property.Identity("Piso de prueba", "España", "Madrid", "28001", "Calle de prueba 1", Property.PropertyType.PISO),
+                new Property.Capacity(1, 1, 1, 2, Set.of()),
+                new Property.Offer("Descripción de prueba", new BigDecimal("50.00")),
                 owner,
-                Property.BookingMode.REQUEST);
+                Property.BookingMode.REQUEST,
+                Property.PoliticaCancelacion.REEMBOLSABLE);
 
         property.addRoom("Habitación", 2, new BigDecimal("50.00"));
         entityManager.persist(property);

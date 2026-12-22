@@ -1,4 +1,4 @@
-package es.uclm.Nester.web;
+package es.uclm.nester.web;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -13,13 +13,14 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import es.uclm.Nester.domain.Payment;
-import es.uclm.Nester.domain.RentalRequest;
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.User.UserRole;
-import es.uclm.Nester.service.PaymentDataValidationException;
-import es.uclm.Nester.service.PaymentService;
-import es.uclm.Nester.service.AuthenticatedUserService;
+import es.uclm.nester.domain.Payment;
+import es.uclm.nester.domain.RentalRequest;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.User.UserRole;
+import es.uclm.nester.service.PaymentDataValidationException;
+import es.uclm.nester.service.PaymentDetails;
+import es.uclm.nester.service.PaymentService;
+import es.uclm.nester.service.AuthenticatedUserService;
 
 @Controller
 public class PaymentController {
@@ -71,56 +72,73 @@ public class PaymentController {
         if (tenant == null) {
             return LOGIN_REDIRECT;
         }
-
         try {
-            Payment.Method method;
-            try {
-                method = Payment.Method.valueOf(form.getMethod());
-            } catch (IllegalArgumentException | NullPointerException exception) {
-                throw new PaymentDataValidationException("Selecciona un método de pago.");
-            }
-
-            Payment payment = paymentService.pay(
-                    requestId,
-                    tenant,
-                    method,
-                    form.getCardholder(),
-                    form.getCardNumber(),
-                    form.getCardExpiry(),
-                    form.getCardSecurityCode(),
-                    form.getPaypalEmail());
-            if (payment.getStatus() == Payment.Status.FALLIDO) {
-                model.addAttribute(
-                        ERROR_ATTRIBUTE,
-                        "La pasarela simulada ha rechazado el pago. Puedes revisar los datos e intentarlo de nuevo.");
-                populatePaymentPage(requestId, tenant, model, form);
-                return "pago";
-            }
-
-            RentalRequest updatedRequest = payment.getRentalRequest();
-            if (updatedRequest.getStatus() == RentalRequest.Status.SOLICITADA) {
-                redirectAttributes.addFlashAttribute(
-                        "success",
-                        "Pago completado. Tu solicitud está pendiente de aprobación por el propietario.");
-            } else {
-                redirectAttributes.addFlashAttribute(
-                        "success",
-                        "Pago completado. Tu reserva está confirmada.");
-            }
-            return NOTIFICATIONS_REDIRECT;
+            return completePayment(requestId, form, tenant, model, redirectAttributes);
         } catch (PaymentDataValidationException exception) {
-            model.addAttribute(ERROR_ATTRIBUTE, exception.getMessage());
-            try {
-                populatePaymentPage(requestId, tenant, model, form);
-                return "pago";
-            } catch (IllegalArgumentException pageException) {
-                redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE, pageException.getMessage());
-                return NOTIFICATIONS_REDIRECT;
-            }
+            return handlePaymentValidationFailure(requestId, form, tenant, model, redirectAttributes, exception);
         } catch (IllegalArgumentException exception) {
             redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE, exception.getMessage());
             return "redirect:/pagos/" + requestId;
         }
+    }
+
+    private String completePayment(
+            Long requestId,
+            PaymentForm form,
+            User tenant,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+        Payment.Method method;
+        try {
+            method = Payment.Method.valueOf(form.getMethod());
+        } catch (IllegalArgumentException | NullPointerException exception) {
+            throw new PaymentDataValidationException("Selecciona un método de pago.");
+        }
+
+        Payment payment = submitPayment(requestId, tenant, method, form);
+        if (payment.getStatus() == Payment.Status.FALLIDO) {
+            model.addAttribute(
+                    ERROR_ATTRIBUTE,
+                    "La pasarela simulada ha rechazado el pago. Puedes revisar los datos e intentarlo de nuevo.");
+            populatePaymentPage(requestId, tenant, model, form);
+            return "pago";
+        }
+
+        String successMessage = payment.getRentalRequest().getStatus() == RentalRequest.Status.SOLICITADA
+                ? "Pago completado. Tu solicitud está pendiente de aprobación por el propietario."
+                : "Pago completado. Tu reserva está confirmada.";
+        redirectAttributes.addFlashAttribute("success", successMessage);
+        return NOTIFICATIONS_REDIRECT;
+    }
+
+    private String handlePaymentValidationFailure(
+            Long requestId,
+            PaymentForm form,
+            User tenant,
+            Model model,
+            RedirectAttributes redirectAttributes,
+            PaymentDataValidationException exception) {
+        model.addAttribute(ERROR_ATTRIBUTE, exception.getMessage());
+        try {
+            populatePaymentPage(requestId, tenant, model, form);
+            return "pago";
+        } catch (IllegalArgumentException pageException) {
+            redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE, pageException.getMessage());
+            return NOTIFICATIONS_REDIRECT;
+        }
+    }
+    private Payment submitPayment(
+            Long requestId, User tenant, Payment.Method method, PaymentForm form) {
+        return paymentService.pay(
+                requestId,
+                tenant,
+                new PaymentDetails(
+                        method,
+                        form.getCardholder(),
+                        form.getCardNumber(),
+                        form.getCardExpiry(),
+                        form.getCardSecurityCode(),
+                        form.getPaypalEmail()));
     }
 
     private void populatePaymentPage(

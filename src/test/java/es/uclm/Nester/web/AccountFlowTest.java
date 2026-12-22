@@ -1,4 +1,4 @@
-package es.uclm.Nester.web;
+package es.uclm.nester.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -47,19 +47,19 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.User.UserRole;
-import es.uclm.Nester.domain.Property;
-import es.uclm.Nester.domain.RentalRequest;
-import es.uclm.Nester.domain.UserNotification;
-import es.uclm.Nester.config.AuthenticatedUserSession;
-import es.uclm.Nester.repository.UserRepository;
-import es.uclm.Nester.repository.PropertyRepository;
-import es.uclm.Nester.repository.RentalRequestRepository;
-import es.uclm.Nester.repository.UserNotificationRepository;
-import es.uclm.Nester.service.PropertyService;
-import es.uclm.Nester.service.UserService;
-import es.uclm.Nester.service.AccountSupportService;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.User.UserRole;
+import es.uclm.nester.domain.Property;
+import es.uclm.nester.domain.RentalRequest;
+import es.uclm.nester.domain.UserNotification;
+import es.uclm.nester.config.AuthenticatedUserSession;
+import es.uclm.nester.repository.UserRepository;
+import es.uclm.nester.repository.PropertyRepository;
+import es.uclm.nester.repository.RentalRequestRepository;
+import es.uclm.nester.repository.UserNotificationRepository;
+import es.uclm.nester.service.PropertyService;
+import es.uclm.nester.service.UserService;
+import es.uclm.nester.service.AccountSupportService;
 
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:account-flow-tests;DB_CLOSE_ON_EXIT=FALSE",
@@ -456,21 +456,12 @@ class AccountFlowTest {
 
     private static Property property(User owner, String title, String city) {
         return new Property(
-                title,
-                "España",
-                city,
-                "28001",
-                "Calle 1",
-                Property.PropertyType.PISO,
-                2,
-                2,
-                1,
-                2,
-                Set.of(),
-                "Alojamiento de prueba",
-                new BigDecimal("25.00"),
+                new Property.Identity(title, "España", city, "28001", "Calle 1", Property.PropertyType.PISO),
+                new Property.Capacity(2, 2, 1, 2, Set.of()),
+                new Property.Offer("Alojamiento de prueba", new BigDecimal("25.00")),
                 owner,
-                Property.BookingMode.REQUEST);
+                Property.BookingMode.REQUEST,
+                Property.PoliticaCancelacion.REEMBOLSABLE);
     }
 
     private static String newEmail() {

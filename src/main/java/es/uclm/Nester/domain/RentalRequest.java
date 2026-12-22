@@ -1,4 +1,4 @@
-package es.uclm.Nester.domain;
+package es.uclm.nester.domain;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -30,7 +30,7 @@ public class RentalRequest {
         SOLICITADA("Solicitada"),
         PENDIENTE_PAGO("Pendiente de pago"),
         CONFIRMADA("Confirmada"),
-        @Deprecated
+        @Deprecated(since = "2.0", forRemoval = false)
         APROBADA("Aprobada"),
         RECHAZADA("Rechazada"),
         CANCELADA("Cancelada");
@@ -90,6 +90,16 @@ public class RentalRequest {
     protected RentalRequest() {
     }
 
+    public record Details(
+            Property property,
+            PropertyRoom room,
+            User tenant,
+            LocalDate checkIn,
+            LocalDate checkOut,
+            int guests,
+            BigDecimal totalPrice) {
+    }
+
     public RentalRequest(
             Property property,
             User tenant,
@@ -108,14 +118,7 @@ public class RentalRequest {
             LocalDate checkOut,
             int guests,
             BigDecimal totalPrice) {
-        this(
-                property,
-                room,
-                tenant,
-                checkIn,
-                checkOut,
-                guests,
-                totalPrice,
+        this(new Details(property, room, tenant, checkIn, checkOut, guests, totalPrice),
                 property == null || property.getBookingMode() != Property.BookingMode.DIRECT);
     }
 
@@ -127,25 +130,18 @@ public class RentalRequest {
             int guests,
             BigDecimal totalPrice,
             boolean requiresApproval) {
-        this(property, null, tenant, checkIn, checkOut, guests, totalPrice, requiresApproval);
+        this(new Details(property, null, tenant, checkIn, checkOut, guests, totalPrice),
+                requiresApproval);
     }
 
-    public RentalRequest(
-            Property property,
-            PropertyRoom room,
-            User tenant,
-            LocalDate checkIn,
-            LocalDate checkOut,
-            int guests,
-            BigDecimal totalPrice,
-            boolean requiresApproval) {
-        this.property = property;
-        this.room = room;
-        this.tenant = tenant;
-        this.checkIn = checkIn;
-        this.checkOut = checkOut;
-        this.guests = guests;
-        this.totalPrice = totalPrice;
+    public RentalRequest(Details details, boolean requiresApproval) {
+        this.property = details.property();
+        this.room = details.room();
+        this.tenant = details.tenant();
+        this.checkIn = details.checkIn();
+        this.checkOut = details.checkOut();
+        this.guests = details.guests();
+        this.totalPrice = details.totalPrice();
         this.status = Status.SOLICITADA;
         this.requestedAt = LocalDateTime.now();
         this.requiresApproval = requiresApproval;
@@ -199,7 +195,7 @@ public class RentalRequest {
         return requiresApproval;
     }
 
-    @Deprecated
+    @Deprecated(since = "2.0", forRemoval = false)
     public void setStatus(Status status) {
         this.status = status;
     }

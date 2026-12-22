@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
@@ -7,15 +7,15 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import es.uclm.Nester.domain.Payment;
-import es.uclm.Nester.domain.Payment.Method;
-import es.uclm.Nester.domain.Payment.SimulatedResult;
-import es.uclm.Nester.domain.Payment.Status;
-import es.uclm.Nester.domain.RentalRequest;
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.User.UserRole;
-import es.uclm.Nester.repository.PaymentRepository;
-import es.uclm.Nester.repository.RentalRequestRepository;
+import es.uclm.nester.domain.Payment;
+import es.uclm.nester.domain.Payment.Method;
+import es.uclm.nester.domain.Payment.SimulatedResult;
+import es.uclm.nester.domain.Payment.Status;
+import es.uclm.nester.domain.RentalRequest;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.User.UserRole;
+import es.uclm.nester.repository.PaymentRepository;
+import es.uclm.nester.repository.RentalRequestRepository;
 
 @Service
 public class PaymentService {
@@ -59,12 +59,11 @@ public class PaymentService {
     public Payment pay(
             Long requestId,
             User tenant,
-            Method method,
-            String cardholder,
-            String cardNumber,
-            String cardExpiry,
-            String cardSecurityCode,
-            String paypalEmail) {
+            PaymentDetails details) {
+        if (details == null) {
+            throw new IllegalArgumentException("Selecciona un mÃ©todo de pago.");
+        }
+        Method method = details.method();
         if (method == null) {
             throw new IllegalArgumentException("Selecciona un método de pago.");
         }
@@ -94,11 +93,11 @@ public class PaymentService {
 
         SimulatedResult result = simulatedPaymentGateway.process(
                 method,
-                cardholder,
-                cardNumber,
-                cardExpiry,
-                cardSecurityCode,
-                paypalEmail);
+                details.cardholder(),
+                details.cardNumber(),
+                details.cardExpiry(),
+                details.cardSecurityCode(),
+                details.paypalEmail());
 
         if (payment.getId() != null) {
             payment.startRetry(method);

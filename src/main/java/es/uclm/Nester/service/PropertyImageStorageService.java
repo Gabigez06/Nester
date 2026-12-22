@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -12,7 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import es.uclm.Nester.domain.Property;
+import es.uclm.nester.domain.Property;
 
 @Service
 public class PropertyImageStorageService {
@@ -83,17 +83,11 @@ public class PropertyImageStorageService {
         String expectedPrefix = "/uploads/properties/";
 
         for (String imagePath : imagePaths) {
-            if (imagePath == null || !imagePath.startsWith(expectedPrefix)) {
+            if (!isValidStoredImagePath(imagePath, expectedPrefix)) {
                 continue;
             }
 
             String fileName = imagePath.substring(expectedPrefix.length());
-            if (fileName.isBlank()
-                    || fileName.contains("/")
-                    || fileName.contains("\\")) {
-                continue;
-            }
-
             Path storedFile = propertyImageDirectory.resolve(fileName).normalize();
             if (storedFile.startsWith(propertyImageDirectory)) {
                 storedFiles.add(storedFile);
@@ -101,6 +95,16 @@ public class PropertyImageStorageService {
         }
 
         deleteStoredFiles(storedFiles);
+    }
+
+    private static boolean isValidStoredImagePath(String imagePath, String expectedPrefix) {
+        if (imagePath == null || !imagePath.startsWith(expectedPrefix)) {
+            return false;
+        }
+        String fileName = imagePath.substring(expectedPrefix.length());
+        return !fileName.isBlank()
+                && !fileName.contains("/")
+                && !fileName.contains("\\");
     }
 
     private static String extensionFor(String contentType) {

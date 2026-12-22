@@ -1,4 +1,4 @@
-package es.uclm.Nester.config;
+package es.uclm.nester.config;
 
 import java.io.Serializable;
 import java.nio.charset.StandardCharsets;
@@ -6,8 +6,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.User.UserRole;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.User.UserRole;
 
 /** Minimal session data needed to identify an authenticated account. */
 public record AuthenticatedUserSession(

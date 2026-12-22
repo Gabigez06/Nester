@@ -1,4 +1,4 @@
-package es.uclm.Nester.web;
+package es.uclm.nester.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

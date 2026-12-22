@@ -1,4 +1,4 @@
-package es.uclm.Nester.web;
+package es.uclm.nester.web;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -14,10 +14,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import es.uclm.Nester.config.AuthenticatedUserSession;
-import es.uclm.Nester.service.PasswordRecoveryService;
-import es.uclm.Nester.service.PasswordRecoveryService.InvalidResetLinkException;
-import es.uclm.Nester.service.PasswordRecoveryService.ResetAccount;
+import es.uclm.nester.config.AuthenticatedUserSession;
+import es.uclm.nester.service.PasswordRecoveryService;
+import es.uclm.nester.service.PasswordRecoveryService.InvalidResetLinkException;
+import es.uclm.nester.service.PasswordRecoveryService.ResetAccount;
 
 @Controller
 public class PasswordRecoveryController {
@@ -74,11 +74,7 @@ public class PasswordRecoveryController {
                 session.invalidate();
             }
 
-            try {
-                recovery.sendPasswordChangedNotice(resetAccount.email());
-            } catch (TaskRejectedException exception) {
-                LOGGER.warn("No se pudo programar el aviso de cambio de contraseña.");
-            }
+            sendPasswordChangedNotice(resetAccount.email());
 
             redirectAttributes.addFlashAttribute("message", "Contraseña cambiada. Inicia sesión con la nueva.");
             return "redirect:/login";
@@ -92,6 +88,14 @@ public class PasswordRecoveryController {
             model.addAttribute("token", token);
             model.addAttribute("error", exception.getMessage());
             return "restablecer-contrasena";
+        }
+    }
+
+    private void sendPasswordChangedNotice(String email) {
+        try {
+            recovery.sendPasswordChangedNotice(email);
+        } catch (TaskRejectedException exception) {
+            LOGGER.warn("No se pudo programar el aviso de cambio de contraseña.");
         }
     }
 

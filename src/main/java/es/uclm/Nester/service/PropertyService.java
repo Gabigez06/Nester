@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -12,11 +12,12 @@ import java.util.Set;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
-import es.uclm.Nester.domain.Property;
-import es.uclm.Nester.domain.RentalRequest;
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.User.UserRole;
-import es.uclm.Nester.repository.PropertyRepository;
+import es.uclm.nester.domain.Property;
+import es.uclm.nester.domain.RentalRequest;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.User.UserRole;
+import es.uclm.nester.repository.PropertyRepository;
+import es.uclm.nester.repository.PropertySearchQuery;
 
 @Service
 public class PropertyService {
@@ -97,11 +98,21 @@ public class PropertyService {
 
     @Transactional
     public Property updateProperty(Long propertyId, User owner, Property updatedProperty) {
-        return updateProperty(propertyId, owner, updatedProperty, List.of(), List.of());
+        return updatePropertyInternal(propertyId, owner, updatedProperty, List.of(), List.of());
     }
 
     @Transactional
     public Property updateProperty(
+            Long propertyId,
+            User owner,
+            Property updatedProperty,
+            List<String> imagePathsToRemove,
+            List<String> addedImagePaths) {
+        return updatePropertyInternal(
+                propertyId, owner, updatedProperty, imagePathsToRemove, addedImagePaths);
+    }
+
+    private Property updatePropertyInternal(
             Long propertyId,
             User owner,
             Property updatedProperty,
@@ -182,40 +193,31 @@ public class PropertyService {
             Property.BookingMode bookingMode,
             Property.PoliticaCancelacion politicaCancelacion,
             Set<Property.Complement> complements) {
-        return buscarAlojamiento(
-                destino,
-                type,
-                bookingMode,
-                politicaCancelacion,
-                complements,
-                null,
-                null,
-                null,
-                null,
-                null);
+        return buscarAlojamiento(PropertySearchCriteria.create()
+                .destination(destino)
+                .type(type)
+                .bookingMode(bookingMode)
+                .cancellationPolicy(politicaCancelacion)
+                .complements(complements));
     }
 
-    public List<Property> buscarAlojamiento(
-            String destino,
-            Property.PropertyType type,
-            Property.BookingMode bookingMode,
-            Property.PoliticaCancelacion politicaCancelacion,
-            Set<Property.Complement> complements,
-            LocalDate checkIn,
-            LocalDate checkOut,
-            BigDecimal minPrice,
-            BigDecimal maxPrice,
-            Integer guests) {
-
+    public List<Property> buscarAlojamiento(PropertySearchCriteria criteria) {
+        LocalDate checkIn = criteria.checkIn();
+        LocalDate checkOut = criteria.checkOut();
+        BigDecimal minPrice = criteria.minPrice();
+        BigDecimal maxPrice = criteria.maxPrice();
+        Integer guests = criteria.guests();
         validateDateRange(checkIn, checkOut);
         validatePriceRange(minPrice, maxPrice);
         validateGuests(guests);
 
+        String destino = criteria.destination();
         String searchDestino = destino == null || destino.isBlank()
                 ? null
                 : escapeLikeWildcards(destino.trim());
 
-        Set<Property.BookingMode> bookingModes = bookingModesFor(bookingMode);
+        Set<Property.BookingMode> bookingModes = bookingModesFor(criteria.bookingMode());
+        Set<Property.Complement> complements = criteria.complements();
         Set<Property.Complement> selectedComplements =
                 complements == null || complements.isEmpty()
                         ? EnumSet.allOf(Property.Complement.class)
@@ -229,19 +231,14 @@ public class PropertyService {
             effectiveCheckOut = null;
         }
 
-        return propertyRepository.buscarAlojamiento(
-                searchDestino,
-                type,
-                bookingModes,
-                politicaCancelacion,
-                selectedComplements,
-                complementCount,
-                minPrice,
-                maxPrice,
-                guests,
-                effectiveCheckIn,
-                effectiveCheckOut,
-                STATUSES_BLOCKING_DATES);
+        return propertyRepository.buscarAlojamiento(new PropertySearchQuery(
+                new PropertySearchQuery.Destination(
+                        searchDestino, criteria.type(), bookingModes),
+                new PropertySearchQuery.Features(
+                        criteria.cancellationPolicy(), selectedComplements, complementCount),
+                new PropertySearchQuery.PriceAndGuests(minPrice, maxPrice, guests),
+                new PropertySearchQuery.Availability(
+                        effectiveCheckIn, effectiveCheckOut, STATUSES_BLOCKING_DATES)));
     }
 
     private static void validateDateRange(LocalDate checkIn, LocalDate checkOut) {

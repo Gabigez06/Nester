@@ -1,4 +1,4 @@
-package es.uclm.Nester.config;
+package es.uclm.nester.config;
 
 import java.io.IOException;
 import java.util.List;
@@ -14,8 +14,8 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.repository.UserRepository;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.repository.UserRepository;
 
 /** Rebuilds Spring Security authentication from the minimal authenticated session record. */
 public class SessionUserAuthenticationFilter extends OncePerRequestFilter {

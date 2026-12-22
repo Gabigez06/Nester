@@ -1,4 +1,4 @@
-package es.uclm.Nester.web;
+package es.uclm.nester.web;
 
 import java.io.Serializable;
 import java.util.UUID;
@@ -18,8 +18,8 @@ import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.WebUtils;
 
-import es.uclm.Nester.service.AccountSupportService;
-import es.uclm.Nester.service.EmailLoginService.PendingLogin;
+import es.uclm.nester.service.AccountSupportService;
+import es.uclm.nester.service.EmailLoginService.PendingLogin;
 
 @Controller
 public class AccountSupportController {

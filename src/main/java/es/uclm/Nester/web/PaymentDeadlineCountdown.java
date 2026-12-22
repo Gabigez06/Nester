@@ -1,4 +1,4 @@
-package es.uclm.Nester.web;
+package es.uclm.nester.web;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -6,8 +6,8 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
-import es.uclm.Nester.domain.RentalRequest;
-import es.uclm.Nester.domain.RentalRequest.Status;
+import es.uclm.nester.domain.RentalRequest;
+import es.uclm.nester.domain.RentalRequest.Status;
 
 public final class PaymentDeadlineCountdown {
 

@@ -1,11 +1,7 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.anyCollection;
-import static org.mockito.ArgumentMatchers.anySet;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -22,10 +18,11 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import es.uclm.Nester.domain.Property;
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.User.UserRole;
-import es.uclm.Nester.repository.PropertyRepository;
+import es.uclm.nester.domain.Property;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.User.UserRole;
+import es.uclm.nester.repository.PropertyRepository;
+import es.uclm.nester.repository.PropertySearchQuery;
 
 class PropertyServiceTest {
 
@@ -44,10 +41,12 @@ class PropertyServiceTest {
         when(repository.save(existing)).thenReturn(existing);
 
         Property updated = new Property(
-                "Piso actualizado", "España", "Toledo", "45001", "Calle 2",
-                Property.PropertyType.CASA, 2, 3, 1, 3, Set.of(Property.Complement.WIFI),
-                "Descripción actualizada", new BigDecimal("95.00"), owner,
-                Property.BookingMode.BOTH, Property.PoliticaCancelacion.REEMBOLSABLE_90_PER);
+                new Property.Identity("Piso actualizado", "España", "Toledo", "45001", "Calle 2", Property.PropertyType.CASA),
+                new Property.Capacity(2, 3, 1, 3, Set.of(Property.Complement.WIFI)),
+                new Property.Offer("Descripción actualizada", new BigDecimal("95.00")),
+                owner,
+                Property.BookingMode.BOTH,
+                Property.PoliticaCancelacion.REEMBOLSABLE_90_PER);
         updated.addRoom("Habitación A", 2, new BigDecimal("45.00"));
 
         Property result = service.updateProperty(
@@ -78,14 +77,17 @@ class PropertyServiceTest {
         Property existing = ownedProperty("Piso", owner);
         existing.addImagePath("/uploads/properties/cover.jpg");
         when(repository.findById(10L)).thenReturn(Optional.of(existing));
+        Property updated = ownedProperty("Piso editado", owner);
+        List<String> imagePathsToRemove = List.of("/uploads/properties/other.jpg");
+        List<String> imagesToAdd = List.of();
 
         assertThrows(IllegalArgumentException.class,
                 () -> service.updateProperty(
                         10L,
                         owner,
-                        ownedProperty("Piso editado", owner),
-                        List.of("/uploads/properties/other.jpg"),
-                        List.of()));
+                        updated,
+                        imagePathsToRemove,
+                        imagesToAdd));
 
         assertEquals(List.of("/uploads/properties/cover.jpg"), existing.getImagePaths());
         verify(repository, never()).save(existing);
@@ -101,14 +103,17 @@ class PropertyServiceTest {
             existing.addImagePath("/uploads/properties/image-" + index + ".jpg");
         }
         when(repository.findById(10L)).thenReturn(Optional.of(existing));
+        Property updated = ownedProperty("Piso editado", owner);
+        List<String> imagePathsToRemove = List.of();
+        List<String> imagesToAdd = List.of("/uploads/properties/new.jpg");
 
         assertThrows(IllegalArgumentException.class,
                 () -> service.updateProperty(
                         10L,
                         owner,
-                        ownedProperty("Piso editado", owner),
-                        List.of(),
-                        List.of("/uploads/properties/new.jpg")));
+                        updated,
+                        imagePathsToRemove,
+                        imagesToAdd));
 
         assertEquals(Property.MAX_IMAGES, existing.getImagePaths().size());
         verify(repository, never()).save(existing);
@@ -139,10 +144,10 @@ class PropertyServiceTest {
         PropertyService service = new PropertyService(repository);
         User owner = owner(1L, "owner@example.com");
         when(repository.findById(10L)).thenReturn(Optional.empty());
+        Property updated = ownedProperty("Piso", owner);
 
         assertThrows(IllegalArgumentException.class,
-                () -> service.updateProperty(10L, owner,
-                        ownedProperty("Piso", owner)));
+                () -> service.updateProperty(10L, owner, updated));
 
         verify(repository, never()).save(org.mockito.ArgumentMatchers.any());
     }
@@ -164,30 +169,18 @@ class PropertyServiceTest {
         PropertyRepository repository = mock(PropertyRepository.class);
         PropertyService service = new PropertyService(repository);
 
-        assertThrows(IllegalArgumentException.class,
-                () -> service.publish(property("   ", "España", "Madrid", 2, 2, 1, 2, "25.00")));
-        assertThrows(IllegalArgumentException.class,
-                () -> service.publish(property("Piso", "España", " ", 2, 2, 1, 2, "25.00")));
-        assertThrows(IllegalArgumentException.class,
-                () -> service.publish(property("Piso", "España", "Madrid", 2, 2, 1, 2, "25.00", " ", "Calle 1", "Descripción válida")));
-        assertThrows(IllegalArgumentException.class,
-                () -> service.publish(property("Piso", "España", "Madrid", 2, 2, 1, 2, "25.00", "28001", " ", "Descripción válida")));
-        assertThrows(IllegalArgumentException.class,
-                () -> service.publish(property("Piso", "España", "Madrid", 2, 2, 1, 2, "25.00", "28001", "Calle 1", " ")));
-        assertThrows(IllegalArgumentException.class,
-                () -> service.publish(property("Piso", " ", "Madrid", 2, 2, 1, 2, "25.00")));
-        assertThrows(IllegalArgumentException.class,
-                () -> service.publish(property("Piso", "España", "Madrid", 2, 0, 1, 2, "25.00")));
-        assertThrows(IllegalArgumentException.class,
-                () -> service.publish(property("Piso", "España", "Madrid", 2, 2, 0, 2, "25.00")));
-        assertThrows(IllegalArgumentException.class,
-                () -> service.publish(property("Piso", "España", "Madrid", 2, 2, 1, 0, "25.00")));
-        assertThrows(IllegalArgumentException.class,
-                () -> service.publish(property("Piso", "España", "Madrid", 0, 2, 1, 2, "25.00")));
-        assertThrows(IllegalArgumentException.class,
-                () -> service.publish(property("Piso", "España", "Madrid", 2, 2, 1, 2, "-1.00")));
-        assertThrows(IllegalArgumentException.class,
-                () -> service.publish(property("Piso", "España", "Madrid", 2, 2, 1, 2, "0.00")));
+        assertInvalidPublication(service, property("   ", "España", "Madrid", 2, 2, 1, 2, "25.00"));
+        assertInvalidPublication(service, property("Piso", "España", " ", 2, 2, 1, 2, "25.00"));
+        assertInvalidPublication(service, property("Piso", "España", "Madrid", 2, 2, 1, 2, "25.00", " ", "Calle 1", "Descripción válida"));
+        assertInvalidPublication(service, property("Piso", "España", "Madrid", 2, 2, 1, 2, "25.00", "28001", " ", "Descripción válida"));
+        assertInvalidPublication(service, property("Piso", "España", "Madrid", 2, 2, 1, 2, "25.00", "28001", "Calle 1", " "));
+        assertInvalidPublication(service, property("Piso", " ", "Madrid", 2, 2, 1, 2, "25.00"));
+        assertInvalidPublication(service, property("Piso", "España", "Madrid", 2, 0, 1, 2, "25.00"));
+        assertInvalidPublication(service, property("Piso", "España", "Madrid", 2, 2, 0, 2, "25.00"));
+        assertInvalidPublication(service, property("Piso", "España", "Madrid", 2, 2, 1, 0, "25.00"));
+        assertInvalidPublication(service, property("Piso", "España", "Madrid", 0, 2, 1, 2, "25.00"));
+        assertInvalidPublication(service, property("Piso", "España", "Madrid", 2, 2, 1, 2, "-1.00"));
+        assertInvalidPublication(service, property("Piso", "España", "Madrid", 2, 2, 1, 2, "0.00"));
 
         verifyNoInteractions(repository);
     }
@@ -199,21 +192,9 @@ class PropertyServiceTest {
 
         service.buscarAlojamiento("  10%_!  ", null);
 
-        ArgumentCaptor<String> destination = ArgumentCaptor.forClass(String.class);
-        verify(repository).buscarAlojamiento(
-                destination.capture(),
-                isNull(),
-                anySet(),
-                isNull(),
-                anySet(),
-                eq(0L),
-                isNull(),
-                isNull(),
-                isNull(),
-                isNull(),
-                isNull(),
-                anyCollection());
-        assertEquals("10!%!_!!", destination.getValue());
+        ArgumentCaptor<PropertySearchQuery> query = ArgumentCaptor.forClass(PropertySearchQuery.class);
+        verify(repository).buscarAlojamiento(query.capture());
+        assertEquals("10!%!_!!", query.getValue().destination().text());
     }
 
     @Test
@@ -221,16 +202,10 @@ class PropertyServiceTest {
         PropertyRepository repository = mock(PropertyRepository.class);
         PropertyService service = new PropertyService(repository);
 
-        assertThrows(IllegalArgumentException.class, () ->
-                service.buscarAlojamiento(null, null, null, null, Set.of(),
-                        LocalDate.of(2026, 12, 20),
-                        LocalDate.of(2026, 12, 20),
-                        null, null, null));
-        assertThrows(IllegalArgumentException.class, () ->
-                service.buscarAlojamiento(null, null, null, null, Set.of(),
-                        LocalDate.of(2026, 12, 20),
-                        LocalDate.of(2026, 12, 18),
-                        null, null, null));
+        assertInvalidSearch(service, criteria(
+                LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 20), null, null, null));
+        assertInvalidSearch(service, criteria(
+                LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 18), null, null, null));
 
         verifyNoInteractions(repository);
     }
@@ -240,16 +215,13 @@ class PropertyServiceTest {
         PropertyRepository repository = mock(PropertyRepository.class);
         PropertyService service = new PropertyService(repository);
 
-        service.buscarAlojamiento(null, null, null, null, Set.of(),
-                LocalDate.of(2026, 12, 20),
-                null,
-                null, null, null);
+        service.buscarAlojamiento(criteria(
+                LocalDate.of(2026, 12, 20), null, null, null, null));
 
-        verify(repository).buscarAlojamiento(
-                isNull(), isNull(), anySet(), isNull(), anySet(), eq(0L),
-                isNull(), isNull(), isNull(),
-                isNull(), isNull(),
-                anyCollection());
+        ArgumentCaptor<PropertySearchQuery> query = ArgumentCaptor.forClass(PropertySearchQuery.class);
+        verify(repository).buscarAlojamiento(query.capture());
+        assertEquals(null, query.getValue().availability().checkIn());
+        assertEquals(null, query.getValue().availability().checkOut());
     }
 
     @Test
@@ -260,20 +232,16 @@ class PropertyServiceTest {
         LocalDate checkIn = LocalDate.of(2026, 12, 20);
         LocalDate checkOut = LocalDate.of(2026, 12, 24);
 
-        service.buscarAlojamiento(null, null, null, null, Set.of(),
-                checkIn, checkOut,
-                new BigDecimal("50.00"),
-                new BigDecimal("150.00"),
-                3);
+        service.buscarAlojamiento(criteria(
+                checkIn, checkOut, new BigDecimal("50.00"), new BigDecimal("150.00"), 3));
 
-        verify(repository).buscarAlojamiento(
-                isNull(), isNull(), anySet(), isNull(), anySet(), eq(0L),
-                eq(new BigDecimal("50.00")),
-                eq(new BigDecimal("150.00")),
-                eq(3),
-                eq(checkIn),
-                eq(checkOut),
-                anyCollection());
+        ArgumentCaptor<PropertySearchQuery> query = ArgumentCaptor.forClass(PropertySearchQuery.class);
+        verify(repository).buscarAlojamiento(query.capture());
+        assertEquals(new BigDecimal("50.00"), query.getValue().priceAndGuests().minPrice());
+        assertEquals(new BigDecimal("150.00"), query.getValue().priceAndGuests().maxPrice());
+        assertEquals(3, query.getValue().priceAndGuests().guests());
+        assertEquals(checkIn, query.getValue().availability().checkIn());
+        assertEquals(checkOut, query.getValue().availability().checkOut());
     }
 
     @Test
@@ -281,14 +249,8 @@ class PropertyServiceTest {
         PropertyRepository repository = mock(PropertyRepository.class);
         PropertyService service = new PropertyService(repository);
 
-        assertThrows(IllegalArgumentException.class, () ->
-                service.buscarAlojamiento(null, null, null, null, Set.of(),
-                        null, null,
-                        new BigDecimal("-1"), null, null));
-        assertThrows(IllegalArgumentException.class, () ->
-                service.buscarAlojamiento(null, null, null, null, Set.of(),
-                        null, null,
-                        null, new BigDecimal("-1"), null));
+        assertInvalidSearch(service, criteria(null, null, new BigDecimal("-1"), null, null));
+        assertInvalidSearch(service, criteria(null, null, null, new BigDecimal("-1"), null));
 
         verifyNoInteractions(repository);
     }
@@ -298,12 +260,8 @@ class PropertyServiceTest {
         PropertyRepository repository = mock(PropertyRepository.class);
         PropertyService service = new PropertyService(repository);
 
-        assertThrows(IllegalArgumentException.class, () ->
-                service.buscarAlojamiento(null, null, null, null, Set.of(),
-                        null, null,
-                        new BigDecimal("200.00"),
-                        new BigDecimal("100.00"),
-                        null));
+        assertInvalidSearch(service, criteria(
+                null, null, new BigDecimal("200.00"), new BigDecimal("100.00"), null));
 
         verifyNoInteractions(repository);
     }
@@ -313,12 +271,8 @@ class PropertyServiceTest {
         PropertyRepository repository = mock(PropertyRepository.class);
         PropertyService service = new PropertyService(repository);
 
-        assertThrows(IllegalArgumentException.class, () ->
-                service.buscarAlojamiento(null, null, null, null, Set.of(),
-                        null, null, null, null, 0));
-        assertThrows(IllegalArgumentException.class, () ->
-                service.buscarAlojamiento(null, null, null, null, Set.of(),
-                        null, null, null, null, -1));
+        assertInvalidSearch(service, criteria(null, null, null, null, 0));
+        assertInvalidSearch(service, criteria(null, null, null, null, -1));
 
         verifyNoInteractions(repository);
     }
@@ -336,6 +290,29 @@ class PropertyServiceTest {
                 "28001", "Calle 1", "Descripción válida");
     }
 
+    private static PropertySearchCriteria criteria(
+            LocalDate checkIn,
+            LocalDate checkOut,
+            BigDecimal minPrice,
+            BigDecimal maxPrice,
+            Integer guests) {
+        return PropertySearchCriteria.create()
+                .complements(Set.of())
+                .checkIn(checkIn)
+                .checkOut(checkOut)
+                .minPrice(minPrice)
+                .maxPrice(maxPrice)
+                .guests(guests);
+    }
+
+    private static void assertInvalidPublication(PropertyService service, Property property) {
+        assertThrows(IllegalArgumentException.class, () -> service.publish(property));
+    }
+
+    private static void assertInvalidSearch(
+            PropertyService service, PropertySearchCriteria criteria) {
+        assertThrows(IllegalArgumentException.class, () -> service.buscarAlojamiento(criteria));
+    }
     private static Property property(
             String title,
             String country,
@@ -350,21 +327,12 @@ class PropertyServiceTest {
             String description) {
         User owner = new User("Ana", "Demo", "ana@example.com", "612345678", "hash", UserRole.PROPIETARIO);
         return new Property(
-                title,
-                country,
-                city,
-                postalCode,
-                address,
-                Property.PropertyType.PISO,
-                bedrooms,
-                beds,
-                bathrooms,
-                capacity,
-                Set.of(),
-                description,
-                new BigDecimal(price),
+                new Property.Identity(title, country, city, postalCode, address, Property.PropertyType.PISO),
+                new Property.Capacity(bedrooms, beds, bathrooms, capacity, Set.of()),
+                new Property.Offer(description, new BigDecimal(price)),
                 owner,
-                Property.BookingMode.REQUEST);
+                Property.BookingMode.REQUEST,
+                Property.PoliticaCancelacion.REEMBOLSABLE);
     }
 
     private static User owner(Long id, String email) {
@@ -375,9 +343,11 @@ class PropertyServiceTest {
 
     private static Property ownedProperty(String title, User owner) {
         return new Property(
-                title, "España", "Madrid", "28001", "Calle 1",
-                Property.PropertyType.PISO, 2, 2, 1, 3, Set.of(),
-                "Descripción válida", new BigDecimal("80.00"), owner,
-                Property.BookingMode.REQUEST);
+                new Property.Identity(title, "España", "Madrid", "28001", "Calle 1", Property.PropertyType.PISO),
+                new Property.Capacity(2, 2, 1, 3, Set.of()),
+                new Property.Offer("Descripción válida", new BigDecimal("80.00")),
+                owner,
+                Property.BookingMode.REQUEST,
+                Property.PoliticaCancelacion.REEMBOLSABLE);
     }
 }

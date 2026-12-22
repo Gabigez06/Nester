@@ -1,4 +1,4 @@
-package es.uclm.Nester.repository;
+package es.uclm.nester.repository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -13,8 +13,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import es.uclm.Nester.domain.RentalRequest;
-import es.uclm.Nester.domain.RentalRequest.Status;
+import es.uclm.nester.domain.RentalRequest;
+import es.uclm.nester.domain.RentalRequest.Status;
 
 public interface RentalRequestRepository
         extends JpaRepository<RentalRequest, Long> {

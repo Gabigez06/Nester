@@ -1,4 +1,4 @@
-package es.uclm.Nester.service;
+package es.uclm.nester.service;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
@@ -7,12 +7,16 @@ import org.apache.commons.validator.routines.EmailValidator;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.User.UserRole;
-import es.uclm.Nester.repository.UserRepository;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.User.UserRole;
+import es.uclm.nester.repository.UserRepository;
 
 @Service
 public class UserService {
+
+    private static final int MAX_NAME_FIELD_LENGTH = 255;
+    private static final int MAX_EMAIL_LENGTH = 255;
+    private static final int MAX_BCRYPT_PASSWORD_BYTES = 72;
 
     private static final String EMAIL_REQUIRED = "El email es obligatorio.";
 
@@ -61,7 +65,9 @@ public class UserService {
         String normalizedEmail = normalizeRegistrationEmail(email);
         String normalizedPhone = phone.trim();
 
-        if (normalizedName.length() > 255 || normalizedSurname.length() > 255 || normalizedPhone.length() > 255) {
+        if (normalizedName.length() > MAX_NAME_FIELD_LENGTH
+                || normalizedSurname.length() > MAX_NAME_FIELD_LENGTH
+                || normalizedPhone.length() > MAX_NAME_FIELD_LENGTH) {
             throw new IllegalArgumentException("El nombre, los apellidos y el teléfono admiten hasta 255 caracteres.");
         }
 
@@ -99,7 +105,7 @@ public class UserService {
         if (password.length() < 8) {
             throw new IllegalArgumentException("La contraseña debe tener al menos 8 caracteres.");
         }
-        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_BCRYPT_PASSWORD_BYTES) {
             throw new IllegalArgumentException("La contraseña es demasiado larga.");
         }
     }
@@ -110,7 +116,8 @@ public class UserService {
         }
 
         String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
-        if (normalizedEmail.length() > 255 || !EmailValidator.getInstance().isValid(normalizedEmail)) {
+        if (normalizedEmail.length() > MAX_EMAIL_LENGTH
+                || !EmailValidator.getInstance().isValid(normalizedEmail)) {
             throw new IllegalArgumentException("El formato del email no es válido.");
         }
         return normalizedEmail;

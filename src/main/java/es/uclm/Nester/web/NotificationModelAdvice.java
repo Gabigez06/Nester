@@ -1,4 +1,4 @@
-package es.uclm.Nester.web;
+package es.uclm.nester.web;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -6,10 +6,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-import es.uclm.Nester.domain.User;
-import es.uclm.Nester.domain.User.UserRole;
-import es.uclm.Nester.service.UserNotificationService;
-import es.uclm.Nester.service.AuthenticatedUserService;
+import es.uclm.nester.domain.User;
+import es.uclm.nester.domain.User.UserRole;
+import es.uclm.nester.service.UserNotificationService;
+import es.uclm.nester.service.AuthenticatedUserService;
 
 @ControllerAdvice
 public class NotificationModelAdvice {

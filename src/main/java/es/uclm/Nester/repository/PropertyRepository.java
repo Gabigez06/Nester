@@ -1,12 +1,8 @@
-package es.uclm.Nester.repository;
+package es.uclm.nester.repository;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 import jakarta.persistence.LockModeType;
 
@@ -15,8 +11,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import es.uclm.Nester.domain.Property;
-import es.uclm.Nester.domain.RentalRequest;
+import es.uclm.nester.domain.Property;
+import es.uclm.nester.domain.RentalRequest;
 
 public interface PropertyRepository extends JpaRepository<Property, Long> {
 
@@ -27,63 +23,50 @@ public interface PropertyRepository extends JpaRepository<Property, Long> {
 
     @Query("""
             SELECT p FROM Property p
-            WHERE (:destino IS NULL
-                    OR LOWER(p.city) LIKE LOWER(CONCAT('%', :destino, '%')) ESCAPE '!'
-                    OR LOWER(p.country) LIKE LOWER(CONCAT('%', :destino, '%')) ESCAPE '!'
-                    OR LOWER(p.title) LIKE LOWER(CONCAT('%', :destino, '%')) ESCAPE '!')
-              AND (:type IS NULL OR p.type = :type)
-              AND p.bookingMode IN :bookingModes
-              AND (:politicaCancelacion IS NULL
-                    OR p.politicaCancelacion = :politicaCancelacion)
-              AND (:complementCount = 0 OR
+            WHERE (:#{#query.destination.text} IS NULL
+                    OR LOWER(p.city) LIKE LOWER(CONCAT('%', :#{#query.destination.text}, '%')) ESCAPE '!'
+                    OR LOWER(p.country) LIKE LOWER(CONCAT('%', :#{#query.destination.text}, '%')) ESCAPE '!'
+                    OR LOWER(p.title) LIKE LOWER(CONCAT('%', :#{#query.destination.text}, '%')) ESCAPE '!')
+              AND (:#{#query.destination.type} IS NULL OR p.type = :#{#query.destination.type})
+              AND p.bookingMode IN :#{#query.destination.bookingModes}
+              AND (:#{#query.features.cancellationPolicy} IS NULL
+                    OR p.politicaCancelacion = :#{#query.features.cancellationPolicy})
+              AND (:#{#query.features.complementCount} = 0 OR
                     (SELECT COUNT(c)
                      FROM Property p2 JOIN p2.complements c
-                     WHERE p2.id = p.id AND c IN :complements) = :complementCount)
-              AND (:minPrice IS NULL OR p.pricePerNight >= :minPrice)
-              AND (:maxPrice IS NULL OR p.pricePerNight <= :maxPrice)
-              AND (:guests IS NULL OR p.guestCapacity >= :guests)
-              AND (:checkIn IS NULL OR :checkOut IS NULL OR NOT EXISTS (
+                     WHERE p2.id = p.id AND c IN :#{#query.features.complements})
+                    = :#{#query.features.complementCount})
+              AND (:#{#query.priceAndGuests.minPrice} IS NULL
+                    OR p.pricePerNight >= :#{#query.priceAndGuests.minPrice})
+              AND (:#{#query.priceAndGuests.maxPrice} IS NULL
+                    OR p.pricePerNight <= :#{#query.priceAndGuests.maxPrice})
+              AND (:#{#query.priceAndGuests.guests} IS NULL
+                    OR p.guestCapacity >= :#{#query.priceAndGuests.guests})
+              AND (:#{#query.availability.checkIn} IS NULL
+                    OR :#{#query.availability.checkOut} IS NULL OR NOT EXISTS (
                     SELECT r FROM RentalRequest r
                     WHERE r.property.id = p.id
-                      AND r.status IN :blockingStatuses
-                      AND r.checkIn < :checkOut
-                      AND r.checkOut > :checkIn
+                      AND r.status IN :#{#query.availability.blockingStatuses}
+                      AND r.checkIn < :#{#query.availability.checkOut}
+                      AND r.checkOut > :#{#query.availability.checkIn}
               ))
             """)
-    List<Property> buscarAlojamiento(
-            @Param("destino") String destino,
-            @Param("type") Property.PropertyType type,
-            @Param("bookingModes") Set<Property.BookingMode> bookingModes,
-            @Param("politicaCancelacion")
-                    Property.PoliticaCancelacion politicaCancelacion,
-            @Param("complements") Set<Property.Complement> complements,
-            @Param("complementCount") long complementCount,
-            @Param("minPrice") BigDecimal minPrice,
-            @Param("maxPrice") BigDecimal maxPrice,
-            @Param("guests") Integer guests,
-            @Param("checkIn") LocalDate checkIn,
-            @Param("checkOut") LocalDate checkOut,
-            @Param("blockingStatuses")
-                    Collection<RentalRequest.Status> blockingStatuses);
+    List<Property> buscarAlojamiento(@Param("query") PropertySearchQuery query);
 
     List<Property> findByOwnerId(Long ownerId);
 
     default List<Property> buscarAlojamiento(
             String destino,
             Property.PropertyType type) {
-        return buscarAlojamiento(
-                destino,
-                type,
-                EnumSet.allOf(Property.BookingMode.class),
-                null,
-                EnumSet.allOf(Property.Complement.class),
-                0,
-                null,
-                null,
-                null,
-                null,
-                null,
-                List.of(RentalRequest.Status.PENDIENTE_PAGO,
-                        RentalRequest.Status.CONFIRMADA));
+        return buscarAlojamiento(new PropertySearchQuery(
+                new PropertySearchQuery.Destination(
+                        destino, type, EnumSet.allOf(Property.BookingMode.class)),
+                new PropertySearchQuery.Features(null, EnumSet.allOf(Property.Complement.class), 0),
+                new PropertySearchQuery.PriceAndGuests(null, null, null),
+                new PropertySearchQuery.Availability(
+                        null,
+                        null,
+                        List.of(RentalRequest.Status.PENDIENTE_PAGO,
+                                RentalRequest.Status.CONFIRMADA))));
     }
 }

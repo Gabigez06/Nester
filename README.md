@@ -60,6 +60,9 @@ Sprint 3: inicia el 21/12  - Mantenimiento y finalización del proyecto
 - Mejoramos la encapsulación de las colecciones del dominio, la comparación de habitaciones y la normalización de los textos al publicar inmuebles. También redujimos la duplicación en la creación de solicitudes y reservas.
 - Ampliamos la publicación de inmuebles con nuevos complementos e imágenes. Los inquilinos pueden consultar las imágenes en el inicio, el catálogo y su lista de deseos, y los propietarios en su panel.
 - Permitimos ampliar las imágenes de las propiedades para verlas completas, conservando sus proporciones, desde el inicio, el catálogo, la lista de deseos y el panel del propietario.
+- Ampliamos la búsqueda del catálogo con fechas de entrada/salida, rango de precio y número de huéspedes, excluyendo los inmuebles con solicitudes activas que se solapen con esas fechas y manteniendo los filtros existentes (destino, tipo, modalidad, política y comodidades) accesibles sin iniciar sesión.
+- Invertimos el flujo de reserva para cobrar al enviar la solicitud: el inquilino paga antes de la decisión del propietario, se permite reintentar el pago sin duplicar la solicitud, la aprobación confirma sin segundo cobro y el rechazo o la cancelación de una reserva pagada devuelven el importe una sola vez.
+- Aplicamos la política de cancelación anunciada en el pago y en los reembolsos parciales o totales.
 
 # Base tecnológica
 
@@ -133,6 +136,10 @@ Los controladores y servicios realizan comprobaciones adicionales de usuario y r
 
 [`AccountFlowTest`](src/test/java/es/uclm/Nester/web/AccountFlowTest.java) incluye 14 pruebas de integración para el registro, el inicio de sesión con código, la recuperación de contraseña y entradas vacías en ayuda, recuperación y restablecimiento. Comprueba la caducidad y el uso único de los enlaces, el límite de intentos del código, la invalidación de sesiones tras cambiar la contraseña y el reintento tras un fallo de correo.
 
+[`PropertyServiceTest`](src/test/java/es/uclm/Nester/service/PropertyServiceTest.java) incluye 9 pruebas unitarias sobre publicación y búsqueda: rechazo de datos inválidos, escape de comodines `LIKE`, filtro de fechas, precios y huéspedes.
+
+[`PaymentServiceIntegrationTest`](src/test/java/es/uclm/Nester/service/PaymentServiceIntegrationTest.java) y [`RentalRequestConcurrencyIntegrationTest`](src/test/java/es/uclm/Nester/service/RentalRequestConcurrencyIntegrationTest.java) cubren el cobro al solicitar, reintento tras pago fallido sin duplicar solicitud, aprobación sin segundo cobro, rechazo con reembolso único, reserva directa, política de cancelación y aprobaciones concurrentes.
+
 Las pruebas usan JUnit, Spring MockMvc y H2 en memoria. El envío de correo está simulado, por lo que se pueden ejecutar sin Mailpit. Desde la raíz del proyecto, ejecuta la verificación y abre el informe de cobertura en PowerShell.
 
 ```powershell
@@ -143,7 +150,7 @@ Invoke-Item .\target\site\jacoco\index.html
 - `target/surefire-reports/` recoge las pruebas ejecutadas y sus resultados.
 - `target/site/jacoco/index.html` permite consultar las instrucciones y ramas ejecutadas por paquete, clase y método.
 
-En la ejecución actual, Surefire registra 34 pruebas: 14 de cuentas y 20 del resto del proyecto, con cero fallos, errores u omisiones. Consulta el [plan de pruebas](docs/testing/TESTS_PLAN.md#10-verificación-y-relación-con-cobertura-y-calidad) para más detalles sobre la interpretación de la cobertura.
+En la ejecución del 22/12/2026 sobre la base actualizada, `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS` y Surefire registró 48 pruebas con cero fallos, errores u omisiones, incluyendo las correspondientes a las issues #111 y #131. Consulta el [plan de pruebas](docs/testing/TESTS_PLAN.md#10-verificación-y-relación-con-cobertura-y-calidad) para más detalles sobre la interpretación de la cobertura.
 
 ## Pruebas de interfaz con Selenium
 
@@ -152,4 +159,3 @@ En la ejecución actual, Surefire registra 34 pruebas: 14 de cuentas y 20 del re
 ```powershell
 .\mvnw.cmd -Dtest=SeleniumPageSmokeTest test
 ```
-

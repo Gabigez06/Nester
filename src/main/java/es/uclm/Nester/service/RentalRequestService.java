@@ -120,6 +120,9 @@ public class RentalRequestService {
                 : room.getPricePerNight();
         BigDecimal totalPrice = nightlyPrice.multiply(BigDecimal.valueOf(nights));
 
+        boolean requiresApproval = !immediateReservation
+                && property.getBookingMode() != Property.BookingMode.DIRECT;
+
         RentalRequest rentalRequest = new RentalRequest(
                 property,
                 room,
@@ -129,8 +132,7 @@ public class RentalRequestService {
                 guests,
                 totalPrice);
 
-        if (immediateReservation
-                || property.getBookingMode() == Property.BookingMode.DIRECT) {
+        if (!requiresApproval) {
             rentalRequest.startPaymentPeriod();
         }
 

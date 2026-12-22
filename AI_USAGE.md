@@ -90,3 +90,9 @@ Codex preparó el enlace del pie de página, actualizó el formulario y sus vali
 - **Herramienta:** Codex.
 - **Revisión:** Se añadió un botón de papelera con etiqueta accesible y confirmación. El servicio busca la notificación por identificador y destinatario para impedir que una cuenta borre notificaciones de otra. Se documentó la ruta de borrado y se añadieron sus estilos.
 - **Verificación:** `git diff --check` terminó correctamente. No se añadieron ni ejecutaron pruebas, de acuerdo con la decisión de verificación del Hito 2.
+## Concurrencia y solicitudes por habitación (Issue #112)
+
+- **Tarea:** Evitar que aprobaciones concurrentes acepten solicitudes incompatibles, distinguir solicitudes duplicadas por habitación, retirar métodos de repositorio sin uso y marcar consultas de lectura como `readOnly`.
+- **Herramienta utilizada:** Codex.
+- **Qué se revisó y adaptó:** Se añadió un bloqueo pesimista sobre el inmueble antes de comprobar conflictos al aprobar. El control de duplicados ahora incluye el identificador de habitación. Se retiraron métodos de `RentalRequestRepository` sin llamadas y se añadieron transacciones de solo lectura a las consultas indicadas. Se incorporaron pruebas de integración con H2 para aprobaciones concurrentes y solicitudes en habitaciones distintas.
+- **Verificación:** `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS`: 30 pruebas, 0 fallos, 0 errores y 0 omitidas. Las pruebas nuevas de habitaciones distintas y aprobaciones concurrentes pasaron con H2.

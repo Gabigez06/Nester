@@ -24,6 +24,9 @@ import es.uclm.Nester.service.AuthenticatedUserService;
 @Controller
 public class PaymentController {
 
+    private static final String ERROR_ATTRIBUTE = "error";
+    private static final String LOGIN_REDIRECT = "redirect:/login";
+    private static final String NOTIFICATIONS_REDIRECT = "redirect:/notificaciones";
     private static final DateTimeFormatter PAYMENT_DEADLINE_FORMAT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -45,15 +48,15 @@ public class PaymentController {
             RedirectAttributes redirectAttributes) {
         User tenant = getTenantFromSession(session);
         if (tenant == null) {
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
 
         try {
             populatePaymentPage(requestId, tenant, model, new PaymentForm());
             return "pago";
         } catch (IllegalArgumentException exception) {
-            redirectAttributes.addFlashAttribute("error", exception.getMessage());
-            return "redirect:/notificaciones";
+            redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE, exception.getMessage());
+            return NOTIFICATIONS_REDIRECT;
         }
     }
 
@@ -66,7 +69,7 @@ public class PaymentController {
             RedirectAttributes redirectAttributes) {
         User tenant = getTenantFromSession(session);
         if (tenant == null) {
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
 
         try {
@@ -88,7 +91,7 @@ public class PaymentController {
                     form.getPaypalEmail());
             if (payment.getStatus() == Payment.Status.FALLIDO) {
                 model.addAttribute(
-                        "error",
+                        ERROR_ATTRIBUTE,
                         "La pasarela simulada ha rechazado el pago. Puedes revisar los datos e intentarlo de nuevo.");
                 populatePaymentPage(requestId, tenant, model, form);
                 return "pago";
@@ -97,18 +100,18 @@ public class PaymentController {
             redirectAttributes.addFlashAttribute(
                     "success",
                     "Pago completado. Tu reserva está confirmada.");
-            return "redirect:/notificaciones";
+            return NOTIFICATIONS_REDIRECT;
         } catch (PaymentDataValidationException exception) {
-            model.addAttribute("error", exception.getMessage());
+            model.addAttribute(ERROR_ATTRIBUTE, exception.getMessage());
             try {
                 populatePaymentPage(requestId, tenant, model, form);
                 return "pago";
             } catch (IllegalArgumentException pageException) {
-                redirectAttributes.addFlashAttribute("error", pageException.getMessage());
-                return "redirect:/notificaciones";
+                redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE, pageException.getMessage());
+                return NOTIFICATIONS_REDIRECT;
             }
         } catch (IllegalArgumentException exception) {
-            redirectAttributes.addFlashAttribute("error", exception.getMessage());
+            redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE, exception.getMessage());
             return "redirect:/pagos/" + requestId;
         }
     }

@@ -23,6 +23,8 @@ import es.uclm.Nester.service.AuthenticatedUserService;
 @Controller
 public class HomeController {
 
+    private static final String PROPERTIES_ATTRIBUTE = "inmuebles";
+
     private final PropertyService propertyService;
     private final WishlistService wishlistService;
     private final AuthenticatedUserService authenticatedUserService;
@@ -38,7 +40,7 @@ public class HomeController {
 
     @GetMapping("/lista")
     public String listarInmuebles(HttpSession session, Model model) {
-        model.addAttribute("inmuebles", propertyService.obtenerTodos());
+        model.addAttribute(PROPERTIES_ATTRIBUTE, propertyService.obtenerTodos());
         model.addAttribute("idsEnListaDeseos", getWishedIdsFromSession(session));
         return "lista";
     }
@@ -70,7 +72,7 @@ public class HomeController {
 
         try {
             model.addAttribute(
-                    "inmuebles",
+                    PROPERTIES_ATTRIBUTE,
                     propertyService.buscarAlojamiento(
                             destino,
                             type,
@@ -84,7 +86,7 @@ public class HomeController {
                             guests));
         } catch (IllegalArgumentException exception) {
             model.addAttribute("error", exception.getMessage());
-            model.addAttribute("inmuebles", List.of());
+            model.addAttribute(PROPERTIES_ATTRIBUTE, List.of());
         }
 
         model.addAttribute("tipos", Property.PropertyType.values());

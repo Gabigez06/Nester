@@ -229,7 +229,43 @@ Este documento debe actualizarse cuando:
 
 ## 10. Resumen
 
-El equipo prioriza la fiabilidad de los flujos, la mantenibilidad del código y la trazabilidad de los cambios desde cada issue hasta su integración. También busca proteger los datos sensibles y que los casos de uso principales puedan demostrarse con claridad.
-La principal limitación es que siguen pendientes validaciones, documentación y revisiones de coherencia entre el modelo y el código.
-Antes de la entrega intermedia, la acción prioritaria es comprobar main desde limpio con .\mvnw.cmd clean verify y completar la documentación afectada.
+El equipo prioriza la fiabilidad de los flujos, la mantenibilidad del código y la trazabilidad desde cada issue hasta su integración. Para la intervención Sonar documentada en la sección 11, el build terminó correctamente con 48 pruebas aprobadas.
+La limitación actual es que no se recuperaron los metadatos ni el informe de la línea base de Sonar, y todavía falta ejecutar el análisis posterior autenticado.
+La siguiente acción prioritaria es repetir Sonar con el mismo Quality Profile y Quality Gate, registrar el antes/después y enlazar la PR de esta intervención.
 > En 3–5 líneas, indicar cuáles son ahora mismo los principales objetivos de calidad del equipo, qué problema o limitación considera más importante y cuál es la acción prioritaria antes de la entrega intermedia.
+
+## 11. Intervención SonarQube — incidencias compartidas para AI-03
+
+### Línea base y límites de la evidencia
+
+El equipo ha compartido un listado de incidencias SonarQube etiquetadas como **Code Smell / Critical**. El listado permite registrar el texto de las reglas y sus ubicaciones reportadas, pero no se aportó el enlace, captura ni exportación del análisis. Por ello, no se pueden confirmar la fecha exacta, la rama y el commit analizados, el Quality Profile, el Quality Gate, sus condiciones ni el estado del gate. Tampoco hay evidencia anterior/después de métricas de Sonar. Estos datos quedan pendientes; no se infieren del build local.
+
+La primera incidencia no incluía archivo. La ubicación `RentalRequestService.java:97` se ha identificado al contrastar la línea reportada con `createRentalRequest` en el código del repositorio. Las demás líneas de la tabla son las ubicaciones entregadas por el equipo antes de esta edición y pueden desplazarse con los cambios.
+
+### Incidencias y diagnóstico
+
+| Prioridad / severidad informada | Archivo y ubicación informados | Incidencia | Diagnóstico e intervención |
+|---|---|---|---|
+| Critical | `service/RentalRequestService.java:97` | Complejidad cognitiva 22 (límite 15) | La creación de solicitudes concentraba validaciones de usuario, inmueble, habitación, fechas, duplicidad, capacidad y conflictos. Se extrajeron validaciones a métodos privados manteniendo orden, mensajes y reglas. |
+| Critical | `service/RentalRequestService.java:115` | Literal `No se ha encontrado el inmueble.` repetido 3 veces | Se definió `PROPERTY_NOT_FOUND` en el servicio. |
+| Critical | `service/UserService.java:44` | Literal `El email es obligatorio.` repetido 3 veces | Se definió `EMAIL_REQUIRED` en el servicio. |
+| Critical | `web/AccountSupportController.java:45` | Literal `supportReference` repetido 3 veces | Se definió `SUPPORT_REFERENCE` en el controlador. |
+| Critical | `web/HomeController.java:41` | Literal `inmuebles` repetido 3 veces | Se definió `PROPERTIES_ATTRIBUTE` en el controlador. |
+| Critical | `web/PaymentController.java:55` | Literal `error` repetido 5 veces | Se definió `ERROR_ATTRIBUTE` en el controlador. |
+| Critical | `web/PaymentController.java:56` | Literal `redirect:/notificaciones` repetido 3 veces | Se definió `NOTIFICATIONS_REDIRECT` en el controlador. |
+| Critical | `web/PropertyController.java:45`, `:49` | Literales `redirect:/login` (3 veces) y `redirect:/` (3 veces) | Se definieron `LOGIN_REDIRECT` y `HOME_REDIRECT`. |
+| Critical | `web/RentalRequestController.java:52`, `:56`, `:79` | Literales `redirect:/login` (4 veces), `redirect:/` (6 veces) y `error` (3 veces) | Se definieron constantes locales para las rutas y la clave de error. |
+| Critical | `web/UserController.java:66`, `:67`, `:75`, `:76`, `:114`, `:148` | Literales `error` (9 veces), `redirect:/registro` (3 veces), `email` (3 veces), `message` (3 veces), `redirect:/login` (3 veces) y `redirect:/` (7 veces) | Se definieron constantes para atributos de modelo/flash y destinos de redirección. |
+| Critical | `web/UserNotificationController.java:43` | Literal `redirect:/login` repetido 4 veces | Se definió `LOGIN_REDIRECT`; también se centralizó el destino repetido de notificaciones. |
+| Critical | `web/WishlistController.java:35`, `:38` | Literales `redirect:/login` (3 veces) y `redirect:/` (4 veces) | Se definieron `LOGIN_REDIRECT` y `HOME_REDIRECT`. |
+
+La repetición de cadenas aumenta el coste de mantener claves, rutas y mensajes coherentes. La complejidad de `createRentalRequest` dificultaba seguir el flujo de validación. La intervención mantiene los valores observables y no cambia reglas funcionales. Se eligieron constantes por clase para los literales y extracción de métodos para la complejidad; no se suprimieron reglas ni incidencias.
+
+### Decisión, regresión y seguimiento
+
+- **Decisión:** aplicar las constantes y la extracción de validaciones descritas; aprobación del usuario registrada en esta conversación. No se añadieron ni modificaron pruebas.
+- **Regresión:** `RentalRequestConcurrencyIntegrationTest`, `PaymentServiceIntegrationTest`, `PropertyServiceTest`, `AccountFlowTest` y el resto de la suite existente. La ejecución `.\mvnw.cmd clean verify` del 22/12/2026 terminó con `BUILD SUCCESS`: 48 pruebas, 0 fallos, 0 errores y 0 omitidas. JaCoCo generó el informe; no se documentan porcentajes porque no se hizo una comparación de cobertura para esta intervención.
+- **Sonar después del cambio:** pendiente de ejecutar con autenticación válida y con el mismo Quality Profile y Quality Gate de la línea base. No se puede afirmar todavía que las incidencias hayan desaparecido en Sonar.
+- **Trazabilidad relacionada:** la refactorización de dominio/servicios de la issue [#116](https://github.com/Gabigez06/Nester/issues/116) se integró mediante la [PR #120](https://github.com/Gabigez06/Nester/pull/120). La ejecución actual aún no está asociada a una PR.
+- **Árbol probado:** rama `caracteristca/139-solucionar-problemas-marcados-por-sonar`, basado en `633c2b1` con cambios locales sin commit. El hash identifica el punto de partida; la ejecución se hizo sobre el árbol modificado y no es un commit de análisis Sonar.
+- **Deuda/evidencia pendiente:** recuperar el análisis Sonar inicial y sus metadatos; confirmar la regla y severidad desde la interfaz/exportación; ejecutar el análisis posterior autenticado, registrar métricas y Quality Gate, y enlazar la PR de esta intervención.

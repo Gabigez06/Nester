@@ -140,9 +140,10 @@ public class RentalRequestService {
 
         if (!immediateReservation
                 && rentalRequestRepository
-                        .existsByProperty_IdAndTenant_IdAndStatusAndCheckInLessThanAndCheckOutGreaterThan(
+                        .existsByProperty_IdAndTenant_IdAndRoom_IdAndStatusAndCheckInLessThanAndCheckOutGreaterThan(
                                 propertyId,
                                 tenant.getId(),
+                                roomId,
                                 Status.SOLICITADA,
                                 checkOut,
                                 checkIn)) {
@@ -189,6 +190,7 @@ public class RentalRequestService {
         return rentalRequestRepository.save(rentalRequest);
     }
 
+    @Transactional(readOnly = true)
     public List<OccupiedPeriodResponse> getOccupiedPeriods(
             Long propertyId,
             Long roomId) {
@@ -214,6 +216,7 @@ public class RentalRequestService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public List<RentalRequest> getRequestsForOwner(User owner) {
         if (owner == null || owner.getRole() != UserRole.PROPIETARIO) {
             throw new IllegalArgumentException(
@@ -227,9 +230,13 @@ public class RentalRequestService {
     @Transactional
     public RentalRequest approveRental(Long requestId, User owner) {
         RentalRequest request = getPendingRequestForOwner(requestId, owner);
+        Long propertyId = request.getProperty().getId();
+        propertyRepository.findByIdForUpdate(propertyId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No se ha encontrado el inmueble."));
 
         if (hasConflictingRequest(
-                request.getProperty().getId(),
+                propertyId,
                 request.getRoom() == null ? null : request.getRoom().getId(),
                 request.getCheckIn(),
                 request.getCheckOut())) {
@@ -298,6 +305,7 @@ public class RentalRequestService {
         return request;
     }
 
+    @Transactional(readOnly = true)
     public List<RentalRequest> getUpcomingReservationsForTenant(User tenant) {
         if (tenant == null || tenant.getRole() != UserRole.INQUILINO) {
             throw new IllegalArgumentException(

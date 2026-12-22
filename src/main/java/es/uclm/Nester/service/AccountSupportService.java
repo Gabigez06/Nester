@@ -40,20 +40,24 @@ public class AccountSupportService {
         return users.findById(pending.userId()).map(User::getEmail);
     }
 
-    public String sendRequest(String accountEmail, String contactEmail, String description, String reservationReference) {
+    public String sendRequest(String accountEmail, String contactEmail, String description, String subject) {
         String contact = contactEmail.strip();
         String details = description.strip();
-        String reservation = reservationReference.strip();
+        String topic = subject.strip();
+
+        if (contact.isEmpty() || topic.isEmpty() || details.isEmpty()) {
+            throw new IllegalArgumentException("Rellena el correo de contacto, el asunto y la descripción.");
+        }
 
         if (contact.length() > 254 || !EmailValidator.getInstance().isValid(contact)
                 || contact.indexOf('\r') >= 0 || contact.indexOf('\n') >= 0) {
             throw new IllegalArgumentException("Introduce un correo de contacto válido.");
         }
-        if (details.isEmpty() || details.length() > 1000) {
-            throw new IllegalArgumentException("Describe qué ha pasado en un máximo de 1000 caracteres.");
+        if (topic.length() > 120 || topic.indexOf('\r') >= 0 || topic.indexOf('\n') >= 0) {
+            throw new IllegalArgumentException("Escribe el asunto en una sola línea de hasta 120 caracteres.");
         }
-        if (reservation.length() > 40) {
-            throw new IllegalArgumentException("La referencia de reserva admite hasta 40 caracteres.");
+        if (details.length() > 1000) {
+            throw new IllegalArgumentException("Describe qué ha pasado en un máximo de 1000 caracteres.");
         }
 
         String reference = UUID.randomUUID().toString();
@@ -61,22 +65,21 @@ public class AccountSupportService {
         message.setFrom(sender);
         message.setTo(supportAddress);
         message.setReplyTo(contact);
-        message.setSubject("Nester | Ayuda para acceder a la cuenta | " + reference);
-        message.setText("""
-                Solicitud de ayuda para acceder a la cuenta de Nester
-
+        message.setSubject("Nester | " + topic + " | " + reference);
+        String accountDetails = accountEmail == null ? "" : """
                 Correo asociado a la cuenta
                 %s
 
-                Correo de contacto
+                """.formatted(accountEmail);
+        message.setText("""
+                Solicitud de soporte de Nester
+
+                %sCorreo de contacto
                 %s
 
-                Referencia de reserva
+                Descripción
                 %s
-
-                Motivo de la solicitud
-                %s
-                """.formatted(accountEmail, contact, reservation.isEmpty() ? "Sin referencia" : reservation, details));
+                """.formatted(accountDetails, contact, details));
         mailSender.send(message);
         return reference;
     }

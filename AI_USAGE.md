@@ -72,3 +72,7 @@ Este documento recoge los usos relevantes de inteligencia artificial realizados 
 - **Herramienta utilizada:** Asistente de IA (Codex).
 - **Qué se revisó y adaptó:** Se hicieron de solo lectura las colecciones expuestas por `Property` y `Wishlist`. El controlador de favoritos obtiene las propiedades mediante un método transaccional del servicio. `PropertyRoom` compara las habitaciones por identificador y `PropertyService.publish` recorta los espacios exteriores de los campos de texto. Se extrajo a `RentalRequestService` la lógica compartida de validación, cálculo del precio y creación de solicitudes, conservando las diferencias entre solicitudes y reservas inmediatas.
 - **Verificación:** Se añadieron pruebas para la eliminación de habitaciones y la normalización de textos. `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS`.
+
+## Contacto con soporte (Issue #104)
+
+Codex preparó el enlace del pie de página, actualizó el formulario y sus validaciones y documentó el flujo de soporte en el README.

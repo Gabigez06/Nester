@@ -7,7 +7,6 @@
         </h1>
 
         <nav aria-label="Navegación principal">
-            <a class="boton boton-secundario" th:href="|mailto:${supportEmail}|">Contactar con soporte</a>
             <a class="boton boton-solicitudes"
                th:if="${esPropietario}"
                th:href="@{/propietario/solicitudes}">

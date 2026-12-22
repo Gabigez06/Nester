@@ -83,11 +83,15 @@ class PaymentServiceIntegrationTest {
         assertEquals(RentalRequest.Status.SOLICITADA, updated.getStatus());
         assertEquals(
                 1L,
-                countNotifications(reservation.owner(), reservation.request().getId(),
+                countNotifications(
+                        reservation.owner(),
+                        reservation.request().getId(),
                         UserNotification.Type.SOLICITUD_RECIBIDA));
         assertEquals(
                 0L,
-                countNotifications(reservation.tenant(), reservation.request().getId(),
+                countNotifications(
+                        reservation.tenant(),
+                        reservation.request().getId(),
                         UserNotification.Type.RESERVA_CONFIRMADA));
     }
 
@@ -96,7 +100,6 @@ class PaymentServiceIntegrationTest {
         Reservation reservation = createReservation(Property.BookingMode.REQUEST);
 
         Payment failedPayment = pay(reservation, "rechazado@nester.test");
-
         assertEquals(Payment.Status.FALLIDO, failedPayment.getStatus());
         assertEquals(
                 RentalRequest.Status.PENDIENTE_PAGO,
@@ -106,7 +109,6 @@ class PaymentServiceIntegrationTest {
         assertEquals(1L, rentalRequestRepository.count());
 
         Payment retriedPayment = pay(reservation, "aprobado@nester.test");
-
         assertEquals(failedPayment.getId(), retriedPayment.getId());
         assertEquals(Payment.Status.COMPLETADO, retriedPayment.getStatus());
         assertEquals(1L, rentalRequestRepository.count());
@@ -122,7 +124,9 @@ class PaymentServiceIntegrationTest {
         Reservation reservation = createReservation(Property.BookingMode.REQUEST);
         pay(reservation, "aprobado@nester.test");
 
-        rentalRequestService.approveRental(reservation.request().getId(), reservation.owner());
+        rentalRequestService.approveRental(
+                reservation.request().getId(),
+                reservation.owner());
 
         assertEquals(
                 RentalRequest.Status.CONFIRMADA,
@@ -132,7 +136,9 @@ class PaymentServiceIntegrationTest {
         assertEquals(1L, paymentRepository.count());
         assertEquals(
                 1L,
-                countNotifications(reservation.tenant(), reservation.request().getId(),
+                countNotifications(
+                        reservation.tenant(),
+                        reservation.request().getId(),
                         UserNotification.Type.RESERVA_CONFIRMADA));
     }
 
@@ -141,41 +147,52 @@ class PaymentServiceIntegrationTest {
         Reservation reservation = createReservation(Property.BookingMode.REQUEST);
         pay(reservation, "aprobado@nester.test");
 
-        rentalRequestService.rejectRental(reservation.request().getId(), reservation.owner());
+        rentalRequestService.rejectRental(
+                reservation.request().getId(),
+                reservation.owner());
 
         assertEquals(
                 RentalRequest.Status.RECHAZADA,
                 rentalRequestRepository.findById(reservation.request().getId())
                         .orElseThrow()
                         .getStatus());
-        Payment payment = paymentRepository.findByRentalRequestId(reservation.request().getId())
+
+        Payment payment = paymentRepository
+                .findByRentalRequestId(reservation.request().getId())
                 .orElseThrow();
         assertEquals(Payment.Status.REEMBOLSADO, payment.getStatus());
         assertEquals(
                 1L,
-                countNotifications(reservation.tenant(), reservation.request().getId(),
+                countNotifications(
+                        reservation.tenant(),
+                        reservation.request().getId(),
                         UserNotification.Type.SOLICITUD_RECHAZADA));
         assertEquals(
                 1L,
-                countNotifications(reservation.tenant(), reservation.request().getId(),
+                countNotifications(
+                        reservation.tenant(),
+                        reservation.request().getId(),
                         UserNotification.Type.REEMBOLSO_REALIZADO));
 
         assertThrows(
                 IllegalArgumentException.class,
                 () -> rentalRequestService.rejectRental(
-                        reservation.request().getId(), reservation.owner()));
+                        reservation.request().getId(),
+                        reservation.owner()));
 
-        Payment afterSecondReject =
-                paymentRepository.findByRentalRequestId(reservation.request().getId())
-                        .orElseThrow();
+        Payment afterSecondReject = paymentRepository
+                .findByRentalRequestId(reservation.request().getId())
+                .orElseThrow();
         assertEquals(Payment.Status.REEMBOLSADO, afterSecondReject.getStatus());
         assertEquals(
                 1L,
-                countNotifications(reservation.tenant(), reservation.request().getId(),
+                countNotifications(
+                        reservation.tenant(),
+                        reservation.request().getId(),
                         UserNotification.Type.REEMBOLSO_REALIZADO));
     }
 
-        @Test
+    @Test
     void directReservationApprovedPaymentConfirmsAndNotifiesEachRecipientOnce() {
         Reservation reservation = createReservation(Property.BookingMode.DIRECT);
 
@@ -270,19 +287,20 @@ class PaymentServiceIntegrationTest {
                 .andExpect(content().string(containsString(">Pagar</button>")));
     }
 
-    private Reservation createReservation() {
-        return createReservation(PoliticaCancelacion.REEMBOLSABLE, new BigDecimal("100.00"));
-    }
-
-    private Reservation createReservation(PoliticaCancelacion policy, BigDecimal nightlyPrice) {
-        return createReservation(Property.BookingMode.REQUEST, policy, nightlyPrice);
-    }
-
     private Reservation createReservation(Property.BookingMode bookingMode) {
         return createReservation(
                 bookingMode,
                 PoliticaCancelacion.REEMBOLSABLE,
                 new BigDecimal("100.00"));
+    }
+
+    private Reservation createReservation(
+            PoliticaCancelacion policy,
+            BigDecimal nightlyPrice) {
+        return createReservation(
+                Property.BookingMode.REQUEST,
+                policy,
+                nightlyPrice);
     }
 
     private Reservation createReservation(
@@ -322,13 +340,23 @@ class PaymentServiceIntegrationTest {
                 bookingMode,
                 policy));
 
-        RentalRequest request = rentalRequestService.requestRental(
-                property.getId(),
-                null,
-                tenant,
-                LocalDate.now().plusDays(10),
-                LocalDate.now().plusDays(11),
-                1);
+        LocalDate checkIn = LocalDate.now().plusDays(10);
+        LocalDate checkOut = checkIn.plusDays(1);
+        RentalRequest request = bookingMode == Property.BookingMode.DIRECT
+                ? rentalRequestService.reserveImmediately(
+                        property.getId(),
+                        null,
+                        tenant,
+                        checkIn,
+                        checkOut,
+                        1)
+                : rentalRequestService.requestRental(
+                        property.getId(),
+                        null,
+                        tenant,
+                        checkIn,
+                        checkOut,
+                        1);
 
         return new Reservation(tenant, owner, request);
     }
@@ -345,7 +373,7 @@ class PaymentServiceIntegrationTest {
                 paypalEmail);
     }
 
-        private long countNotifications(
+    private long countNotifications(
             User recipient,
             Long requestId,
             UserNotification.Type type) {

@@ -246,3 +246,7 @@ al 50 %». Un pago de 100,01 € debe generar un reembolso simulado de 50,01 €
 Verificación del 22/12/2026 sobre la base `a6f182b` con los cambios de esta
 issue. `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS`. Surefire
 registró 48 pruebas, con 0 fallos, 0 errores y 0 omitidas.
+
+## Vista ampliada de imágenes (Issue #141)
+
+Las imágenes de portada y de galería se pueden abrir en un visor compartido desde el inicio, el catálogo, la lista de deseos y el panel del propietario. El visor conserva las proporciones de la imagen para mostrarla completa y se puede cerrar con el botón, con `Esc` o haciendo clic fuera de ella.

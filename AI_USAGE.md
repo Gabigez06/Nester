@@ -76,3 +76,10 @@ Este documento recoge los usos relevantes de inteligencia artificial realizados 
 ## Contacto con soporte (Issue #104)
 
 Codex preparó el enlace del pie de página, actualizó el formulario y sus validaciones y documentó el flujo de soporte en el README.
+
+## Calendario y panel de reserva (Issue #110)
+
+- **Tarea delegada:** Corrección del calendario y del panel de reserva en las páginas de inicio y catálogo.
+- **Herramienta utilizada:** Asistente de IA (Codex).
+- **Qué se revisó y adaptó:** Se limitó el renderizado del panel a usuarios con perfil de inquilino. En `calendario-alquiler.js` se protegió el listener del botón, se añadieron valores por defecto para precio y capacidad, se validaron los datos de la habitación seleccionada y se pasó el cálculo de noches a fechas UTC. En `payment-method-fields.js` se actualizaron todos los inputs de cada grupo.
+- **Verificación:** `git diff --check` terminó correctamente. No se pudo completar `.\mvnw.cmd clean verify`: el wrapper falló al invocar PowerShell y Maven instalado no pudo descargar dependencias porque el entorno denegó el acceso a Maven Central. Queda pendiente la comprobación manual en navegador.

@@ -47,7 +47,6 @@ public class RentalRequestController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate checkOut,
             @RequestParam int guests,
-            @RequestParam(required = false) String origen,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
@@ -59,10 +58,6 @@ public class RentalRequestController {
         if (tenant.getRole() != UserRole.INQUILINO) {
             return HOME_REDIRECT;
         }
-
-        String destino = "lista".equals(origen)
-                ? "redirect:/lista"
-                : HOME_REDIRECT;
 
         try {
             RentalRequest request = rentalRequestService.requestRental(
@@ -84,7 +79,7 @@ public class RentalRequestController {
                     exception.getMessage());
         }
 
-        return destino;
+        return "redirect:/";
     }
 
     @PostMapping("/alquileres/reservar")

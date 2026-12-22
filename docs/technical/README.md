@@ -149,7 +149,27 @@ H2 funciona en memoria y sus datos se pierden al detener la aplicación. La conf
 
 Una vivienda también puede incluir habitaciones ofertables de forma independiente. Cada `PropertyRoom` pertenece a una vivienda y define su nombre, capacidad y precio por noche. Las solicitudes se asocian a una habitación concreta o a la vivienda completa; una reserva de vivienda completa ocupa todas sus habitaciones durante las fechas aprobadas.
 
-Una vivienda también puede incluir habitaciones ofertables de forma independiente. Cada `PropertyRoom` pertenece a una vivienda y define su nombre, capacidad y precio por noche. Las solicitudes se asocian a una habitación concreta o a la vivienda completa; una reserva de vivienda completa ocupa todas sus habitaciones durante las fechas aprobadas.
+## Búsqueda avanzada del catálogo (Issue #111)
+
+`GET /` admite parámetros opcionales para filtrar el catálogo:
+
+- `destino`: texto buscado en ciudad, país o título (con escape de comodines `%`, `_` y `!`).
+- `type`: tipo de inmueble (`PISO`, `CASA`, `HABITACION`).
+- `bookingMode`: `DIRECT`, `REQUEST` o `BOTH`.
+- `politicaCancelacion`: `NO_REEMBOLSABLE`, `REEMBOLSABLE` o `REEMBOLSABLE_90_PER`.
+- `complements`: comodidades exigidas (deben estar todas las seleccionadas).
+- `checkIn` y `checkOut`: fechas ISO (`YYYY-MM-DD`).
+- `minPrice` y `maxPrice`: rango de precio por noche.
+- `guests`: número mínimo de huéspedes.
+
+Reglas aplicadas en `PropertyService.buscarAlojamiento`:
+
+- Si se envían ambas fechas se exige `checkOut > checkIn`; si solo llega una, se ignora el filtro de fechas.
+- `minPrice` y `maxPrice` deben ser no negativos y, si coinciden ambos, `minPrice <= maxPrice`.
+- `guests`, si se informa, debe ser al menos 1.
+- La consulta excluye inmuebles con alguna `RentalRequest` en estado bloqueante que se solape con el rango solicitado.
+
+En `home.html`, las fechas y los huéspedes se muestran en la barra principal y el rango de precio dentro de «Filtros avanzados». El bloque de filtros avanzados se abre automáticamente cuando hay algún filtro avanzado activo y todos los valores se conservan tras enviar el formulario. La búsqueda sigue siendo accesible sin iniciar sesión.
 
 ## Gestión y navegación de propiedades
 
@@ -192,7 +212,9 @@ La aplicación local se inicia normalmente en `http://localhost:8080`.
 
 - `../testing/TESTS_PLAN.md`: casos y estado de pruebas.
 - `../QUALITY_PLAN.md`: objetivos de calidad y deuda priorizada.
+
 ## Sesion 7
+
 Hemos añadido JaCoCo al pom.xml
 Hemos añadido en el AGENTS.md la skill para que el asistente de IA entienda que hacer con el JaCoCo.
 
@@ -212,7 +234,7 @@ Hemos añadido en el AGENTS.md la skill para que el asistente de IA entienda que
 - Simular un pago fallido y reintentarlo con un pago aprobado. Comprobar que se conserva un solo registro de pago, que la solicitud sigue pendiente de pago tras el fallo y que, tras aprobarse el pago, queda pendiente de la decisión del propietario o confirmada si era una reserva directa.
 - Añadir y retirar una habitación sin reservas asociadas. Comprobar que la publicación muestra las habitaciones restantes y que JPA elimina la habitación retirada.
 
-## Encapsulación del dominio y refactorización de servicios (Issue #116)
+## Encapsulación del dominio y refactorización de servicios 
 
 `Property.getComplements()` y `Wishlist.getProperties()` devuelven vistas de solo lectura de sus colecciones. El controlador de favoritos accede a las propiedades mediante `WishlistService`, que carga la colección dentro de una transacción.
 
@@ -222,7 +244,7 @@ Hemos añadido en el AGENTS.md la skill para que el asistente de IA entienda que
 
 La prueba de `PropertyRoom` comprueba la eliminación de una habitación recuperada de la base de datos. Las pruebas de `PropertyService` comprueban el rechazo de datos inválidos y el recorte de espacios en los campos de texto.
 
-## Información e imágenes de las propiedades (Issue #103)
+## Información e imágenes de las propiedades 
 
 El enum `Property.Complement` incluye calefacción, cocina, televisión, parking, piscina, jacuzzi, ascensor y balcón, además de los complementos existentes. El formulario y las vistas muestran etiquetas legibles para cada complemento.
 
@@ -230,7 +252,20 @@ El formulario `POST /propiedades/nueva` permite subir hasta cinco imágenes JPG,
 
 Las propiedades muestran una miniatura y una galería en la portada, la lista de deseos y el panel del propietario.
 
-## Política de cancelación y reembolsos (issue #132)
+## Cobro al solicitar una reserva y reembolso al rechazarla 
+
+El pago se realiza al enviar la solicitud o la reserva directa, antes de la decisión del propietario:
+
+- `RentalRequest` incorpora el atributo `requiresApproval` para distinguir solicitudes con aprobación (`REQUEST` o `BOTH` por solicitud) de reservas directas (`DIRECT` o `BOTH` por reserva inmediata).
+- Al crear la solicitud se pasa a `PENDIENTE_PAGO` con un plazo de tres días.
+- Si el pago falla, la solicitud sigue en `PENDIENTE_PAGO` y puede reintentarse en `/pagos/{requestId}` sin duplicar el registro.
+- Si el pago se completa y `requiresApproval` es verdadero, la solicitud pasa a `SOLICITADA` y se notifica al propietario.
+- Si la reserva es directa (`requiresApproval = false`), pasa directamente a `CONFIRMADA`.
+- Al aprobar una `SOLICITADA` pagada, se confirma (`CONFIRMADA`) sin realizar un segundo cobro.
+- Al rechazar una `SOLICITADA` pagada, la solicitud pasa a `RECHAZADA`, el pago a `REEMBOLSADO` una única vez y se notifica al inquilino (rechazo y reembolso).
+- Las fechas se consideran bloqueadas en estados `PENDIENTE_PAGO`, `SOLICITADA` y `CONFIRMADA`.
+
+## Política de cancelación y reembolsos 
 
 La página de pago muestra la política del inmueble antes de confirmar el pago.
 Las publicaciones nuevas pueden elegir devolución total (100 %), parcial (50 %)
@@ -258,8 +293,16 @@ Verificación del 22/12/2026 sobre la base `a6f182b` con los cambios de esta
 issue. `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS`. Surefire
 registró 48 pruebas, con 0 fallos, 0 errores y 0 omitidas.
 
-## Vista ampliada de imágenes (Issue #141)
+## Vista ampliada de imágenes 
 
+Las imágenes de portada y de galería se pueden abrir en un visor compartido desde el inicio, el catálogo, la lista de deseos y el panel del propietario. El visor conserva las proporciones de la imagen para mostrarla completa y se puede cerrar con el botón, con `Esc` o haciendo clic fuera de ella.
+
+## Limitaciones del entorno
+
+- H2 en memoria: los datos se pierden al detener la aplicación.
+- Imágenes locales en `uploads/properties`, excluidas de Git.
+- Pasarela de pago simulada con datos ficticios; no se almacenan tarjetas ni credenciales reales.
+- La clave HMAC del código de inicio de sesión reside en memoria del proceso.
 Las imágenes de portada y de galería se pueden abrir en un visor compartido desde el inicio, el catálogo, la lista de deseos y el panel del propietario. El visor conserva las proporciones de la imagen para mostrarla completa y se puede cerrar con el botón, con `Esc` o haciendo clic fuera de ella.
 
 ## Corrección de la reserva directa (Issue #140)

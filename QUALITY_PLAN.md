@@ -121,14 +121,14 @@ Criterios actuales:
 
 | Aspecto pendiente | Tipo | Acción prevista | Responsable | Estado |
 |---|---|---|---|---|
-| Lógica de negocio concentrada en Controller | Diseño | Revisar y mover lógica a Service |  | Pendiente |
-| Validaciones incompletas | Funcional | Revisar entradas del primer flujo |  | Pendiente |
-| Modelo y código desalineados | Documentación / diseño | Actualizar diagramas tras cambios |  | Pendiente |
-| `main` deja de construir tras una integración | Integración | Ejecutar `clean verify` antes y después del merge |  | Pendiente |
-| README desactualizado | Documentación | Revisar instrucciones antes de la entrega |  | Pendiente |
-| Información sensible en el repositorio | Configuración | Revisar `.gitignore` y cambios antes de commit |  | Pendiente |
-
-> El equipo debe adaptar esta tabla a los problemas, limitaciones o dependencias reales de su proyecto. No es necesario conservar ejemplos que no apliquen.
+| Búsqueda de alojamiento sin filtro de fechas y disponibilidad | Funcional | Implementada en #111 con validaciones y exclusión de solicitudes activas solapadas | Equipo | Resuelto |
+| Flujo de pago posterior a la aprobación del propietario | Diseño / funcional | Invertido en #131: pago al solicitar, aprobación sin segundo cobro y reembolso al rechazar | Equipo | Resuelto |
+| Lógica de negocio concentrada en Controller | Diseño | Revisar y mover lógica a Service | Equipo | Resuelto en flujos principales |
+| Validaciones incompletas | Funcional | Revisar entradas del primer flujo | Equipo | Parcialmente resuelto |
+| Modelo y código desalineados | Documentación / diseño | Actualizar diagramas tras cambios | Equipo | En progreso |
+| `main` deja de construir tras una integración | Integración | Ejecutar `clean verify` antes y después del merge | Equipo | Mitigado |
+| README desactualizado | Documentación | Revisar instrucciones antes de la entrega | Equipo | En progreso (#84) |
+| Información sensible en el repositorio | Configuración | Revisar `.gitignore` y cambios antes de commit | Equipo | Controlado |
 
 ---
 
@@ -138,19 +138,10 @@ Registrar únicamente deuda que el equipo conoce y ha decidido posponer de forma
 
 | Deuda técnica | Motivo por el que se pospone | Prioridad | Acción futura |
 |---|---|---|---|
-|  |  |  |  |
-|  |  |  |  |
-
-Ejemplos posibles:
-
-- validaciones todavía incompletas;
-- manejo de errores mejorable;
-- documentación pendiente;
-- clases demasiado grandes;
-- relaciones JPA provisionales;
-- funcionalidades implementadas con una solución temporal.
-
-> La deuda técnica no es un error oculto. Debe ser visible, justificada y planificada.
+| Versión de `sonar-maven-plugin` sin fijar en `pom.xml` | Evitar bloquear el build actual | Media | Fijar versión y parametrizar `sonar.host.url` |
+| Evidencia Sonar autenticada incompleta | Falta de acceso al servidor en la ejecución local | Alta | Repetir análisis con Quality Profile y Quality Gate |
+| Pruebas Selenium limitadas a login/registro/recuperación | Prioridad en pruebas de servicios y controladores | Media | Ampliar a reserva/pago |
+| Clave HMAC del login en memoria del proceso | Diseño de laboratorio | Baja | Documentar o externalizar en producción |
 
 ---
 
@@ -176,14 +167,14 @@ Antes de considerar una issue lista para integrarse, se comprobará:
 
 | Acción | Responsable | Fecha límite | Estado |
 |---|---|---|---|
-| Comprobar `main` desde limpio |  |  | Pendiente |
-| Cerrar e integrar el Hito 1 |  |  | Pendiente |
-| Completar `AI-01-hito-funcional.md` |  |  | Pendiente |
-| Revisar README y documentación |  |  | Pendiente |
-| Actualizar modelo/diagramas |  |  | Pendiente |
-| Revisar problemas pendientes y deuda técnica |  |  | Pendiente |
-| Identificar versión intermedia |  |  | Pendiente |
-| Preparar demo |  |  | Pendiente |
+| Comprobar `main` desde limpio | Equipo | 22/12/2026 | Resuelto |
+| Cerrar e integrar el Hito 1 | Equipo | 22/12/2026 | Resuelto |
+| Completar `AI-01-hito-funcional.md` | Equipo | 22/12/2026 | Pendiente |
+| Revisar README y documentación | Equipo | 22/12/2026 | En progreso (#84) |
+| Actualizar modelo/diagramas | Equipo | 22/12/2026 | En progreso |
+| Revisar problemas pendientes y deuda técnica | Equipo | 22/12/2026 | En progreso |
+| Identificar versión intermedia | Equipo | 22/12/2026 | Resuelto |
+| Preparar demo | Equipo | 22/12/2026 | Resuelto |
 
 ---
 
@@ -229,10 +220,10 @@ Este documento debe actualizarse cuando:
 
 ## 10. Resumen
 
-El equipo prioriza la fiabilidad de los flujos, la mantenibilidad del código y la trazabilidad desde cada issue hasta su integración. Para la intervención Sonar documentada en la sección 11, el build terminó correctamente con 48 pruebas aprobadas.
+El equipo prioriza la fiabilidad de los flujos, la mantenibilidad del código y la trazabilidad desde cada issue hasta su integración. Las issues #111 (búsqueda avanzada por fechas, precio y huéspedes) y #131 (cobro al solicitar y reembolso al rechazar) han quedado implementadas, integradas y verificadas con `.\mvnw.cmd clean verify` en `BUILD SUCCESS`.
+Para la intervención Sonar documentada en la sección 11, el build terminó correctamente con 48 pruebas aprobadas.
 La limitación actual es que no se recuperaron los metadatos ni el informe de la línea base de Sonar, y todavía falta ejecutar el análisis posterior autenticado.
 La siguiente acción prioritaria es repetir Sonar con el mismo Quality Profile y Quality Gate, registrar el antes/después y enlazar la PR de esta intervención.
-> En 3–5 líneas, indicar cuáles son ahora mismo los principales objetivos de calidad del equipo, qué problema o limitación considera más importante y cuál es la acción prioritaria antes de la entrega intermedia.
 
 ## 11. Intervención SonarQube — incidencias compartidas para AI-03
 

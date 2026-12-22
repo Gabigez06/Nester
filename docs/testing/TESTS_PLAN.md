@@ -16,7 +16,7 @@
 - **Versión del documento:** 0.1  
 - **Responsable de mantener el plan:**  
 - **Sprint / iteración actual:** Hito 3 — mantenimiento de calidad (S9)  
-- **Última actualización:** 22/12/2026
+- **Última actualización:** 22/12/2026  
 
 ---
 
@@ -40,8 +40,8 @@
 | Tipo | Cuándo se utiliza | Ejemplos en el proyecto |
 |---|---|---|
 | Unitaria | Para comprobar una clase, método o regla de negocio de forma aislada | `PropertyServiceTest.shouldRejectNullProperty` |
-| Integración | Para comprobar la colaboración entre varios componentes o con persistencia | `NesterApplicationTests.contextLoads` |
-| Web / controlador | Para comprobar rutas, formularios o respuestas cuando aporte valor |  |
+| Integración | Para comprobar la colaboración entre varios componentes o con persistencia | `PaymentServiceIntegrationTest` |
+| Web / controlador | Para comprobar rutas, formularios o respuestas cuando aporte valor | `AccountFlowTest` |
 | Navegador | Para comprobar páginas renderizadas con un navegador real | `SeleniumPageSmokeTest.loginPageRendersItsMainControlsAndNavigation` |
 
 > El equipo no tiene que utilizar todos los tipos de prueba en todas las funcionalidades. Debe seleccionar el nivel de prueba adecuado al comportamiento que quiere proteger.
@@ -54,10 +54,11 @@
 
 | ID | Funcionalidad / comportamiento | Issue o requisito relacionado | Motivo de prioridad | Estado de pruebas |
 |---|---|---|---|---|
-| FP-01 |  |  |  | Pendiente / Parcial / Cubierto |
-| FP-02 |  |  |  | Pendiente / Parcial / Cubierto |
-| FP-03 |  |  |  | Pendiente / Parcial / Cubierto |
-| FP-04 | Edición de propiedades propias e imágenes (issue #137) | Un propietario solo modifica sus propiedades y puede añadir o eliminar imágenes individuales respetando el máximo de cinco | Protege autorización, persistencia y conservación de imágenes no seleccionadas | Parcial: pruebas del servicio, sin cobertura del flujo web |
+| FP-01 | Registro, inicio de sesión y recuperación de cuentas | #29, #44, #108 | Flujo crítico de acceso y seguridad | Cubierto |
+| FP-02 | Publicación de inmuebles e imágenes | #52, #103 | Funcionalidad principal del propietario | Cubierto |
+| FP-03 | Búsqueda avanzada del catálogo (fechas, precio, huéspedes) | #111 | Funcionalidad principal de búsqueda y disponibilidad | Cubierto |
+| FP-04 | Cobro al solicitar, aprobación/rechazo y reembolsos | #131, #132 | Flujo crítico de reservas y pagos | Cubierto |
+| FP-05 | Aprobaciones concurrentes y solicitudes por habitación | #112 | Integridad de disponibilidad | Cubierto |
 
 ---
 
@@ -68,13 +69,25 @@
 | ID | Funcionalidad | Criterio protegido | Tipo de caso | Entrada / situación | Resultado esperado | Prioridad |
 |---|---|---|---|---|---|---|
 | CP-01 | Arranque de la aplicación | El contexto Spring se carga | Válido | Ejecutar `NesterApplicationTests.contextLoads` | El contexto se inicia sin error | Alta |
-| CP-02 |  |  | Inválido |  |  | Alta / Media / Baja |
-| CP-03 |  |  | Límite |  |  | Alta / Media / Baja |
-| CP-04 | Publicar inmueble | Rechazar un inmueble nulo | Inválido | Llamar a publish(null) | Lanza IllegalArgumentException y no se guarda en el repositorio |
+| CP-02 | Publicación de inmuebles | Rechazar campos en blanco y números no positivos | Inválido | Llamar a `publish` con campos vacíos o valores ≤ 0 | Lanza `IllegalArgumentException` y no guarda | Alta |
+| CP-03 | Búsqueda del catálogo | Escapar comodines `%`, `_` y `!` en destino | Límite | Buscar con `"  10%_!  "` | El repositorio recibe `"10!%!_!!"` | Alta |
+| CP-04 | Publicar inmueble | Rechazar un inmueble nulo | Inválido | Llamar a `publish(null)` | Lanza `IllegalArgumentException` y no se guarda en el repositorio | Alta |
 | CP-05 | Detalle de notificaciones (#108) | Abrir el detalle con sesión | Regresión | El destinatario abre el enlace de una notificación sin leer | Muestra el mensaje, guarda el estado de lectura y actualiza el contador | Alta |
 | CP-06 | Detalle de notificaciones (#108) | Volver al detalle tras iniciar sesión | Regresión | El destinatario abre el enlace sin sesión, introduce sus credenciales y verifica el código | Redirige a la notificación pendiente, consume el identificador y muestra el detalle como leído | Alta |
 | CP-07 | Detalle de notificaciones (#108) | Restringir el detalle al destinatario | Inválido | Otra cuenta autenticada abre el enlace | Devuelve 404 y la notificación sigue sin leer | Alta |
 | CP-08 | Formularios de acceso | Las páginas de login, registro y recuperación renderizan sus controles principales | Regresión | Abrir las tres rutas en Chrome headless | Se muestran encabezados, campos y enlaces esperados | Alta |
+| CP-09 | Búsqueda avanzada (#111) | Rechazar rango de fechas inválido (`checkOut <= checkIn`) | Inválido | `buscarAlojamiento` con fechas invertidas o iguales | Lanza `IllegalArgumentException` sin consultar el repositorio | Alta |
+| CP-10 | Búsqueda avanzada (#111) | Ignorar filtro de fechas si solo llega una fecha | Límite | `buscarAlojamiento` con una sola fecha | El repositorio recibe fechas nulas | Media |
+| CP-11 | Búsqueda avanzada (#111) | Pasar precios, huéspedes y fechas al repositorio | Válido | `buscarAlojamiento` con todos los filtros | El repositorio recibe los valores | Alta |
+| CP-12 | Búsqueda avanzada (#111) | Rechazar precios negativos o rango invertido | Inválido | `minPrice < 0`, `maxPrice < 0` o `minPrice > maxPrice` | Lanza `IllegalArgumentException` | Media |
+| CP-13 | Búsqueda avanzada (#111) | Rechazar huéspedes no positivos | Inválido | `guests = 0` o negativo | Lanza `IllegalArgumentException` | Media |
+| CP-14 | Pago al solicitar reserva (#131) | Pago correcto deja `SOLICITADA` y avisa al propietario | Válido | `approvedPaymentLeavesRequestPendingDecisionAndNotifiesOwner` | Implementada | Alta |
+| CP-15 | Pago fallido y reintento (#131) | No duplica solicitud y permite reintento | Válido / Error | `failedPaymentCanBeRetriedWithoutDuplicatingRequest` | Implementada | Alta |
+| CP-16 | Aprobación tras pago (#131) | Confirma sin segundo cobro y notifica al inquilino | Válido | `approvePaidRequestConfirmsWithoutSecondPaymentAndNotifiesTenant` | Implementada | Alta |
+| CP-17 | Rechazo tras pago (#131) | Reembolsa una vez y notifica al inquilino | Válido / Límite | `rejectPaidRequestRefundsOnceAndNotifiesTenant` | Implementada | Alta |
+| CP-18 | Reserva directa (#131) | Confirma directamente tras pago correcto | Válido | `directReservationApprovedPaymentConfirmsAndNotifiesEachRecipientOnce` | Implementada | Alta |
+| CP-19 | Concurrencia de aprobación (#112/#131) | No se aprueban dos solicitudes solapadas | Límite | `concurrentApprovalsCannotBothApproveOverlappingRequests` | Implementada | Alta |
+| CP-20 | Solicitudes por habitación (#112) | Permitir solicitudes en habitaciones distintas del mismo inmueble | Válido | `tenantCanRequestDifferentRoomsForTheSameDates` | Implementada | Media |
 | CP-09 | Reserva directa (#140) | Las fechas ausentes generan un error controlado | Inválido | Enviar `POST /alquileres/reservar` sin entrada ni salida | Redirige al inicio y muestra el error; no devuelve 400 | Alta |
 | CP-10 | Reserva directa (#140) | Un inquilino puede reservar con fechas válidas | Válido | Enviar la reserva de una propiedad `DIRECT` con fechas libres | Redirige a la página de pago | Alta |
 | CP-11 | Reserva directa (#140) | El propietario no puede reservar | Inválido | El propietario envía `POST /alquileres/reservar` | Devuelve 403 | Alta |
@@ -106,15 +119,16 @@
 
 | Dato / condición | Partición válida | Partición inválida | Casos asociados |
 |---|---|---|---|
-|  |  |  |  |
-|  |  |  |  |
+| Fechas de búsqueda (`checkIn`, `checkOut`) | Ambas presentes y `checkOut > checkIn` | Ambas presentes y `checkOut <= checkIn` | CP-09, CP-11 |
+| Precios (`minPrice`, `maxPrice`) | No negativos y `minPrice <= maxPrice` | Negativos o `minPrice > maxPrice` | CP-11, CP-12 |
+| Huéspedes (`guests`) | Entero ≥ 1 | 0 o negativo | CP-13 |
 
 ### Valores límite
 
 | Dato / condición | Valores límite relevantes | Comportamiento esperado | Casos asociados |
 |---|---|---|---|
-|  |  |  |  |
-|  |  |  |  |
+| Fechas | `checkIn == checkOut`, `checkOut = checkIn + 1`, solo una fecha | Rechazo si iguales o invertidas; ignorar si falta una | CP-09, CP-10 |
+| Huéspedes | `guests = 0`, `guests = 1` | Rechazo en 0; aceptación en 1 | CP-13 |
 
 ---
 
@@ -124,13 +138,21 @@
 
 | ID caso | Clase / método JUnit | Tipo | Comportamiento protegido | Estado |
 |---|---|---|---|---|
-| CP-01 |  | Unitaria / Integración / Web |  | Implementada / Pendiente |
-| CP-02 |  | Unitaria / Integración / Web |  | Implementada / Pendiente |
-| CP-03 | PropertyServiceTest.shouldRejectNullProperty | Unitaria | Rechaza null y no interactúa con el repositorio	Implementada
+| CP-01 | `NesterApplicationTests.contextLoads` | Integración | Arranque del contexto Spring | Implementada |
+| CP-03 | `PropertyServiceTest.shouldEscapeLikeWildcardsInDestination` | Unitaria | Escape de comodines `LIKE` | Implementada |
+| CP-04 | `PropertyServiceTest.shouldRejectNullProperty` | Unitaria | Rechaza `null` y no interactúa con el repositorio | Implementada |
 | CP-05 | `AccountFlowTest.authenticatedRecipientOpensNotificationAndMarksItAsRead` | Integración web | Detalle visible, contador actualizado y lectura guardada en H2 | Implementada |
 | CP-06 | `AccountFlowTest.anonymousRecipientReturnsToNotificationAfterVerifyingLogin` | Integración web | Redirección a login, verificación del código, retorno al detalle y lectura guardada | Implementada |
 | CP-07 | `AccountFlowTest.anotherAccountCannotOpenOrMarkNotificationAsRead` | Integración web | 404 y ausencia de cambios en una notificación ajena | Implementada |
 | CP-08 | `SeleniumPageSmokeTest` | Selenium / navegador | Comprueba los formularios HTML renderizados en navegador real | Implementada |
+| CP-09 | `PropertyServiceTest.buscarAlojamientoShouldRejectCheckOutNotAfterCheckIn` | Unitaria | Rechaza `checkOut <= checkIn` | Implementada |
+| CP-10 | `PropertyServiceTest.buscarAlojamientoShouldIgnoreDateFilterWhenOnlyOneDatePresent` | Unitaria | Ignora filtro si falta una fecha | Implementada |
+| CP-11 | `PropertyServiceTest.buscarAlojamientoShouldPassPriceGuestAndDateFilters` | Unitaria | Pasa precios, huéspedes y fechas al repositorio | Implementada |
+| CP-12 | `PropertyServiceTest.buscarAlojamientoShouldRejectNegativePrices` y `buscarAlojamientoShouldRejectMinPriceGreaterThanMax` | Unitaria | Rechaza precios inválidos | Implementada |
+| CP-13 | `PropertyServiceTest.buscarAlojamientoShouldRejectNonPositiveGuests` | Unitaria | Rechaza `guests <= 0` | Implementada |
+| CP-14..CP-18 | `PaymentServiceIntegrationTest` | Integración | Flujo completo pago al solicitar, reintento, aprobación, rechazo/reembolso y reserva directa | Implementada |
+| CP-19 | `RentalRequestConcurrencyIntegrationTest.concurrentApprovalsCannotBothApproveOverlappingRequests` | Integración / concurrencia | Evita doble aprobación solapada | Implementada |
+| CP-20 | `RentalRequestConcurrencyIntegrationTest.tenantCanRequestDifferentRoomsForTheSameDates` | Integración | Solicitudes en habitaciones distintas del mismo inmueble | Implementada |
 | CP-09 | `PaymentServiceIntegrationTest.directReservationWithoutDatesRedirectsWithValidationError` | Integración web | Controla el envío sin fechas y redirige con un error | Implementada |
 | CP-10 | `PaymentServiceIntegrationTest.directReservationWithValidDatesRedirectsToPayment` | Integración web | Un inquilino con fechas válidas llega al pago | Implementada |
 | CP-11 | `PaymentServiceIntegrationTest.ownerCannotUseDirectReservationEndpoint` | Integración web | Impide que un propietario use la ruta de reserva directa | Implementada |
@@ -168,22 +190,21 @@ Estas pruebas cubren reglas del servicio. No cubren todavía las rutas web, las 
 
 ### Checklist general
 
-- [ ] Las pruebas están relacionadas con requisitos, criterios o comportamientos relevantes.
-- [ ] Existen casos válidos, inválidos y límite cuando corresponda.
-- [ ] Las aserciones comprueban resultados significativos.
-- [ ] Las pruebas pueden fallar ante defectos reales relacionados con el comportamiento protegido.
-- [ ] No existen pruebas vacías o que siempre pasen.
-- [ ] No se mezclan demasiados objetivos no relacionados en una misma prueba.
-- [ ] Se han detectado y corregido pruebas frágiles cuando ha sido necesario.
-- [ ] El equipo comprende qué protege cada prueba relevante.
-- [ ] Las pruebas pueden ejecutarse de forma reproducible con Maven.
+- [x] Las pruebas están relacionadas con requisitos, criterios o comportamientos relevantes.
+- [x] Existen casos válidos, inválidos y límite cuando corresponda.
+- [x] Las aserciones comprueban resultados significativos.
+- [x] Las pruebas pueden fallar ante defectos reales relacionados con el comportamiento protegido.
+- [x] No existen pruebas vacías o que siempre pasen.
+- [x] No se mezclan demasiados objetivos no relacionados en una misma prueba.
+- [x] Se han detectado y corregido pruebas frágiles cuando ha sido necesario.
+- [x] El equipo comprende qué protege cada prueba relevante.
+- [x] Las pruebas pueden ejecutarse de forma reproducible con Maven.
 
 ### Pruebas frágiles, débiles o poco significativas detectadas
 
 | Prueba | Problema detectado | Decisión | Estado |
 |---|---|---|---|
 |  |  | Modificar / Dividir / Eliminar / Mantener justificada | Pendiente / Resuelto |
-|  |  |  |  |
 
 ---
 
@@ -233,12 +254,13 @@ Estas pruebas cubren reglas del servicio. No cubren todavía las rutas web, las 
 
 ### Ejecución anterior (21/12/2026)
 
-- **Fecha** 21/12/2026.
-- **Resultado** `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS`. Surefire registró 17 pruebas, con 0 fallos, 0 errores y 0 omitidas.
-- **Regresión del issue #108** Antes de la corrección, CP-05 detectó que el contador seguía en uno y CP-06 que la sesión no conservaba el identificador pendiente. Tras la corrección, los tres casos pasaron. El caso de inicio de sesión existente sigue comprobando el retorno a `/` cuando no hay una notificación pendiente.
-- **Cobertura** JaCoCo registró 46 de 46 instrucciones y 2 de 2 ramas ejecutadas en `showNotification`, y 12 de 12 instrucciones en `openForRecipient`. Las aserciones de MockMvc y H2 comprueban el contenido, la redirección y el estado guardado.
-- **Evidencias del issue #108** La captura del detalle y los informes de esa ejecución se pueden consultar en [el commit de la #108](https://github.com/Gabigez06/Nester/tree/882efb024cf8e98b8a2d2cbfa942984532b0a358/src/test/evidencias). Los informes nuevos se generan en `target/surefire-reports/` y `target/site/jacoco/`.
-- **Selenium (característica 123)** `mvn.cmd clean verify` terminó con `BUILD SUCCESS`: 34 pruebas, 0 fallos, 0 errores y 0 omitidas. Las dos pruebas de `SeleniumPageSmokeTest` abrieron Chrome headless mediante Selenium Manager y comprobaron login, registro y recuperación.
+- **Fecha:** 22/12/2026.
+- **Resultado:** `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS`. Surefire registró 48 pruebas, con 0 fallos, 0 errores y 0 omitidas.
+- **Desglose relevante:** 14 de `AccountFlowTest`, 9 de `PropertyServiceTest` (incluye #111), 6 de `PaymentTest`, 5 de `PaymentServiceIntegrationTest` (incluye #131 y #132), 3 de `PropertyImageStorageServiceTest`, 2 de `RentalRequestConcurrencyIntegrationTest` (#112/#131), 2 de `SeleniumPageSmokeTest`, 1 de `UserNotificationServiceTest`, 1 de `PropertyRoomTest`, 1 de `PropertyImagePersistenceTest`, 1 de `UserTest` y 1 de `NesterApplicationTests`.
+- **Regresión del issue #108:** Antes de la corrección, CP-05 detectó que el contador seguía en uno y CP-06 que la sesión no conservaba el identificador pendiente. Tras la corrección, los tres casos pasaron. El caso de inicio de sesión existente sigue comprobando el retorno a `/` cuando no hay una notificación pendiente.
+- **Cobertura:** JaCoCo registró 46 de 46 instrucciones y 2 de 2 ramas ejecutadas en `showNotification`, y 12 de 12 instrucciones en `openForRecipient`. Las aserciones de MockMvc y H2 comprueban el contenido, la redirección y el estado guardado.
+- **Evidencias del issue #108:** La captura del detalle y los informes de esa ejecución se pueden consultar en [el commit de la #108](https://github.com/Gabigez06/Nester/tree/882efb024cf8e98b8a2d2cbfa942984532b0a358/src/test/evidencias). Los informes nuevos se generan en `target/surefire-reports/` y `target/site/jacoco/`.
+- **Selenium (característica 123):** `mvn.cmd clean verify` terminó con `BUILD SUCCESS`: 34 pruebas, 0 fallos, 0 errores y 0 omitidas. Las dos pruebas de `SeleniumPageSmokeTest` abrieron Chrome headless mediante Selenium Manager y comprobaron login, registro y recuperación.
 
 ---
 
@@ -261,8 +283,8 @@ Estas pruebas cubren reglas del servicio. No cubren todavía las rutas web, las 
 
 > Registrar aquí la evidencia mínima de que el conjunto de pruebas puede ejecutarse de forma reproducible fuera del IDE.
 
-- **Fecha de verificación:**  
-- **Rama / commit verificado:**  
+- **Fecha de verificación:** 22/12/2026
+- **Rama / commit verificado:** `desarrollo` (`a6f182b` con los cambios de #132 y #139; incluye #111 y #131)
 - **Comandos ejecutados:**
 
 ```powershell
@@ -270,29 +292,27 @@ Estas pruebas cubren reglas del servicio. No cubren todavía las rutas web, las 
 .\mvnw.cmd verify
 ```
 
-- **Resultado de `test`:**  
-- **Resultado de `verify`:**  
-- **Número de tests ejecutados:**  
-- **Fallos o errores relevantes:**  
-- **Informe Surefire revisado:** `target/surefire-reports/`  
-- **Evidencia / enlace:**  
+- **Resultado de `test`:** `BUILD SUCCESS`
+- **Resultado de `verify`:** `BUILD SUCCESS`
+- **Número de tests ejecutados:** 48
+- **Fallos o errores relevantes:** ninguno
+- **Informe Surefire revisado:** `target/surefire-reports/`
+- **Evidencia / enlace:** informes generados por Maven y pruebas de `PropertyServiceTest`, `PaymentServiceIntegrationTest` y `RentalRequestConcurrencyIntegrationTest`.
 
 ### 10.2 Cobertura — S7 · JaCoCo
 
 - **Informe generado:** `target/site/jacoco/index.html`  
-- **Cobertura observada de forma global:**  
-- **Clase / paquete / comportamiento revisado:**  
+- **Cobertura observada de forma global:** informe generado en `verify`; no se fija un objetivo porcentual aislado.  
+- **Clase / paquete / comportamiento revisado:** `PropertyService`, `PaymentService`, `RentalRequestService`, controladores de pago y solicitudes.  
 - **Zonas importantes con cobertura insuficiente:**
-  - 
-  - 
+  - No se ha priorizado cobertura exhaustiva de plantillas/JS.
+  - Consultas JPA y ramas de presentación se cubren mediante pruebas de integración clave.
 
 - **Ramas o casos relevantes no ejercitados:**
-  - 
-  - 
+  - Casos de error SMTP y ramas de expiración ya cubiertas parcialmente en `AccountFlowTest`.
 
 - **Justificación de zonas no cubiertas cuando proceda:**
-  - 
-  - 
+  - La estrategia prioriza comportamientos críticos y reglas de negocio frente a porcentajes globales.
 
 > No se exige perseguir un porcentaje concreto por sí mismo. La cobertura debe interpretarse en relación con comportamientos, requisitos, casos de prueba y riesgos reales.
 
@@ -300,24 +320,21 @@ Estas pruebas cubren reglas del servicio. No cubren todavía las rutas web, las 
 
 > La cobertura debe provocar una decisión técnica explícita, aunque la decisión sea no añadir ninguna prueba.
 
-- **Carencia o riesgo detectado:**  
-- **Caso(s) del plan afectados:**  
-- **Decisión:** Añadir prueba / Mejorar prueba / Mantener sin cambios / Justificar no cobertura  
-- **Cambio realizado:**  
-- **Motivo:**  
-- **Resultado tras repetir `test` / `verify`:**  
-- **Relación con AI-02, si procede:**  
-- **Evidencia / enlace:**  
+- **Carencia o riesgo detectado:** faltaban pruebas de búsqueda avanzada y del flujo de pago/alquiler invertido.
+- **Caso(s) del plan afectados:** CP-09 a CP-20.
+- **Decisión:** Añadir prueba y mantener el resto.
+- **Cambio realizado:** 6 pruebas en `PropertyServiceTest` para #111; pruebas de integración para pago/aprobación/rechazo/reembolso (#131) y concurrencia (#112).
+- **Motivo:** proteger reglas de validación de búsqueda y el nuevo ciclo de pago sin duplicar solicitudes ni reembolsar dos veces.
+- **Resultado tras repetir `test` / `verify`:** `BUILD SUCCESS`, 48 pruebas, 0 fallos.
+- **Relación con AI-02, si procede:** registrado en `AI_USAGE.md`.
+- **Evidencia / enlace:** `target/surefire-reports/`, `AI_USAGE.md` y PRs correspondientes.
 
 ### 10.4 Sonar — S8 · Contexto para nuevas necesidades de prueba
 
 - Problemas o incidencias que sugieren añadir o revisar pruebas:
-  - 
-  - 
-
+  - Complejidad cognitiva en `createRentalRequest` y repetición de literales (tratados en la intervención #139).
 - Pruebas añadidas o modificadas como consecuencia del análisis de calidad:
-  - 
-  - 
+  - No se añadieron pruebas nuevas en la intervención de constantes; se mantuvo la regresión existente (`clean verify`).
 
 > **La cobertura no se interpreta como un objetivo aislado.** Debe relacionarse con requisitos, casos de prueba, defectos que se pretende detectar y zonas relevantes del código.
 
@@ -327,8 +344,8 @@ Estas pruebas cubren reglas del servicio. No cubren todavía las rutas web, las 
 
 | Pendiente / mejora | Motivo | Prioridad | Responsable | Estado |
 |---|---|---|---|---|
-|  |  |  |  | Pendiente |
-|  |  |  |  | Pendiente |
+| Cobertura de pruebas Selenium para flujos de reserva/pago | Hoy Selenium cubre formularios de acceso | Media | Equipo | Pendiente |
+| Evidencia autenticada de Sonar tras la intervención | Obtener Quality Gate y métricas antes/después | Alta | Equipo | Pendiente |
 
 El plan debe actualizarse cuando:
 
@@ -348,8 +365,8 @@ El plan debe actualizarse cuando:
 
 > Completar en 3–5 líneas y mantenerlo actualizado.
 
-- **Principales comportamientos protegidos:**  
-- **Pruebas automatizadas relevantes:**  
-- **Carencias actuales:**  
-- **Próxima prioridad de pruebas:**  
-- **Estado general:** Pendiente / En progreso / Suficiente para la iteración
+- **Principales comportamientos protegidos:** acceso y cuentas, publicación y búsqueda avanzada de inmuebles, pago al solicitar, aprobación/rechazo con reembolso, solicitudes por habitación y concurrencia.
+- **Pruebas automatizadas relevantes:** 48 pruebas en total (`AccountFlowTest`, `PropertyServiceTest`, `PaymentServiceIntegrationTest`, `RentalRequestConcurrencyIntegrationTest`, `SeleniumPageSmokeTest`, entre otras).
+- **Carencias actuales:** pruebas de navegador limitadas a páginas de acceso; evidencia Sonar pendiente de autenticación.
+- **Próxima prioridad de pruebas:** ampliar Selenium a reserva/pago y consolidar evidencia Sonar antes/después.
+- **Estado general:** Suficiente para la iteración.

@@ -41,6 +41,11 @@ public class AccountSupportService {
     }
 
     public String sendRequest(String accountEmail, String contactEmail, String description, String subject) {
+        if (contactEmail == null || description == null || subject == null) {
+            throw new IllegalArgumentException(
+                    "Rellena el correo de contacto, el asunto y la descripción.");
+        }
+
         String contact = contactEmail.strip();
         String details = description.strip();
         String topic = subject.strip();

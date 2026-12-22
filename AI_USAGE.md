@@ -83,3 +83,10 @@ Codex preparó el enlace del pie de página, actualizó el formulario y sus vali
 - **Herramienta utilizada:** Asistente de IA (Codex).
 - **Qué se revisó y adaptó:** Se limitó el renderizado del panel a usuarios con perfil de inquilino. En `calendario-alquiler.js` se protegió el listener del botón, se añadieron valores por defecto para precio y capacidad, se validaron los datos de la habitación seleccionada y se pasó el cálculo de noches a fechas UTC. En `payment-method-fields.js` se actualizaron todos los inputs de cada grupo.
 - **Verificación:** `git diff --check` terminó correctamente. No se pudo completar `.\mvnw.cmd clean verify`: el wrapper falló al invocar PowerShell y Maven instalado no pudo descargar dependencias porque el entorno denegó el acceso a Maven Central. Queda pendiente la comprobación manual en navegador.
+
+## Validación de entradas y documentación de seguridad
+
+- **Tarea:** Evitar errores al recibir valores nulos o vacíos en soporte, recuperación de contraseñas y actualización de credenciales; reflejar en la documentación la configuración de seguridad y el ciclo de vida de la clave HMAC.
+- **Herramienta utilizada:** Codex.
+- **Qué se revisó y adaptó:** Se añadieron validaciones antes de recortar cadenas, se protege la actualización del hash de contraseña, se incorporaron comprobaciones con MockMvc y de dominio, y se actualizaron README.md y docs/technical/README.md. La referencia de soporte se genera internamente y no es una entrada de sendRequest.
+- **Verificación:** `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS`: 30 pruebas, 0 fallos, 0 errores y 0 omitidas. `AccountFlowTest` ejecutó 14 pruebas y `UserTest` cubrió hash nulo, vacío y en blanco.

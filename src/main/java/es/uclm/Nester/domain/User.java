@@ -84,6 +84,9 @@ public class User {
     }
 
     public void updatePasswordHash(String passwordHash) {
+        if (passwordHash == null || passwordHash.isBlank()) {
+            throw new IllegalArgumentException("El hash de la contraseña es obligatorio.");
+        }
         this.password = passwordHash;
     }
 

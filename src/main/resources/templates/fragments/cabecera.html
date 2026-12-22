@@ -13,21 +13,16 @@
                 Solicitudes
             </a>
 
-            <a class="boton boton-notificaciones"
-               th:if="${hayUsuarioLogueado}"
-               th:href="@{/notificaciones}"
-               aria-label="Notificaciones">
-                <span aria-hidden="true">🔔</span>
-                <span class="contador-notificaciones"
-                      th:if="${notificacionesNoLeidas > 0}"
-                      th:text="${notificacionesNoLeidas}">
-                </span>
-            </a>
-
             <a class="boton"
                th:if="${esInquilino}"
                th:href="@{/lista-deseos}">
                 Lista de deseos
+            </a>
+
+            <a class="boton"
+               th:if="${esInquilino}"
+               th:href="@{/inquilino/reservas}">
+                Mis reservas
             </a>
 
             <form th:if="${hayUsuarioLogueado}"
@@ -37,12 +32,6 @@
                     Cerrar sesión
                 </button>
             </form>
-
-            <a class="boton"
-               th:if="${esInquilino}"
-               th:href="@{/inquilino/reservas}">
-                Mis reservas
-            </a>
 
             <a class="boton boton-secundario"
                th:unless="${hayUsuarioLogueado}"
@@ -54,6 +43,17 @@
                th:unless="${hayUsuarioLogueado}"
                th:href="@{/registro}">
                 Registro
+            </a>
+
+            <a class="boton boton-notificaciones"
+               th:if="${hayUsuarioLogueado}"
+               th:href="@{/notificaciones}"
+               aria-label="Notificaciones">
+                <span aria-hidden="true">🔔</span>
+                <span class="contador-notificaciones"
+                      th:if="${notificacionesNoLeidas > 0}"
+                      th:text="${notificacionesNoLeidas}">
+                </span>
             </a>
         </nav>
     </header>

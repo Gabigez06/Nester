@@ -138,15 +138,13 @@ H2 funciona en memoria y sus datos se pierden al detener la aplicación. La conf
 
 ## Flujos web principales
 
-- Inicio y búsqueda: `GET /`.
-- Listado de inmuebles: `GET /lista`.
+- Inicio y catálogo público con búsqueda: `GET /`.
 - Registro e inicio de sesión: `/registro` y `/login`.
 - Publicación de inmuebles: `/propiedades/nueva`.
 - Solicitud y reserva inmediata: `/alquileres/solicitar` y `/alquileres/reservar`.
 - Consulta de periodos ocupados: `/api/propiedades/{propertyId}/fechas-ocupadas`.
 - Pago simulado: `/pagos/{requestId}`.
 - Gestión de solicitudes del propietario: `/propietario/solicitudes`.
-- Catálogo público de inmuebles: `GET /lista`, muestra los inmuebles publicados.
 - Inmuebles del propietario: `GET /propietario/propiedades`, muestra solo los inmuebles del propietario autenticado.
 
 Una vivienda también puede incluir habitaciones ofertables de forma independiente. Cada `PropertyRoom` pertenece a una vivienda y define su nombre, capacidad y precio por noche. Las solicitudes se asocian a una habitación concreta o a la vivienda completa; una reserva de vivienda completa ocupa todas sus habitaciones durante las fechas aprobadas.
@@ -172,6 +170,19 @@ Reglas aplicadas en `PropertyService.buscarAlojamiento`:
 - La consulta excluye inmuebles con alguna `RentalRequest` en estado bloqueante que se solape con el rango solicitado.
 
 En `home.html`, las fechas y los huéspedes se muestran en la barra principal y el rango de precio dentro de «Filtros avanzados». El bloque de filtros avanzados se abre automáticamente cuando hay algún filtro avanzado activo y todos los valores se conservan tras enviar el formulario. La búsqueda sigue siendo accesible sin iniciar sesión.
+
+## Gestión y navegación de propiedades
+
+- `GET /` muestra el catálogo público y los filtros. La ruta `/lista` y su plantilla se retiraron.
+- `GET /propiedades/nueva` y `POST /propiedades/nueva` permiten publicar a propietarios. Tras publicar, la aplicación redirige a `/propietario/propiedades`.
+- `GET /propietario/propiedades` muestra las propiedades del propietario autenticado y ofrece las acciones de crear y editar.
+- `GET` y `POST /propietario/propiedades/{propertyId}/editar` cargan y actualizan una propiedad propia. Tanto el controlador como el servicio comprueban el rol y la pertenencia de la propiedad.
+- El formulario de publicación y edición vuelve a `/propietario/propiedades`. Las solicitudes de alquiler y los cambios de lista de deseos iniciados desde la portada vuelven a `/` cuando no hay un pago pendiente.
+- Al crear una solicitud de alquiler, `RentalRequestService` comprueba los conflictos y construye la solicitud con su requisito de aprobación. Tanto las solicitudes como las reservas directas inician el periodo de pago en ese flujo.
+
+En edición, el propietario puede marcar imágenes concretas para eliminarlas y añadir otras. Las imágenes no seleccionadas se conservan; el total final debe ser como máximo cinco. Solo se aceptan rutas que ya pertenecen a la propiedad. Los archivos nuevos se eliminan si falla la actualización y los archivos retirados se borran después de guardar.
+
+La cabecera compartida ordena primero las acciones del rol, después el cierre de sesión y al final las notificaciones. El botón de cierre de sesión comparte tipografía y tamaño con los enlaces. Los estilos de formulario solo se aplican al contenido de `main`; los avisos de éxito, error y estado se centran. El botón para publicar desde «Mis propiedades» también queda centrado.
 
 ## Flujo y capas
 
@@ -209,18 +220,18 @@ Hemos añadido en el AGENTS.md la skill para que el asistente de IA entienda que
 
 # Mantenimiento de reservas, pagos e inmuebles
 
-- **Flujo de reserva directa (3.1 y 3.2).** En `/lista`, el botón «Ir al pago» para inmuebles `DIRECT` envía el formulario a `POST /alquileres/solicitar`. El servicio deja la reserva en `PENDIENTE_PAGO` y el controlador redirige a `/pagos/{id}`. En la portada, «Reservar directamente» usa `POST /alquileres/reservar` y lleva a «Mis reservas». Se conservan las dos rutas.
+- **Flujo de solicitudes y reservas (3.1 y 3.2).** Las rutas `POST /alquileres/solicitar` y `POST /alquileres/reservar` crean la solicitud en `PENDIENTE_PAGO`, inician el plazo de tres días y llevan a `/pagos/{id}`. En las solicitudes que requieren aprobación, el pago aprobado cambia el estado a `SOLICITADA` para que el propietario pueda aprobar o rechazarla. En una reserva directa, el pago aprobado confirma la reserva.
 - **Consultas sin uso (3.3 y 3.4).** Se retiran `getPendingRequestsForOwner`, su consulta de repositorio y la sobrecarga `getOccupiedPeriods(Long)`. El panel del propietario usa `getRequestsForOwner` y la consulta de disponibilidad acepta un identificador de habitación opcional.
-- **Transición de estado (3.5).** La aprobación por el propietario y las dos rutas de reserva directa usan `RentalRequest.startPaymentPeriod()`. La operación exige el estado `SOLICITADA`, fija el plazo de tres días y cambia el estado a `PENDIENTE_PAGO`.
-- **Persistencia de pagos (3.6).** `PaymentService.pay` guarda una vez el resultado de cada intento procesado por la pasarela simulada. Si el pago se aprueba, JPA persiste también la confirmación de la solicitud en la misma transacción. Si falla, la solicitud permanece pendiente de pago y se puede reintentar dentro del plazo.
+- **Transición de estado (3.5).** `RentalRequestService` usa `RentalRequest.startPaymentPeriod()` al crear una solicitud o reserva. La operación exige el estado `SOLICITADA`, fija el plazo de tres días y cambia el estado a `PENDIENTE_PAGO`. Después de un pago aprobado, `PaymentService.pay` confirma una reserva directa o devuelve una solicitud que requiere aprobación al estado `SOLICITADA`.
+- **Persistencia de pagos (3.6).** `PaymentService.pay` guarda una vez el resultado de cada intento procesado por la pasarela simulada. Si el pago se aprueba, JPA persiste en la misma transacción la confirmación de la reserva directa o el cambio de la solicitud al estado `SOLICITADA`, pendiente de la decisión del propietario. Si falla, la solicitud permanece pendiente de pago y se puede reintentar dentro del plazo.
 - **Colección de habitaciones (3.7 y 3.8).** `getRooms()` devuelve una vista de solo lectura y las altas y bajas se realizan con `addRoom` y `removeRoom`. JPA gestiona la eliminación de huérfanos sobre la colección original.
 - **Datos de ejemplo (3.9).** `DemoDataLoader` declara `BookingMode.BOTH` explícitamente, el mismo modo que antes expresaba con `true`. El constructor con booleano sigue disponible por compatibilidad.
 
 ## Comprobaciones de regresión
 
-- Desde `/lista`, usar «Ir al pago» con un inmueble `DIRECT` y comprobar que la reserva pendiente conserva la habitación seleccionada. Desde la portada, usar «Reservar directamente» y comprobar el acceso al pago en «Mis reservas».
-- Enviar una solicitud para un inmueble `REQUEST`, aprobarla como propietario y comprobar el plazo de pago. Consultar las fechas ocupadas de la vivienda completa y de una habitación.
-- Simular un pago fallido y reintentarlo con un pago aprobado. Comprobar que se conserva un solo registro de pago, que la reserva sigue pendiente tras el fallo y que se confirma al aprobarse.
+- Desde la portada, usar «Reservar directamente» y comprobar que el pago conserva la vivienda o habitación seleccionada y que se puede continuar desde «Mis reservas».
+- Enviar una solicitud para un inmueble `REQUEST`, completar el pago y después aprobarla o rechazarla como propietario. Comprobar que el plazo de pago empieza al crearla y consultar las fechas ocupadas de la vivienda completa y de una habitación.
+- Simular un pago fallido y reintentarlo con un pago aprobado. Comprobar que se conserva un solo registro de pago, que la solicitud sigue pendiente de pago tras el fallo y que, tras aprobarse el pago, queda pendiente de la decisión del propietario o confirmada si era una reserva directa.
 - Añadir y retirar una habitación sin reservas asociadas. Comprobar que la publicación muestra las habitaciones restantes y que JPA elimina la habitación retirada.
 
 ## Encapsulación del dominio y refactorización de servicios 
@@ -239,7 +250,7 @@ El enum `Property.Complement` incluye calefacción, cocina, televisión, parking
 
 El formulario `POST /propiedades/nueva` permite subir hasta cinco imágenes JPG, PNG o WebP de hasta 5 MB cada una. Los archivos se guardan en `uploads/properties` con nombres generados por la aplicación. La propiedad conserva las rutas ordenadas en la colección JPA `property_images` y se sirven mediante `/uploads/**`. La carpeta local de subidas está excluida de Git. Se puede cambiar su ubicación con `NESTER_UPLOAD_DIR`.
 
-Las propiedades muestran una miniatura y una galería en el inicio, el catálogo, la lista de deseos y el panel del propietario.
+Las propiedades muestran una miniatura y una galería en la portada, la lista de deseos y el panel del propietario.
 
 ## Cobro al solicitar una reserva y reembolso al rechazarla 
 
@@ -292,3 +303,12 @@ Las imágenes de portada y de galería se pueden abrir en un visor compartido de
 - Imágenes locales en `uploads/properties`, excluidas de Git.
 - Pasarela de pago simulada con datos ficticios; no se almacenan tarjetas ni credenciales reales.
 - La clave HMAC del código de inicio de sesión reside en memoria del proceso.
+Las imágenes de portada y de galería se pueden abrir en un visor compartido desde el inicio, el catálogo, la lista de deseos y el panel del propietario. El visor conserva las proporciones de la imagen para mostrarla completa y se puede cerrar con el botón, con `Esc` o haciendo clic fuera de ella.
+
+## Corrección de la reserva directa (Issue #140)
+
+En la página de pago, los estilos del formulario se limitan al contenido principal para no alterar el formulario de cierre de sesión de la cabecera. El botón de reserva directa conserva el estilo habilitado mientras se puede utilizar.
+
+El controlador acepta fechas ausentes para que `RentalRequestService` pueda validar la petición y devolver un error controlado. Se retiró un bloque duplicado de validación que había quedado en el servicio. Se mantienen las validaciones de fecha, disponibilidad, modo de reserva y rol del usuario.
+
+`PaymentServiceIntegrationTest` comprueba el rechazo controlado cuando faltan fechas, la redirección al pago con fechas válidas y el bloqueo del propietario.

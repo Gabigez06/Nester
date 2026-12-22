@@ -38,7 +38,15 @@ public class RentalNotificationEmailService {
             @Value("${nester.registration.base-url}") String baseUrl) {
         this.mailSender = mailSender;
         this.sender = sender;
-        this.baseUrl = baseUrl.replaceAll("/+$", "");
+        this.baseUrl = trimTrailingSlashes(baseUrl);
+    }
+
+    private static String trimTrailingSlashes(String value) {
+        int end = value.length();
+        while (end > 0 && value.charAt(end - 1) == '/') {
+            end--;
+        }
+        return end == value.length() ? value : value.substring(0, end);
     }
 
     @TransactionalEventListener

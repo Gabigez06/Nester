@@ -17,7 +17,10 @@
             Todavía no has publicado ninguna propiedad.
         </p>
 
-        <p>
+        <p class="error" th:if="${error}" th:text="${error}"></p>
+        <p class="mensaje-exito" th:if="${mensaje}" th:text="${mensaje}"></p>
+
+        <p class="acciones-propiedades">
             <a class="boton" th:href="@{/propiedades/nueva}">
                 Publicar una propiedad
             </a>
@@ -64,6 +67,12 @@
                 </div>
 
                 <div class="detalles-inmueble">
+                    <p>
+                        <a class="boton boton-secundario"
+                           th:href="@{/propietario/propiedades/{id}/editar(id=${inmueble.id})}">
+                            Editar
+                        </a>
+                    </p>
                     <p>
                         <strong>Descripción:</strong>
                         <span th:text="${inmueble.description}">Descripción</span>

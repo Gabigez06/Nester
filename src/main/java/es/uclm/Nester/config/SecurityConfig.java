@@ -26,7 +26,7 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers(PathRequest.toH2Console()).permitAll()
                 .requestMatchers(
-                        "/", "/lista", "/registro", "/registro/**", "/login", "/login/**",
+                        "/", "/registro", "/registro/**", "/login", "/login/**",
                         "/recuperar-contrasena", "/restablecer-contrasena",
                         "/api/propiedades/*/fechas-ocupadas",
                         "/css/**", "/js/**", "/images/**", "/uploads/**", "/favicon.ico", "/error")

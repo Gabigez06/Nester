@@ -39,6 +39,14 @@ import es.uclm.Nester.repository.RentalRequestRepository;
 import es.uclm.Nester.repository.UserNotificationRepository;
 import es.uclm.Nester.repository.UserRepository;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
+
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.test.web.servlet.MvcResult;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -100,7 +108,6 @@ class PaymentServiceIntegrationTest {
         Reservation reservation = createReservation(Property.BookingMode.REQUEST);
 
         Payment failedPayment = pay(reservation, "rechazado@nester.test");
-
         assertEquals(Payment.Status.FALLIDO, failedPayment.getStatus());
         assertEquals(
                 RentalRequest.Status.PENDIENTE_PAGO,
@@ -110,7 +117,6 @@ class PaymentServiceIntegrationTest {
         assertEquals(1L, rentalRequestRepository.count());
 
         Payment retriedPayment = pay(reservation, "aprobado@nester.test");
-
         assertEquals(failedPayment.getId(), retriedPayment.getId());
         assertEquals(Payment.Status.COMPLETADO, retriedPayment.getStatus());
         assertEquals(1L, rentalRequestRepository.count());
@@ -289,6 +295,91 @@ class PaymentServiceIntegrationTest {
                 .andExpect(content().string(containsString(">Pagar</button>")));
     }
 
+    @Test
+    void directReservationWithoutDatesRedirectsWithValidationError() throws Exception {
+        Reservation reservation = createReservation(Property.BookingMode.DIRECT);
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(
+                "usuarioLogueado",
+                AuthenticatedUserSession.from(reservation.tenant()));
+
+        MvcResult homeResult = mvc.perform(get("/").session(session))
+                .andExpect(status().isOk())
+                .andReturn();
+        CsrfToken csrfToken = (CsrfToken) homeResult.getRequest()
+                .getAttribute(CsrfToken.class.getName());
+
+        mvc.perform(post("/alquileres/reservar")
+                        .session(session)
+                        .param(csrfToken.getParameterName(), csrfToken.getToken())
+                        .param(
+                                "propertyId",
+                                reservation.request().getProperty().getId().toString())
+                        .param("guests", "1"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"))
+                .andExpect(flash().attributeExists("error"));
+    }
+
+    @Test
+    void directReservationWithValidDatesRedirectsToPayment() throws Exception {
+        Reservation reservation = createReservation(Property.BookingMode.DIRECT);
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(
+                "usuarioLogueado",
+                AuthenticatedUserSession.from(reservation.tenant()));
+
+        MvcResult homeResult = mvc.perform(get("/").session(session))
+                .andExpect(status().isOk())
+                .andReturn();
+        CsrfToken csrfToken = (CsrfToken) homeResult.getRequest()
+                .getAttribute(CsrfToken.class.getName());
+
+        LocalDate checkIn = LocalDate.now().plusDays(20);
+        LocalDate checkOut = checkIn.plusDays(1);
+
+        mvc.perform(post("/alquileres/reservar")
+                        .session(session)
+                        .param(csrfToken.getParameterName(), csrfToken.getToken())
+                        .param(
+                                "propertyId",
+                                reservation.request().getProperty().getId().toString())
+                        .param("checkIn", checkIn.toString())
+                        .param("checkOut", checkOut.toString())
+                        .param("guests", "1"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("/pagos/*"));
+    }
+
+    @Test
+    void ownerCannotUseDirectReservationEndpoint() throws Exception {
+        Reservation reservation = createReservation(Property.BookingMode.DIRECT);
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(
+                "usuarioLogueado",
+                AuthenticatedUserSession.from(reservation.owner()));
+
+        MvcResult homeResult = mvc.perform(get("/").session(session))
+                .andExpect(status().isOk())
+                .andReturn();
+        CsrfToken csrfToken = (CsrfToken) homeResult.getRequest()
+                .getAttribute(CsrfToken.class.getName());
+
+        LocalDate checkIn = LocalDate.now().plusDays(20);
+        LocalDate checkOut = checkIn.plusDays(1);
+
+        mvc.perform(post("/alquileres/reservar")
+                        .session(session)
+                        .param(csrfToken.getParameterName(), csrfToken.getToken())
+                        .param(
+                                "propertyId",
+                                reservation.request().getProperty().getId().toString())
+                        .param("checkIn", checkIn.toString())
+                        .param("checkOut", checkOut.toString())
+                        .param("guests", "1"))
+                .andExpect(status().isForbidden());
+    }
+
     private Reservation createReservation(Property.BookingMode bookingMode) {
         return createReservation(
                 bookingMode,
@@ -359,6 +450,10 @@ class PaymentServiceIntegrationTest {
                         checkIn,
                         checkOut,
                         1);
+
+        if (request.getStatus() == RentalRequest.Status.SOLICITADA) {
+            request.startPaymentPeriod();
+        }
 
         return new Reservation(tenant, owner, request);
     }

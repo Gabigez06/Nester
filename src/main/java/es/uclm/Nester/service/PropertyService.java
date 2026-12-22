@@ -6,8 +6,10 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import es.uclm.Nester.domain.Property;
@@ -34,6 +36,11 @@ public class PropertyService {
             throw new IllegalArgumentException("El inmueble es obligatorio.");
         }
 
+        validateProperty(property, true);
+        return propertyRepository.save(property);
+    }
+
+    private static void validateProperty(Property property, boolean newPublication) {
         property.trimTextFields();
 
         requireText(property.getTitle(), "El título");
@@ -56,7 +63,7 @@ public class PropertyService {
                     "Solo un propietario puede publicar inmuebles.");
         }
 
-        if (!Property.PoliticaCancelacion.forNewPublications()
+        if (newPublication && !Property.PoliticaCancelacion.forNewPublications()
                 .contains(property.getPoliticaCancelacion())) {
             throw new IllegalArgumentException(
                     "Selecciona una política de cancelación para nuevas publicaciones.");
@@ -81,8 +88,74 @@ public class PropertyService {
             throw new IllegalArgumentException(
                     "La capacidad ofertada por habitaciones no puede superar la capacidad total del inmueble.");
         }
+    }
 
-        return propertyRepository.save(property);
+    @Transactional(readOnly = true)
+    public Property getPropertyForOwner(Long propertyId, User owner) {
+        return findPropertyForOwner(propertyId, owner);
+    }
+
+    @Transactional
+    public Property updateProperty(Long propertyId, User owner, Property updatedProperty) {
+        return updateProperty(propertyId, owner, updatedProperty, List.of(), List.of());
+    }
+
+    @Transactional
+    public Property updateProperty(
+            Long propertyId,
+            User owner,
+            Property updatedProperty,
+            List<String> imagePathsToRemove,
+            List<String> addedImagePaths) {
+        if (updatedProperty == null) {
+            throw new IllegalArgumentException("El inmueble es obligatorio.");
+        }
+        if (owner == null || updatedProperty.getOwner() == null
+                || !Objects.equals(updatedProperty.getOwner().getId(), owner.getId())) {
+            throw new IllegalArgumentException("Solo el propietario puede modificar el inmueble.");
+        }
+
+        Property existingProperty = findPropertyForOwner(propertyId, owner);
+        List<String> requestedRemovals = imagePathsToRemove == null
+                ? List.of()
+                : imagePathsToRemove;
+        List<String> newImagePaths = addedImagePaths == null
+                ? List.of()
+                : addedImagePaths;
+        if (requestedRemovals.stream().distinct().count() != requestedRemovals.size()
+                || !existingProperty.getImagePaths().containsAll(requestedRemovals)) {
+            throw new IllegalArgumentException(
+                    "Solo puedes eliminar imágenes de esta propiedad.");
+        }
+        int resultingImageCount = existingProperty.getImagePaths().size()
+                - requestedRemovals.size() + newImagePaths.size();
+        if (resultingImageCount > Property.MAX_IMAGES) {
+            throw new IllegalArgumentException(
+                    "Una propiedad puede tener como máximo 5 imágenes.");
+        }
+
+        existingProperty.replaceEditableDetails(updatedProperty);
+        requestedRemovals.forEach(existingProperty::removeImagePath);
+        newImagePaths.forEach(existingProperty::addImagePath);
+        validateProperty(existingProperty, false);
+        return propertyRepository.save(existingProperty);
+    }
+
+    private Property findPropertyForOwner(Long propertyId, User owner) {
+        if (owner == null || owner.getRole() != UserRole.PROPIETARIO || owner.getId() == null) {
+            throw new IllegalArgumentException(
+                    "Solo un propietario puede consultar o modificar sus inmuebles.");
+        }
+
+        Property property = propertyRepository.findById(propertyId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No se ha encontrado el inmueble solicitado."));
+        if (property.getOwner() == null
+                || !Objects.equals(property.getOwner().getId(), owner.getId())) {
+            throw new IllegalArgumentException(
+                    "No tienes permiso para modificar este inmueble.");
+        }
+        return property;
     }
 
     private static void requireText(String value, String fieldName) {
@@ -95,10 +168,6 @@ public class PropertyService {
         if (value <= 0) {
             throw new IllegalArgumentException(fieldName + " debe ser mayor que cero.");
         }
-    }
-
-    public List<Property> obtenerTodos() {
-        return propertyRepository.findAll();
     }
 
     public List<Property> buscarAlojamiento(

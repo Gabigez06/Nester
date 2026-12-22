@@ -14,6 +14,8 @@ import es.uclm.Nester.repository.UserRepository;
 @Service
 public class UserService {
 
+    private static final String EMAIL_REQUIRED = "El email es obligatorio.";
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
@@ -41,7 +43,7 @@ public class UserService {
         }
 
         if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("El email es obligatorio.");
+            throw new IllegalArgumentException(EMAIL_REQUIRED);
         }
 
         if (phone == null || phone.isBlank()) {
@@ -104,7 +106,7 @@ public class UserService {
 
     static String normalizeRegistrationEmail(String email) {
         if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("El email es obligatorio.");
+            throw new IllegalArgumentException(EMAIL_REQUIRED);
         }
 
         String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
@@ -116,7 +118,7 @@ public class UserService {
 
     public User login(String email, String password) {
         if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("El email es obligatorio.");
+            throw new IllegalArgumentException(EMAIL_REQUIRED);
         }
         if (password == null || password.isBlank()) {
             throw new IllegalArgumentException("La contraseña es obligatoria.");

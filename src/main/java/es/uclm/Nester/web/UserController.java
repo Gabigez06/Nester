@@ -35,6 +35,12 @@ public class UserController {
     private static final Logger LOGGER = LoggerFactory.getLogger(UserController.class);
     private static final String INVALID_LINK_MESSAGE =
             "El enlace ha caducado o ya se ha utilizado. Puedes solicitar otro.";
+    private static final String ERROR_ATTRIBUTE = "error";
+    private static final String EMAIL_ATTRIBUTE = "email";
+    private static final String MESSAGE_ATTRIBUTE = "message";
+    private static final String REGISTRATION_REDIRECT = "redirect:/registro";
+    private static final String LOGIN_REDIRECT = "redirect:/login";
+    private static final String HOME_REDIRECT = "redirect:/";
 
     static final String PENDING_LOGIN = "pendingLogin";
     private static final String AUTHENTICATED_USER = "usuarioLogueado";
@@ -60,11 +66,12 @@ public class UserController {
 
     @PostMapping("/registro")
     public String requestRegistration(@RequestParam String email, RedirectAttributes redirectAttributes) {
+        boolean invalidEmail = false;
         try {
             registrationService.requestConfirmation(email);
         } catch (IllegalArgumentException exception) {
-            redirectAttributes.addFlashAttribute("error", exception.getMessage());
-            return "redirect:/registro";
+            redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE, exception.getMessage());
+            invalidEmail = true;
         } catch (MailException exception) {
             LOGGER.warn("No se pudo enviar un correo de confirmación de registro.");
         } catch (DataIntegrityViolationException exception) {
@@ -72,11 +79,13 @@ public class UserController {
             LOGGER.debug("Se produjo un conflicto al guardar una solicitud de registro.");
         }
 
-        redirectAttributes.addFlashAttribute("email", email);
-        redirectAttributes.addFlashAttribute("message",
-                "Si se puede registrar esta dirección, recibirás un enlace. "
-                        + "Si ya lo solicitaste, espera un minuto antes de reenviarlo.");
-        return "redirect:/registro";
+        if (!invalidEmail) {
+            redirectAttributes.addFlashAttribute(EMAIL_ATTRIBUTE, email);
+            redirectAttributes.addFlashAttribute(MESSAGE_ATTRIBUTE,
+                    "Si se puede registrar esta dirección, recibirás un enlace. "
+                            + "Si ya lo solicitaste, espera un minuto antes de reenviarlo.");
+        }
+        return REGISTRATION_REDIRECT;
     }
 
     @GetMapping("/registro/confirmar")
@@ -91,7 +100,7 @@ public class UserController {
             return invalidLink(redirectAttributes);
         }
 
-        model.addAttribute("email", email.get());
+        model.addAttribute(EMAIL_ATTRIBUTE, email.get());
         model.addAttribute("token", token);
         return "confirmar-registro";
     }
@@ -110,8 +119,8 @@ public class UserController {
         protectConfirmationResponse(response);
         try {
             registrationService.completeRegistration(token, name, surname, phone, password, role);
-            redirectAttributes.addFlashAttribute("message", "Tu cuenta está lista. Ya puedes iniciar sesión.");
-            return "redirect:/login";
+            redirectAttributes.addFlashAttribute(MESSAGE_ATTRIBUTE, "Tu cuenta está lista. Ya puedes iniciar sesión.");
+            return LOGIN_REDIRECT;
         } catch (InvalidRegistrationLinkException exception) {
             return invalidLink(redirectAttributes);
         } catch (IllegalArgumentException exception) {
@@ -120,13 +129,13 @@ public class UserController {
                 return invalidLink(redirectAttributes);
             }
 
-            model.addAttribute("email", email.get());
+            model.addAttribute(EMAIL_ATTRIBUTE, email.get());
             model.addAttribute("token", token);
             model.addAttribute("name", name);
             model.addAttribute("surname", surname);
             model.addAttribute("phone", phone);
             model.addAttribute("role", role.name());
-            model.addAttribute("error", exception.getMessage());
+            model.addAttribute(ERROR_ATTRIBUTE, exception.getMessage());
             return "confirmar-registro";
         }
     }
@@ -137,15 +146,15 @@ public class UserController {
     }
 
     private static String invalidLink(RedirectAttributes redirectAttributes) {
-        redirectAttributes.addFlashAttribute("error", INVALID_LINK_MESSAGE);
-        return "redirect:/registro";
+        redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE, INVALID_LINK_MESSAGE);
+        return REGISTRATION_REDIRECT;
     }
 
     @GetMapping("/login")
     public String showLoginForm(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
         if (session != null && authenticatedUserService.isAuthenticated(session)) {
-            return "redirect:/";
+            return HOME_REDIRECT;
         }
         return "login";
     }
@@ -159,7 +168,7 @@ public class UserController {
             RedirectAttributes redirectAttributes) {
         synchronized (WebUtils.getSessionMutex(session)) {
             if (authenticatedUserService.isAuthenticated(session)) {
-                return "redirect:/";
+                return HOME_REDIRECT;
             }
 
             try {
@@ -174,12 +183,12 @@ public class UserController {
                 session.setAttribute(PENDING_LOGIN, newPending);
                 return VERIFY_LOGIN;
             } catch (IllegalArgumentException | ChallengeUnavailableException exception) {
-                redirectAttributes.addFlashAttribute("error", exception.getMessage());
+                redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE, exception.getMessage());
             } catch (MailException exception) {
                 LOGGER.warn("No se pudo enviar un código de inicio de sesión.");
-                redirectAttributes.addFlashAttribute("error", "No se pudo enviar el código. Inténtalo de nuevo.");
+                redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE, "No se pudo enviar el código. Inténtalo de nuevo.");
             }
-            return "redirect:/login";
+            return LOGIN_REDIRECT;
         }
     }
 
@@ -196,7 +205,7 @@ public class UserController {
 
         synchronized (WebUtils.getSessionMutex(session)) {
             if (authenticatedUserService.isAuthenticated(session)) {
-                return "redirect:/";
+                return HOME_REDIRECT;
             }
 
             PendingLogin pending = pendingLogin(session);
@@ -222,7 +231,7 @@ public class UserController {
 
         synchronized (WebUtils.getSessionMutex(session)) {
             if (authenticatedUserService.isAuthenticated(session)) {
-                return "redirect:/";
+                return HOME_REDIRECT;
             }
 
             PendingLogin pending = pendingLogin(session);
@@ -232,7 +241,7 @@ public class UserController {
 
             Optional<User> verifiedUser = emailLoginService.verify(pending, code);
             if (verifiedUser.isEmpty()) {
-                redirectAttributes.addFlashAttribute("error", "Código incorrecto. Comprueba el último correo recibido.");
+                redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE, "Código incorrecto. Comprueba el último correo recibido.");
                 return VERIFY_LOGIN;
             }
 
@@ -247,7 +256,7 @@ public class UserController {
             if (notificationId instanceof Long id) {
                 return "redirect:/notificaciones/" + id;
             }
-            return "redirect:/";
+            return HOME_REDIRECT;
         }
     }
 
@@ -260,7 +269,7 @@ public class UserController {
 
         synchronized (WebUtils.getSessionMutex(session)) {
             if (authenticatedUserService.isAuthenticated(session)) {
-                return "redirect:/";
+                return HOME_REDIRECT;
             }
 
             PendingLogin pending = pendingLogin(session);
@@ -270,12 +279,12 @@ public class UserController {
 
             try {
                 emailLoginService.resend(pending);
-                redirectAttributes.addFlashAttribute("message", "Hemos enviado un código nuevo.");
+                redirectAttributes.addFlashAttribute(MESSAGE_ATTRIBUTE, "Hemos enviado un código nuevo.");
             } catch (ChallengeUnavailableException exception) {
-                redirectAttributes.addFlashAttribute("error", exception.getMessage());
+                redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE, exception.getMessage());
             } catch (MailException exception) {
                 LOGGER.warn("No se pudo reenviar un código de inicio de sesión.");
-                redirectAttributes.addFlashAttribute("error", "No se pudo reenviar el código. Inténtalo de nuevo.");
+                redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE, "No se pudo reenviar el código. Inténtalo de nuevo.");
             }
             return VERIFY_LOGIN;
         }
@@ -286,14 +295,14 @@ public class UserController {
     }
 
     private static String restartLogin(RedirectAttributes redirectAttributes) {
-        redirectAttributes.addFlashAttribute("error",
+        redirectAttributes.addFlashAttribute(ERROR_ATTRIBUTE,
                 "La verificación ya no está disponible. Introduce de nuevo tu correo y contraseña.");
-        return "redirect:/login";
+        return LOGIN_REDIRECT;
     }
 
     @PostMapping("/logout")
     public String logout(HttpSession session) {
         session.invalidate();
-        return "redirect:/";
+        return HOME_REDIRECT;
     }
 }

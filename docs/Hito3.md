@@ -444,6 +444,8 @@
 - [ ] Evidencias completadas.
 - [ ] PR revisable / integrada según corresponda.
 
+**Estado de esta intervención (22/12/2026):** se completaron la regresión Maven y la actualización de `QUALITY_PLAN.md`; siguen pendientes el análisis Sonar autenticado antes/después, el perfil/gate verificables y la PR de esta intervención. El estado y las limitaciones están detallados en la sección 14.
+
 ### Resumen breve para defensa
 
 **Problema seleccionado:**  
@@ -464,3 +466,42 @@
 > **La IA puede analizar y proponer una intervención de mantenimiento, e incluso implementarla tras aprobación, pero no puede decidir por sí sola qué problema merece ser corregido ni validar su propio resultado.**
 >
 > **El equipo debe seleccionar, diagnosticar, comparar, aprobar, verificar y justificar la intervención con evidencias de regresión y calidad antes/después.**
+
+## 14. Registro disponible — incidencias Critical compartidas
+
+Este registro concreta la intervención vinculada a la refactorización de la issue [#116](https://github.com/Gabigez06/Nester/issues/116) y deja visibles las evidencias aún pendientes. El detalle de las incidencias, ubicaciones, diagnóstico y cambios está en [QUALITY_PLAN.md](../QUALITY_PLAN.md).
+
+### Línea base Sonar
+
+- **Evidencia recibida:** listado de incidencias pegado por el usuario; los elementos aparecen como `Code Smell`, severidad `Critical` y estado `Open`.
+- **Fecha, rama y commit analizados:** no constan en el listado recibido.
+- **Quality Profile, reglas/identificadores y Quality Gate:** no constan en el listado recibido.
+- **Métricas globales, condiciones y estado del gate:** no recuperados.
+- **Captura, enlace o exportación original:** no disponible en el repositorio ni adjunta a esta conversación.
+- **Priorización:** todas las incidencias compartidas figuran como `Critical`; se aborda primero la complejidad cognitiva de `RentalRequestService.createRentalRequest` y después los literales duplicados en servicios y controladores. La regla y su identificador deben confirmarse con el análisis original.
+
+### Diagnóstico y decisión humana
+
+La complejidad de `createRentalRequest` procedía de reunir en un método las comprobaciones de identidad/rol, propiedad, habitación, modo de reserva, fechas, duplicidad, capacidad y disponibilidad. Las cadenas repetidas son claves de modelo/flash, destinos de redirección y mensajes de validación compartidos dentro de cada clase; su duplicación dificulta mantenerlos consistentes.
+
+Se consideraron mantener el código sin cambio, suprimir las incidencias o reducir la complejidad mediante extracción. Se eligió declarar constantes privadas en las clases afectadas y extraer las validaciones en métodos privados. Se mantienen los textos, rutas, orden de las comprobaciones y reglas funcionales. El usuario aprobó la intervención antes de los cambios; no se modificaron reglas de Sonar.
+
+### Cambios y regresión
+
+- `RentalRequestService`: extracción de validaciones y constante para el mensaje de inmueble inexistente.
+- `UserService`: constante para el mensaje de email obligatorio.
+- `AccountSupportController`, `HomeController`, `PaymentController`, `PropertyController`, `RentalRequestController`, `UserController`, `UserNotificationController` y `WishlistController`: constantes para las claves y rutas repetidas indicadas por Sonar.
+- No se añadieron ni modificaron pruebas. `.\mvnw.cmd clean verify` finalizó el 22/12/2026 con `BUILD SUCCESS`: 48 pruebas, 0 fallos, 0 errores y 0 omitidas. Surefire y JaCoCo generaron sus informes. Entre las regresiones relevantes están `RentalRequestConcurrencyIntegrationTest`, `PaymentServiceIntegrationTest`, `AccountFlowTest` y `PropertyServiceTest`.
+- La ejecución se hizo en la rama `caracteristca/139-solucionar-problemas-marcados-por-sonar`, basada en `633c2b1` con cambios locales sin commit. El hash identifica el punto de partida; la ejecución se hizo sobre el árbol modificado y no es un commit de análisis Sonar.
+- No se puede comparar la cobertura con una línea base de JaCoCo porque no se aportó el informe anterior de esta intervención.
+
+### Comparación Sonar y trazabilidad
+
+| Evidencia | Antes | Después |
+|---|---|---|
+| Incidencias Critical compartidas | Listado recibido; no se conservó captura/exportación ni metadatos del análisis | Pendiente de nuevo análisis autenticado |
+| Complejidad cognitiva | 22, con umbral indicado de 15 | Pendiente de confirmar en Sonar |
+| Literales duplicados | Conteos y ubicaciones indicados en `QUALITY_PLAN.md` | Pendiente de confirmar en Sonar |
+| Quality Profile / Quality Gate | No recuperados | Deben mantenerse los mismos; no se han podido identificar aún |
+
+La PR [#120](https://github.com/Gabigez06/Nester/pull/120) corresponde a la integración anterior de la issue #116. Los cambios de esta intervención están todavía en el árbol de trabajo y no tienen PR asociada. No se afirma que Sonar haya aceptado o resuelto las incidencias hasta disponer del análisis posterior. Para cerrar la evidencia faltan el análisis inicial (o la confirmación de que no puede recuperarse), el Quality Profile y Gate, y el análisis posterior autenticado con sus resultados.

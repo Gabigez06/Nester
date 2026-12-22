@@ -27,17 +27,17 @@ body > main { width: 100%; }
 .pagina-formulario main { max-width: 520px; margin: 40px auto; padding: 0 20px; }
 .pagina-publicar main { max-width: 760px; }
 .pagina-formulario main h1 { margin-bottom: 24px; }
-.pagina-formulario form { display: grid; gap: 20px; padding: 28px; background: white; border-radius: 12px; box-shadow: 0 4px 16px #00000014; }
-.pagina-formulario form > label { display: grid; gap: 8px; }
+.pagina-formulario main form { display: grid; gap: 20px; padding: 28px; background: white; border-radius: 12px; box-shadow: 0 4px 16px #00000014; }
+.pagina-formulario main form > label { display: grid; gap: 8px; }
 .pagina-formulario input:not([type="checkbox"]), .pagina-formulario select, .pagina-formulario textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd2d9; border-radius: 6px; font: inherit; }
 .pagina-formulario textarea { min-height: 120px; resize: vertical; }
 .pagina-formulario fieldset { display: flex; flex-wrap: wrap; gap: 14px; margin: 0; padding: 16px; border: 1px solid #cbd2d9; border-radius: 6px; }
 .pagina-formulario fieldset label { display: flex; align-items: center; gap: 8px; }
-.pagina-formulario button { margin-top: 8px; padding: 12px 16px; border: 0; border-radius: 6px; background: #176b5b; color: white; font: inherit; cursor: pointer; }
-.pagina-formulario button:hover { background: #105244; }
+.pagina-formulario main button { margin-top: 8px; padding: 12px 16px; border: 0; border-radius: 6px; background: #176b5b; color: white; font: inherit; cursor: pointer; }
+.pagina-formulario main button:hover { background: #105244; }
 .error { padding: 12px; border-radius: 6px; background: #fdeaea; color: #a12626; }
 .back-link { display: inline-block; margin-top: 8px; color: #176b5b; }
-@media (max-width: 480px) { .barra { padding: 1rem; } .barra nav { gap: 0.5rem; } .boton { padding: 0.6rem 0.7rem; font-size: 0.9rem; } .pagina-formulario form { padding: 20px; } }
+@media (max-width: 480px) { .barra { padding: 1rem; } .barra nav { gap: 0.5rem; } .boton { padding: 0.6rem 0.7rem; font-size: 0.9rem; } .pagina-formulario main form { padding: 20px; } }
 
 .pagina-formulario .verificacion-codigo {
     display: grid;
@@ -302,6 +302,16 @@ body > main { width: 100%; }
     justify-self: auto;
     opacity: 1;
     cursor: pointer;
+}
+
+.panel-alquiler .boton-reservar {
+    opacity: 1;
+    cursor: pointer;
+}
+
+.panel-alquiler .boton-reservar:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 
 .acciones-alquiler .boton-reservar:disabled {

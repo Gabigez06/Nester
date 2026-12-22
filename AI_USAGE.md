@@ -117,3 +117,10 @@ Codex preparó el enlace del pie de página, actualizó el formulario y sus vali
 - **Herramienta utilizada:** Asistente de IA (Codex).
 - **Qué se revisó y adaptó:** Se incorporó un visor compartido para las imágenes de portada y galería en el inicio, el catálogo, la lista de deseos y el panel del propietario. El visor conserva las proporciones de cada imagen y permite cerrarlo con el botón, con `Esc` o haciendo clic fuera.
 - **Verificación:** `git diff --check` terminó correctamente. Queda pendiente la prueba manual en el navegador; no se ha ejecutado `clean verify`.
+
+## Corrección de la reserva directa (Issue #140)
+
+- **Tarea delegada:** Corregir el estilo y el envío de la reserva directa, controlar las solicitudes sin fechas y conservar las restricciones de acceso.
+- **Herramienta utilizada:** Asistente de IA (Codex).
+- **Qué se revisó y adaptó:** Se limitaron al contenido principal los estilos de formularios de pago, se corrigió la opacidad del botón de reserva directa y se hicieron opcionales las fechas en el controlador para aplicar la validación del servicio. Se retiró un bloque duplicado del servicio y se añadieron pruebas de integración para fechas ausentes, reserva permitida y acceso de propietario.
+- **Verificación:** `.\mvnw.cmd "-Dtest=PaymentServiceIntegrationTest" test` terminó con `BUILD SUCCESS`. Queda pendiente la comprobación visual manual en el navegador.

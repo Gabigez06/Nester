@@ -45,7 +45,8 @@
                         </div>
 
                         <p class="precio">
-                            <strong th:text="|${inmueble.pricePerNight} €|">80 €</strong>
+                            <span th:if="${inmueble.roomOnly}">Desde</span>
+                            <strong th:text="|${inmueble.displayPricePerNight} €|">80 €</strong>
                             <span>por noche</span>
                         </p>
                     </div>

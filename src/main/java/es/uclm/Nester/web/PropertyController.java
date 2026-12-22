@@ -124,7 +124,7 @@ public class PropertyController {
                     Set<Property.Complement> complements,
             @RequestParam(required = false) List<MultipartFile> images,
             @RequestParam String description,
-            @RequestParam BigDecimal pricePerNight,
+            @RequestParam(required = false) BigDecimal pricePerNight,
             @RequestParam(required = false) List<String> roomNames,
             @RequestParam(required = false) List<Integer> roomCapacities,
             @RequestParam(required = false) List<BigDecimal> roomPrices,
@@ -145,19 +145,6 @@ public class PropertyController {
         List<String> storedImagePaths = List.of();
 
         try {
-            boolean noRooms = roomNames == null
-                    && roomCapacities == null
-                    && roomPrices == null;
-            if (!noRooms
-                    && (roomNames == null
-                            || roomCapacities == null
-                            || roomPrices == null
-                            || roomNames.size() != roomCapacities.size()
-                            || roomNames.size() != roomPrices.size())) {
-                throw new IllegalArgumentException(
-                        "Completa nombre, capacidad y precio para cada habitación.");
-            }
-
             Property property = new Property(
                     title,
                     country,
@@ -171,19 +158,12 @@ public class PropertyController {
                     guestCapacity,
                     complements,
                     description,
-                    pricePerNight,
+                    type == Property.PropertyType.HABITACION ? null : pricePerNight,
                     usuario,
                     bookingMode,
                     politicaCancelacion);
 
-            if (!noRooms) {
-                for (int i = 0; i < roomNames.size(); i++) {
-                    property.addRoom(
-                            roomNames.get(i),
-                            roomCapacities.get(i),
-                            roomPrices.get(i));
-                }
-            }
+            addRooms(property, roomNames, roomCapacities, roomPrices);
 
             storedImagePaths = propertyImageStorageService.storeImages(images);
 
@@ -219,7 +199,7 @@ public class PropertyController {
             @RequestParam(required = false) List<String> imagePathsToRemove,
             @RequestParam(required = false) List<MultipartFile> images,
             @RequestParam String description,
-            @RequestParam BigDecimal pricePerNight,
+            @RequestParam(required = false) BigDecimal pricePerNight,
             @RequestParam(required = false) List<String> roomNames,
             @RequestParam(required = false) List<Integer> roomCapacities,
             @RequestParam(required = false) List<BigDecimal> roomPrices,
@@ -237,7 +217,6 @@ public class PropertyController {
 
         List<String> storedImagePaths = List.of();
         try {
-            validateRoomParameters(roomNames, roomCapacities, roomPrices);
             List<String> previousImagePaths = List.copyOf(
                     propertyService.getPropertyForOwner(propertyId, propietario).getImagePaths());
             storedImagePaths = propertyImageStorageService.storeImages(images);
@@ -254,7 +233,7 @@ public class PropertyController {
                     guestCapacity,
                     complements,
                     description,
-                    pricePerNight,
+                    type == Property.PropertyType.HABITACION ? null : pricePerNight,
                     propietario,
                     bookingMode,
                     politicaCancelacion);
@@ -313,29 +292,21 @@ public class PropertyController {
         model.addAttribute("politicasCancelacion", Property.PoliticaCancelacion.values());
     }
 
-    private static void validateRoomParameters(
-            List<String> roomNames,
-            List<Integer> roomCapacities,
-            List<BigDecimal> roomPrices) {
-        boolean noRooms = roomNames == null && roomCapacities == null && roomPrices == null;
-        if (!noRooms
-                && (roomNames == null
-                        || roomCapacities == null
-                        || roomPrices == null
-                        || roomNames.size() != roomCapacities.size()
-                        || roomNames.size() != roomPrices.size())) {
-            throw new IllegalArgumentException(
-                    "Completa nombre, capacidad y precio para cada habitación.");
-        }
-    }
-
     private static void addRooms(
             Property property,
             List<String> roomNames,
             List<Integer> roomCapacities,
             List<BigDecimal> roomPrices) {
-        if (roomNames == null) {
+        if (property.getType() != Property.PropertyType.HABITACION
+                || (roomNames == null && roomCapacities == null && roomPrices == null)) {
             return;
+        }
+        if (roomNames == null || roomCapacities == null || roomPrices == null
+                || roomNames.size() != roomCapacities.size()
+                || roomNames.size() != roomPrices.size()
+                || roomCapacities.stream().anyMatch(capacity -> capacity == null)) {
+            throw new IllegalArgumentException(
+                    "Completa nombre, capacidad y precio para cada habitación.");
         }
         for (int i = 0; i < roomNames.size(); i++) {
             property.addRoom(roomNames.get(i), roomCapacities.get(i), roomPrices.get(i));

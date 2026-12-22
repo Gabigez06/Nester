@@ -129,6 +129,14 @@ Criterios actuales:
 | `main` deja de construir tras una integración | Integración | Ejecutar `clean verify` antes y después del merge | Equipo | Mitigado |
 | README desactualizado | Documentación | Revisar instrucciones antes de la entrega | Equipo | En progreso (#84) |
 | Información sensible en el repositorio | Configuración | Revisar `.gitignore` y cambios antes de commit | Equipo | Controlado |
+| Búsqueda de alojamiento por destino y tipo (#37) | Funcional | Implementada y verificada; primera versión del catálogo | Equipo | Resuelto |
+| Lista de deseos de usuario (#40) | Funcional | Implementada con entidad `Wishlist` y relación 1-a-1 con `User` | Equipo | Resuelto |
+| Añadir y quitar inmuebles de la lista (#49) | Funcional | Implementado con `addProperty`/`removeProperty` y botones contextuales | Equipo | Resuelto |
+| Filtros avanzados de búsqueda (#38) | Funcional / Diseño | Implementados y mergeados en `desarrollo` (PR #89). | Equipo | Resuelto |
+| Lista de deseos restringida a `INQUILINO` (#92) | Decisión de diseño | Documentada en `docs/technical/README.md` | Equipo | Resuelto |
+| Habitaciones ofertables (#33) | Funcional / Diseño | Implementadas con validaciones de capacidad y unicidad de nombre | Equipo | Resuelto |
+| Reserva directa o solicitud (#35) | Funcional / Diseño | Implementada con `BookingMode` (`DIRECT`, `REQUEST`, `BOTH`) | Equipo | Resuelto |
+| Corrección de bugs en reservas, notificaciones y presentación (#85/#98) | Mantenimiento | Merge con conflictos resueltos en #98 | Equipo | Resuelto |
 
 ---
 
@@ -142,6 +150,8 @@ Registrar únicamente deuda que el equipo conoce y ha decidido posponer de forma
 | Evidencia Sonar autenticada incompleta | Falta de acceso al servidor en la ejecución local | Alta | Repetir análisis con Quality Profile y Quality Gate |
 | Pruebas Selenium limitadas a login/registro/recuperación | Prioridad en pruebas de servicios y controladores | Media | Ampliar a reserva/pago |
 | Clave HMAC del login en memoria del proceso | Diseño de laboratorio | Baja | Documentar o externalizar en producción |
+| Pruebas automáticas específicas de filtros avanzados (#38) | Pendientes tras el merge; cubiertas parcialmente por `PropertyServiceTest` | Media | Añadir en próxima iteración |
+| Pruebas específicas de lista de deseos (rol y `WishlistService`) | Pendientes tras el merge de #92 | Baja | Añadir en próxima iteración |
 
 ---
 

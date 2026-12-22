@@ -44,7 +44,8 @@
                             </p>
                         </div>
                         <p class="precio">
-                            <strong th:text="|${inmueble.pricePerNight} €|">0 €</strong>
+                            <span th:if="${inmueble.roomOnly}">Desde</span>
+                            <strong th:text="|${inmueble.displayPricePerNight} €|">0 €</strong>
                             <span>por noche</span>
                         </p>
                     </div>
@@ -118,6 +119,7 @@
                              hidden
                              th:attr="data-property-id=${inmueble.id},
                                       data-price-per-night=${inmueble.pricePerNight},
+                                      data-room-required=${inmueble.roomOnly},
                                       data-guest-capacity=${inmueble.guestCapacity}">
 
                         <h4>Selecciona las fechas de tu estancia</h4>
@@ -125,7 +127,10 @@
                         <label th:if="${!#lists.isEmpty(inmueble.rooms)}">
                             Qué quieres reservar
                             <select data-room-selector>
-                                <option value=""
+                                <option th:if="${inmueble.roomOnly}" value="" disabled selected>
+                                    Selecciona una habitación
+                                </option>
+                                <option th:unless="${inmueble.roomOnly}" value=""
                                         th:attr="data-price-per-night=${inmueble.pricePerNight},
                                                  data-guest-capacity=${inmueble.guestCapacity}">
                                     Vivienda completa

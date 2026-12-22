@@ -16,6 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const roomIdInput = panel.querySelector("[data-room-id]");
 
         const propertyId = panel.dataset.propertyId;
+        const roomRequired = panel.dataset.roomRequired === "true";
         let pricePerNight = Number(panel.dataset.pricePerNight) || 0;
         let maxGuests = Number(panel.dataset.guestCapacity) || 1;
 
@@ -26,6 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
         let checkIn = null;
         let checkOut = null;
         let availabilityLoaded = false;
+        let availabilityRequest = 0;
 
         guestsInput.max = maxGuests;
         roomIdInput.value = roomSelect ? roomSelect.value : "";
@@ -126,7 +128,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (!availabilityLoaded) {
                     dayButton.disabled = true;
-                    dayButton.title = "Cargando disponibilidad";
+                    dayButton.title = roomRequired && !roomIdInput.value
+                        ? "Selecciona una habitación"
+                        : "Disponibilidad pendiente";
                 } else if (isOccupied(dateKey)) {
                     dayButton.classList.add("fecha-ocupada");
                     dayButton.disabled = true;
@@ -192,11 +196,16 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         async function loadAvailability() {
+            const request = ++availabilityRequest;
+            if (roomRequired && !roomIdInput.value) {
+                message.textContent = "Selecciona una habitación para ver sus fechas disponibles.";
+                return;
+            }
             message.textContent = "Cargando disponibilidad…";
 
             try {
-                const roomQuery = roomSelect && roomSelect.value
-                    ? `?roomId=${encodeURIComponent(roomSelect.value)}`
+                const roomQuery = roomIdInput.value
+                    ? `?roomId=${encodeURIComponent(roomIdInput.value)}`
                     : "";
                 const response = await fetch(
                     `/api/propiedades/${propertyId}/fechas-ocupadas${roomQuery}`
@@ -206,13 +215,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     throw new Error("No se pudo cargar la disponibilidad.");
                 }
 
-                occupiedPeriods = await response.json();
+                const periods = await response.json();
+                if (request !== availabilityRequest) {
+                    return;
+                }
+                occupiedPeriods = periods;
                 availabilityLoaded = true;
                 message.textContent = "Elige primero el día de entrada.";
                 renderCalendar();
             } catch (error) {
-                message.textContent =
-                    "No se pudo cargar el calendario. Inténtalo de nuevo.";
+                if (request === availabilityRequest) {
+                    message.textContent = "No se pudo cargar el calendario. Inténtalo de nuevo.";
+                }
             }
         }
 
@@ -225,7 +239,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
 
                 if (!Number.isFinite(selectedPrice)
-                        || selectedPrice < 0
+                        || selectedPrice <= 0
                         || !Number.isFinite(selectedGuestCapacity)
                         || selectedGuestCapacity < 1) {
                     roomSelect.value = roomIdInput.value;

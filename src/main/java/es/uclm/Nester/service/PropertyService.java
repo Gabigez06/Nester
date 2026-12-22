@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import es.uclm.Nester.domain.Property;
+import es.uclm.Nester.domain.PropertyRoom;
 import es.uclm.Nester.domain.RentalRequest;
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.User.UserRole;
@@ -70,15 +71,16 @@ public class PropertyService {
         requireText(property.getCountry(), "El país");
         requireText(property.getCity(), "La ciudad");
         requireText(property.getPostalCode(), "El código postal");
+        if (!property.getPostalCode().matches("[0-9]+")) {
+            throw new IllegalArgumentException("El código postal solo puede contener números.");
+        }
         requireText(property.getAddress(), "La dirección");
         requireText(property.getDescription(), "La descripción");
         requirePositive(property.getBedrooms(), "El número de habitaciones");
         requirePositive(property.getBeds(), "El número de camas");
         requirePositive(property.getBathrooms(), "El número de baños");
         requirePositive(property.getGuestCapacity(), "La capacidad de huéspedes");
-        if (property.getPricePerNight() == null || property.getPricePerNight().signum() <= 0) {
-            throw new IllegalArgumentException("El precio por noche debe ser mayor que cero.");
-        }
+        validateOffer(property, newPublication);
 
         if (property.getOwner() == null
                 || property.getOwner().getRole() != UserRole.PROPIETARIO) {
@@ -110,6 +112,26 @@ public class PropertyService {
         if (roomCapacity > property.getGuestCapacity()) {
             throw new IllegalArgumentException(
                     "La capacidad ofertada por habitaciones no puede superar la capacidad total del inmueble.");
+        }
+    }
+
+    private static void validateOffer(Property property, boolean newPublication) {
+        boolean roomType = property.getType() == Property.PropertyType.HABITACION;
+        if (property.isRoomOnly() || (newPublication && roomType)) {
+            if (property.getPricePerNight() != null) {
+                throw new IllegalArgumentException("Indica el precio por noche de cada habitación.");
+            }
+            if (property.getRooms().isEmpty()) {
+                throw new IllegalArgumentException("Debes ofertar al menos una habitación.");
+            }
+            return;
+        }
+
+        if (property.getPricePerNight() == null || property.getPricePerNight().signum() <= 0) {
+            throw new IllegalArgumentException("El precio por noche debe ser mayor que cero.");
+        }
+        if (newPublication && !property.getRooms().isEmpty()) {
+            throw new IllegalArgumentException("Selecciona Habitación para ofertar habitaciones por separado.");
         }
     }
 
@@ -178,10 +200,26 @@ public class PropertyService {
                     "Una propiedad puede tener como máximo 5 imágenes.");
         }
 
+        if (existingProperty.getType() == updatedProperty.getType()
+                && updatedProperty.getType() != Property.PropertyType.HABITACION
+                && updatedProperty.getRooms().isEmpty()) {
+            for (PropertyRoom room : existingProperty.getRooms()) {
+                updatedProperty.addRoom(room.getName(), room.getGuestCapacity(), room.getPricePerNight());
+            }
+        }
+        validateProperty(updatedProperty, false);
+        List<Long> removedRoomIds = existingProperty.getRooms().stream()
+                .filter(room -> updatedProperty.getRooms().stream().noneMatch(room::hasSameName))
+                .map(PropertyRoom::getId)
+                .filter(Objects::nonNull)
+                .toList();
+        if (!removedRoomIds.isEmpty() && propertyRepository.hasRequestsForRooms(removedRoomIds)) {
+            throw new IllegalArgumentException("No puedes retirar una habitación con solicitudes o reservas asociadas.");
+        }
+
         existingProperty.replaceEditableDetails(updatedProperty);
         requestedRemovals.forEach(existingProperty::removeImagePath);
         newImagePaths.forEach(existingProperty::addImagePath);
-        validateProperty(existingProperty, false);
         return propertyRepository.save(existingProperty);
     }
 

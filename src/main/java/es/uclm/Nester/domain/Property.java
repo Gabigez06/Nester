@@ -154,7 +154,7 @@ public class Property {
     @Column(nullable = false, length = 2000)
     private String description;
 
-    @Column(nullable = false, precision = 10, scale = 2)
+    @Column(precision = 10, scale = 2)
     private BigDecimal pricePerNight;
 
     @Enumerated(EnumType.STRING)
@@ -316,9 +316,12 @@ public class Property {
         bookingMode = updatedProperty.bookingMode;
         politicaCancelacion = updatedProperty.politicaCancelacion;
 
-        rooms.clear();
-        for (PropertyRoom room : updatedProperty.rooms) {
-            addRoom(room.getName(), room.getGuestCapacity(), room.getPricePerNight());
+        rooms.removeIf(room -> updatedProperty.rooms.stream().noneMatch(room::hasSameName));
+        for (PropertyRoom updatedRoom : updatedProperty.rooms) {
+            rooms.stream().filter(updatedRoom::hasSameName).findFirst().ifPresentOrElse(
+                    room -> room.updateDetails(updatedRoom),
+                    () -> addRoom(updatedRoom.getName(), updatedRoom.getGuestCapacity(),
+                            updatedRoom.getPricePerNight()));
         }
     }
 
@@ -400,6 +403,20 @@ public class Property {
 
     public BigDecimal getPricePerNight() {
         return pricePerNight;
+    }
+
+    public boolean isRoomOnly() {
+        return type == PropertyType.HABITACION && pricePerNight == null;
+    }
+
+    public BigDecimal getDisplayPricePerNight() {
+        if (!isRoomOnly()) {
+            return pricePerNight;
+        }
+        return rooms.stream()
+                .map(PropertyRoom::getPricePerNight)
+                .min(BigDecimal::compareTo)
+                .orElse(null);
     }
 
     public BookingMode getBookingMode() {

@@ -52,6 +52,62 @@ Este documento recoge los usos relevantes de inteligencia artificial realizados 
 - **Qué se revisó y adaptó:** Se añadió la opción de reserva inmediata al modelo `Property` y al formulario de publicación. Se incorporaron validaciones para que solo un inquilino pueda reservar propiedades habilitadas, con fechas disponibles y dentro de la capacidad permitida. La reserva se guarda como pendiente de pago y se muestra en «Mis reservas», manteniendo el flujo existente de solicitudes con aprobación del propietario. No se modificó el procesamiento del pago.
 - **Verificación:** Revisión del código, las rutas y las validaciones. Queda pendiente la prueba manual local del flujo completo.
 
+## Implementación de Búsqueda de alojamiento (Issue #37)
+
+- **Tarea delegada:** Implementación de la búsqueda de alojamiento por destino y tipo en `GET /`: normalización de `destino` en `PropertyService`, consulta JPQL con filtros opcionales en `PropertyRepository` y formulario en `home.html`.
+- **Herramienta utilizada:** Asistente de IA (DeepSeek).
+- **Qué se revisó y adaptó:** Se revisó que la JPQL mantuviera el filtro case-insensitive sobre `city`, `country` y `title`, que combinara correctamente con `type` y que devolviera todos los inmuebles cuando ambos son `null`. Se normalizó `destino` en `PropertyService` antes de llamar al repositorio. Se adaptó `home.html` para conservar los valores buscados y mostrar el enlace a publicar cuando el usuario es propietario. Se acotó el alcance: los filtros avanzados quedaron para #38 y las fechas/huéspedes para el panel de reserva.
+- **Verificación:** `.\mvnw.cmd clean verify` (BUILD SUCCESS); prueba manual de búsqueda por destino, por tipo, combinación de ambos y búsqueda sin sesión.
+
+## Implementación de Lista de deseos (Issue #40)
+
+- **Tarea delegada:** Implementación de la entidad `Wishlist`, repositorio, servicio, controlador y vista `lista-deseos.html`, más el enlace «Lista de deseos» en la cabecera para usuarios logueados.
+- **Herramienta utilizada:** Asistente de IA (DeepSeek).
+- **Qué se revisó y adaptó:** Se revisó que la relación 1-a-1 con `User` (`user_id` único) y `@ManyToMany` con `Property` en tabla intermedia `wishlist_properties` encajara con el diagrama (`usuario 1 — 1 listaDeseos`). Se eligió creación perezosa de la lista para no modificar `UserService` ni `DemoDataLoader`. Se mantuvo el estilo del equipo (`IllegalArgumentException`, comprobación manual de sesión con `usuarioLogueado`, `RedirectAttributes`). Se acotó el alcance: añadir/quitar inmuebles quedó para #49.
+- **Verificación:** `.\mvnw.cmd clean verify` (BUILD SUCCESS); Hibernate crea `wishlists` y `wishlist_properties` con `unique(user_id)`; prueba manual sin sesión (redirige a `/login`), con sesión (lista vacía con mensaje controlado) y comprobación en H2 console.
+
+## Implementación de Añadir/quitar a la lista de deseos (Issue #49)
+
+- **Tarea delegada:** Implementación de `addProperty`/`removeProperty` en `Wishlist`, `WishlistService` con `PropertyRepository`, endpoints `POST /lista-deseos/{id}/agregar` y `POST /lista-deseos/{id}/quitar` con parámetro `origen`, `idsEnListaDeseos` en `HomeController` y botones contextuales en `home.html`, `lista.html` y `lista-deseos.html`. Añadido `equals`/`hashCode` basados en `id` en `Property`.
+- **Herramienta utilizada:** Asistente de IA (DeepSeek).
+- **Qué se revisó y adaptó:** Se revisó que `Property.equals`/`hashCode` fuera correcto con Hibernate (`id != null`, `hashCode` por clase). Se decidió reutilizar el patrón de `origen` de `RentalRequestController` para las redirecciones. Se comprobó que `HomeController` no rompía la búsqueda de #37 y que la autorización seguía siendo manual en el controlador (`usuarioLogueado`), coherente con `SecurityConfig`. Se delimitaron los botones a usuarios logueados (`hayUsuarioLogueado` del `NotificationModelAdvice`).
+- **Verificación:** `.\mvnw.cmd clean verify` (BUILD SUCCESS); prueba manual con perfil `dev`: añadir/quitar desde `/`, `/lista` y `/lista-deseos`; comprobación de `WISHLIST_PROPERTIES` en H2 console; sin sesión no aparecen botones.
+
+## Implementación de Lista de deseos solo para inquilinos (Issue #92)
+
+- **Tarea delegada:** Restringir la lista de deseos al rol `INQUILINO` en el servicio, los controladores y las vistas, manteniendo el flujo existente para inquilinos.
+- **Herramienta utilizada:** Asistente de IA (DeepSeek).
+- **Qué se revisó y adaptó:** Se añadió `requireInquilino` en `WishlistService` (`getOrCreateForUser`, `addProperty`, `removeProperty`) y un corte por rol en `WishlistController` (los tres métodos redirigen a `/` si el rol no es `INQUILINO`). En `HomeController`, `getWishedIdsFromSession` devuelve `Set.of()` para no inquilinos, sin tocar los filtros de #38 ya presentes. En las vistas, el enlace «Lista de deseos» en `cabecera.html` y los dos formularios de wishlist en `home.html` y `lista.html` pasan de `hayUsuarioLogueado` a `esInquilino` (ya expuesto por `NotificationModelAdvice`). No se modifican `Wishlist`, `WishlistRepository`, `Property` ni `User`.
+- **Verificación:** `.\mvnw.cmd clean verify` (BUILD SUCCESS). Prueba manual con perfil `dev`: propietario no ve enlace ni botones, `/lista-deseos`, `POST /agregar` y `POST /quitar` redirigen a `/`; inquilino mantiene el flujo de añadir/quitar desde `/`, `/lista` y `/lista-deseos`.
+
+## Implementación de Filtros avanzados de búsqueda (Issue #38)
+
+- **Tarea delegada:** Añadir al modelo `Property` el campo `politicaCancelacion` (enum `NO_REEMBOLSABLE`, `REEMBOLSABLE`, `REEMBOLSABLE_90_PER`) y extender la búsqueda con filtros opcionales por reserva inmediata (`bookingMode`), comodidades (`complements`) y política de cancelación.
+- **Herramienta utilizada:** Asistente de IA (DeepSeek).
+- **Qué se revisó y adaptó:** Se revisó la consulta JPQL resultante (`PropertyRepository.buscarAlojamiento`) para garantizar que los filtros opcionales son combinables y que la intersección de comodidades se calcula con una subconsulta con `COUNT`, manteniendo el comportamiento cuando no se selecciona ninguna comodidad (`complementCount = 0`). Se revisó el mapeo de `BookingMode` en `PropertyService` (`DIRECT` → `{DIRECT, BOTH}`; `REQUEST` → `{REQUEST, BOTH}`; `null` → todos). Se añadió el panel de filtros a `home.html` sin romper el formulario de búsqueda existente y se conservaron los valores buscados en el formulario tras la búsqueda. Se pulió después la presentación de los filtros (rama `caracteristica/38-filtros-avanzados`) sin cambios de lógica.
+- **Verificación:** `.\mvnw.cmd clean verify` (BUILD SUCCESS); Hibernate crea `properties.politica_cancelacion` y `properties.booking_mode`; prueba manual de búsqueda con cada filtro y combinaciones; `publicar.html` incluye el selector de política de cancelación y `PropertyController.publicar` lo lee y persiste.
+
+## Implementación de Viviendas completas y habitaciones individuales (Issue #33)
+
+- **Tarea delegada:** Modelar habitaciones ofertables por separado, con nombre, capacidad y precio por noche, y asociar las solicitudes a la vivienda completa o a una habitación concreta.
+- **Herramienta utilizada:** Asistente de IA (equipo, PR #78).
+- **Qué se revisó y adaptó:** Se validó que no se ofertaran más habitaciones que las declaradas como `bedrooms`, que los nombres no se repitieran dentro del inmueble y que la suma de capacidades no superara la capacidad total. Se integró `PropertyRoom` en el formulario de publicación, la vista y el calendario de disponibilidad (`/api/propiedades/{id}/fechas-ocupadas?roomId=…`). Se comprobó que los conflictos de fechas distinguen entre vivienda completa y habitación.
+- **Verificación:** `.\mvnw.cmd clean verify` (BUILD SUCCESS); pruebas manuales de publicación con habitaciones y reserva por habitación.
+
+## Implementación de Ofertar reservas directas o por solicitudes de reserva (Issue #35)
+
+- **Tarea delegada:** Añadir `BookingMode` (`DIRECT`, `REQUEST`, `BOTH`) al modelo `Property` y adaptar la publicación, la búsqueda y el flujo de reserva.
+- **Herramienta utilizada:** Asistente de IA (equipo, PR de #35).
+- **Qué se revisó y adaptó:** Se sustituyó el booleano de reserva inmediata por un enum con tres modos, manteniendo compatibilidad con el constructor antiguo (`true` → `BOTH`, `false` → `REQUEST`). Se reflejó el modo en los botones de `home.html` y `lista.html` y en el filtro `bookingMode` de la búsqueda. Se documentó que la reserva directa sigue pasando por `PENDIENTE_PAGO` antes de confirmar.
+- **Verificación:** `.\mvnw.cmd clean verify` (BUILD SUCCESS); pruebas manuales de publicación con cada modo y reserva directa frente a solicitud.
+
+## Pulido de detalles y corrección de bugs (Issue #85 / PR #98)
+
+- **Tarea delegada:** Corregir un conjunto de bugs detectados en reservas, notificaciones, botones y presentación, y fusionar la rama con `desarrollo` resolviendo conflictos.
+- **Herramienta utilizada:** Asistente de IA (DeepSeek) durante la resolución de conflictos y revisión.
+- **Qué se revisó y adaptó:** Resolución de conflictos en `PropertyRepository` (se conservó la versión de `desarrollo` con los filtros de #38), `PaymentService` (notificación al propietario tras pago correcto), `RentalRequestService` (cancelación de `SOLICITADA` además de `PENDIENTE_PAGO` y `CONFIRMADA`), `styles.css` (reglas de UI combinadas con filtros y wishlist, eliminación de duplicados), `lista.html` (tarjetas + formularios de wishlist con `esInquilino`), `mis-reservas.html` (botón de cancelar incluye `CONFIRMADA`, limpieza de `APROBADA` deprecated). Se rechazaron cambios de la PR que contradecían #38 o dejaban HTML roto.
+- **Verificación:** `.\mvnw.cmd clean verify` (BUILD SUCCESS); revisión manual de la PR y del tablero.
+
 ## Detalle de notificaciones (Issue #108)
 
 - **Tarea** Diagnosticar por qué se pierde el enlace al iniciar sesión y guardar el estado de lectura al abrir el detalle.
@@ -152,6 +208,7 @@ Codex preparó el enlace del pie de página, actualizó el formulario y sus vali
 - **Herramienta utilizada:** Asistente de IA (Codex).
 - **Qué se revisó y adaptó:** Se conectaron el formulario de publicación y el controlador para cargar los datos actuales, modificar los detalles y habitaciones, y añadir o eliminar imágenes. Se mantuvieron las comprobaciones de acceso y se ajustó el servicio para validar los cambios sin aplicar restricciones de publicación nueva a inmuebles ya existentes.
 - **Verificación:** No se ha ejecutado una verificación durante esta revisión.
+
 ## Corrección de la reserva directa (Issue #140)
 
 - **Tarea delegada:** Corregir el estilo y el envío de la reserva directa, controlar las solicitudes sin fechas y conservar las restricciones de acceso.

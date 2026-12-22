@@ -7,15 +7,19 @@ import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import es.uclm.Nester.domain.Property;
 import es.uclm.Nester.domain.User;
@@ -23,6 +27,68 @@ import es.uclm.Nester.domain.User.UserRole;
 import es.uclm.Nester.repository.PropertyRepository;
 
 class PropertyServiceTest {
+
+    @Test
+    void shouldUpdateOwnedPropertyAndKeepItsImages() {
+        PropertyRepository repository = mock(PropertyRepository.class);
+        PropertyService service = new PropertyService(repository);
+        User owner = owner(1L, "owner@example.com");
+        Property existing = property("Piso antiguo", "España", "Madrid", 2, 2, 1, 3, "80.00");
+        ReflectionTestUtils.setField(existing.getOwner(), "id", 1L);
+        existing.addImagePath("/uploads/properties/cover.jpg");
+        when(repository.findById(10L)).thenReturn(Optional.of(existing));
+        when(repository.save(existing)).thenReturn(existing);
+
+        Property updated = new Property(
+                "Piso actualizado", "España", "Toledo", "45001", "Calle 2",
+                Property.PropertyType.CASA, 2, 3, 1, 3, Set.of(Property.Complement.WIFI),
+                "Descripción actualizada", new BigDecimal("95.00"), owner,
+                Property.BookingMode.BOTH, Property.PoliticaCancelacion.REEMBOLSABLE);
+        updated.addRoom("Habitación A", 2, new BigDecimal("45.00"));
+
+        Property result = service.updateProperty(10L, owner, updated);
+
+        assertEquals("Piso actualizado", result.getTitle());
+        assertEquals("Toledo", result.getCity());
+        assertEquals(new BigDecimal("95.00"), result.getPricePerNight());
+        assertEquals(Set.of(Property.Complement.WIFI), result.getComplements());
+        assertEquals(1, result.getRooms().size());
+        assertEquals("/uploads/properties/cover.jpg", result.getImagePaths().get(0));
+        verify(repository).save(existing);
+    }
+
+    @Test
+    void shouldRejectUpdateWhenPropertyBelongsToAnotherOwner() {
+        PropertyRepository repository = mock(PropertyRepository.class);
+        PropertyService service = new PropertyService(repository);
+        User owner = owner(1L, "owner@example.com");
+        User otherOwner = owner(2L, "other@example.com");
+        Property existing = property("Piso", "España", "Madrid", 2, 2, 1, 3, "80.00");
+        ReflectionTestUtils.setField(existing.getOwner(), "id", 1L);
+        when(repository.findById(10L)).thenReturn(Optional.of(existing));
+        Property updated = property("Cambiado", "España", "Madrid", 2, 2, 1, 3, "80.00");
+        ReflectionTestUtils.setField(updated.getOwner(), "id", 2L);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.updateProperty(10L, otherOwner, updated));
+
+        assertEquals("Piso", existing.getTitle());
+        verify(repository, never()).save(existing);
+    }
+
+    @Test
+    void shouldRejectUpdateWhenPropertyDoesNotExist() {
+        PropertyRepository repository = mock(PropertyRepository.class);
+        PropertyService service = new PropertyService(repository);
+        User owner = owner(1L, "owner@example.com");
+        when(repository.findById(10L)).thenReturn(Optional.empty());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.updateProperty(10L, owner,
+                        ownedProperty("Piso", owner)));
+
+        verify(repository, never()).save(org.mockito.ArgumentMatchers.any());
+    }
 
     @Test
     void shouldRejectNullProperty() {
@@ -241,6 +307,20 @@ class PropertyServiceTest {
                 description,
                 new BigDecimal(price),
                 owner,
+                Property.BookingMode.REQUEST);
+    }
+
+    private static User owner(Long id, String email) {
+        User user = new User("Ana", "Demo", email, "612345678", "hash", UserRole.PROPIETARIO);
+        ReflectionTestUtils.setField(user, "id", id);
+        return user;
+    }
+
+    private static Property ownedProperty(String title, User owner) {
+        return new Property(
+                title, "España", "Madrid", "28001", "Calle 1",
+                Property.PropertyType.PISO, 2, 2, 1, 3, Set.of(),
+                "Descripción válida", new BigDecimal("80.00"), owner,
                 Property.BookingMode.REQUEST);
     }
 }

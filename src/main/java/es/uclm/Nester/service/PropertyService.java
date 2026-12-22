@@ -6,8 +6,10 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import es.uclm.Nester.domain.Property;
@@ -77,6 +79,43 @@ public class PropertyService {
         }
 
         return propertyRepository.save(property);
+    }
+
+    @Transactional(readOnly = true)
+    public Property getPropertyForOwner(Long propertyId, User owner) {
+        return findPropertyForOwner(propertyId, owner);
+    }
+
+    @Transactional
+    public Property updateProperty(Long propertyId, User owner, Property updatedProperty) {
+        if (updatedProperty == null) {
+            throw new IllegalArgumentException("El inmueble es obligatorio.");
+        }
+        if (owner == null || updatedProperty.getOwner() == null
+                || !Objects.equals(updatedProperty.getOwner().getId(), owner.getId())) {
+            throw new IllegalArgumentException("Solo el propietario puede modificar el inmueble.");
+        }
+
+        Property existingProperty = findPropertyForOwner(propertyId, owner);
+        existingProperty.replaceEditableDetails(updatedProperty);
+        return publish(existingProperty);
+    }
+
+    private Property findPropertyForOwner(Long propertyId, User owner) {
+        if (owner == null || owner.getRole() != UserRole.PROPIETARIO || owner.getId() == null) {
+            throw new IllegalArgumentException(
+                    "Solo un propietario puede consultar o modificar sus inmuebles.");
+        }
+
+        Property property = propertyRepository.findById(propertyId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No se ha encontrado el inmueble solicitado."));
+        if (property.getOwner() == null
+                || !Objects.equals(property.getOwner().getId(), owner.getId())) {
+            throw new IllegalArgumentException(
+                    "No tienes permiso para modificar este inmueble.");
+        }
+        return property;
     }
 
     private static void requireText(String value, String fieldName) {

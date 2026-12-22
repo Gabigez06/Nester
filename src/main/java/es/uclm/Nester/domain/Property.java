@@ -277,6 +277,30 @@ public class Property {
         description = trimIfPresent(description);
     }
 
+    public void replaceEditableDetails(Property updatedProperty) {
+        title = updatedProperty.title;
+        country = updatedProperty.country;
+        city = updatedProperty.city;
+        postalCode = updatedProperty.postalCode;
+        address = updatedProperty.address;
+        type = updatedProperty.type;
+        bedrooms = updatedProperty.bedrooms;
+        beds = updatedProperty.beds;
+        bathrooms = updatedProperty.bathrooms;
+        guestCapacity = updatedProperty.guestCapacity;
+        complements.clear();
+        complements.addAll(updatedProperty.complements);
+        description = updatedProperty.description;
+        pricePerNight = updatedProperty.pricePerNight;
+        bookingMode = updatedProperty.bookingMode;
+        politicaCancelacion = updatedProperty.politicaCancelacion;
+
+        rooms.clear();
+        for (PropertyRoom room : updatedProperty.rooms) {
+            addRoom(room.getName(), room.getGuestCapacity(), room.getPricePerNight());
+        }
+    }
+
     private static String trimIfPresent(String value) {
         return value == null ? null : value.trim();
     }

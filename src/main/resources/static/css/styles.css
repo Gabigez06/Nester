@@ -665,6 +665,34 @@ body > main { width: 100%; }
     background: #105244;
 }
 
+.boton-borrar-notificacion {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0.55rem;
+    border: 1px solid #b33a3a;
+    border-radius: 6px;
+    background: white;
+    color: #a52f2f;
+    cursor: pointer;
+}
+
+.boton-borrar-notificacion:hover {
+    background: #fff0f0;
+}
+
+.boton-borrar-notificacion svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
 @media (max-width: 600px) {
     .pagina-notificaciones {
         margin: 2rem auto;

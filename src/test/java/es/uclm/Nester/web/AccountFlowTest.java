@@ -1,6 +1,7 @@
 package es.uclm.Nester.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
@@ -58,6 +59,7 @@ import es.uclm.Nester.repository.RentalRequestRepository;
 import es.uclm.Nester.repository.UserNotificationRepository;
 import es.uclm.Nester.service.PropertyService;
 import es.uclm.Nester.service.UserService;
+import es.uclm.Nester.service.AccountSupportService;
 
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:account-flow-tests;DB_CLOSE_ON_EXIT=FALSE",
@@ -103,6 +105,9 @@ class AccountFlowTest {
 
     @Autowired
     private PropertyService propertyService;
+
+    @Autowired
+    private AccountSupportService accountSupportService;
 
     @Autowired
     private JdbcTemplate database;
@@ -153,6 +158,30 @@ class AccountFlowTest {
                         .params(registrationFields(PASSWORD)))
                 .andExpect(redirectedUrl(REGISTRATION))
                 .andExpect(flash().attributeExists("error"));
+    }
+
+    @Test
+    void emptySupportAndRecoveryInputsReturnControlledResponses() throws Exception {
+        MockHttpSession browser = new MockHttpSession();
+
+        mvc.perform(form("/login/ayuda", "/login/ayuda", browser))
+                .andExpect(status().isOk())
+                .andExpect(view().name("ayuda-acceso"))
+                .andExpect(model().attributeExists("validationError"));
+        assertThatThrownBy(() -> accountSupportService.sendRequest(null, null, null, null))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        mvc.perform(form(RECOVERY, RECOVERY, browser))
+                .andExpect(redirectedUrl(RECOVERY))
+                .andExpect(flash().attributeExists("message"));
+
+        User account = createAccount();
+        requestReset(browser, account.getEmail());
+        URI resetLink = takeLink(account.getEmail(), "Restablece tu contraseña", RESET);
+        mvc.perform(resetForm(browser, resetLink, "", ""))
+                .andExpect(status().isOk())
+                .andExpect(view().name("restablecer-contrasena"))
+                .andExpect(model().attribute("error", "La contraseña es obligatoria."));
     }
 
     @Test

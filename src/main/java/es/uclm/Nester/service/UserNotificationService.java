@@ -194,4 +194,14 @@ public class UserNotificationService {
         notification.markAsRead();
         notificationRepository.save(notification);
     }
+
+    @Transactional
+    public void deleteForRecipient(Long notificationId, User recipient) {
+        UserNotification notification = notificationRepository
+                .findByIdAndRecipientId(notificationId, recipient.getId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No se ha encontrado la notificación."));
+
+        notificationRepository.delete(notification);
+    }
 }

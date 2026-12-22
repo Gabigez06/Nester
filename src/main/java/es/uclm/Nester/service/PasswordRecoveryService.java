@@ -64,6 +64,10 @@ public class PasswordRecoveryService {
 
     @Async("passwordRecoveryExecutor")
     public void requestLink(String email) {
+        if (email == null) {
+            return;
+        }
+
         String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
         if (normalizedEmail.isEmpty() || normalizedEmail.length() > 255) {
             return;

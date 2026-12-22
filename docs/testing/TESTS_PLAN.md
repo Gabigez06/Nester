@@ -42,6 +42,7 @@
 | Unitaria | Para comprobar una clase, método o regla de negocio de forma aislada | `PropertyServiceTest.shouldRejectNullProperty` |
 | Integración | Para comprobar la colaboración entre varios componentes o con persistencia | `NesterApplicationTests.contextLoads` |
 | Web / controlador | Para comprobar rutas, formularios o respuestas cuando aporte valor |  |
+| Navegador | Para comprobar páginas renderizadas con un navegador real | `SeleniumPageSmokeTest.loginPageRendersItsMainControlsAndNavigation` |
 
 > El equipo no tiene que utilizar todos los tipos de prueba en todas las funcionalidades. Debe seleccionar el nivel de prueba adecuado al comportamiento que quiere proteger.
 
@@ -72,6 +73,7 @@
 | CP-05 | Detalle de notificaciones (#108) | Abrir el detalle con sesión | Regresión | El destinatario abre el enlace de una notificación sin leer | Muestra el mensaje, guarda el estado de lectura y actualiza el contador | Alta |
 | CP-06 | Detalle de notificaciones (#108) | Volver al detalle tras iniciar sesión | Regresión | El destinatario abre el enlace sin sesión, introduce sus credenciales y verifica el código | Redirige a la notificación pendiente, consume el identificador y muestra el detalle como leído | Alta |
 | CP-07 | Detalle de notificaciones (#108) | Restringir el detalle al destinatario | Inválido | Otra cuenta autenticada abre el enlace | Devuelve 404 y la notificación sigue sin leer | Alta |
+| CP-08 | Formularios de acceso | Las páginas de login, registro y recuperación renderizan sus controles principales | Regresión | Abrir las tres rutas en Chrome headless | Se muestran encabezados, campos y enlaces esperados | Alta |
 
 ### Convención
 
@@ -114,6 +116,7 @@
 | CP-05 | `AccountFlowTest.authenticatedRecipientOpensNotificationAndMarksItAsRead` | Integración web | Detalle visible, contador actualizado y lectura guardada en H2 | Implementada |
 | CP-06 | `AccountFlowTest.anonymousRecipientReturnsToNotificationAfterVerifyingLogin` | Integración web | Redirección a login, verificación del código, retorno al detalle y lectura guardada | Implementada |
 | CP-07 | `AccountFlowTest.anotherAccountCannotOpenOrMarkNotificationAsRead` | Integración web | 404 y ausencia de cambios en una notificación ajena | Implementada |
+| CP-08 | `SeleniumPageSmokeTest` | Selenium / navegador | Comprueba los formularios HTML renderizados en navegador real | Implementada |
 
 ### Criterios de diseño
 
@@ -206,6 +209,7 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 - **Regresión del issue #108** Antes de la corrección, CP-05 detectó que el contador seguía en uno y CP-06 que la sesión no conservaba el identificador pendiente. Tras la corrección, los tres casos pasaron. El caso de inicio de sesión existente sigue comprobando el retorno a `/` cuando no hay una notificación pendiente.
 - **Cobertura** JaCoCo registró 46 de 46 instrucciones y 2 de 2 ramas ejecutadas en `showNotification`, y 12 de 12 instrucciones en `openForRecipient`. Las aserciones de MockMvc y H2 comprueban el contenido, la redirección y el estado guardado.
 - **Evidencias del issue #108** La captura del detalle y los informes de esta ejecución se guardan en [src/test/evidencias](../../src/test/evidencias/).
+- **Selenium (característica 123)** `mvn.cmd clean verify` terminó con `BUILD SUCCESS`: 34 pruebas, 0 fallos, 0 errores y 0 omitidas. Las dos pruebas de `SeleniumPageSmokeTest` abrieron Chrome headless mediante Selenium Manager y comprobaron login, registro y recuperación.
 
 ---
 

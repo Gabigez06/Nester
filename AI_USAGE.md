@@ -90,3 +90,23 @@ Codex preparó el enlace del pie de página, actualizó el formulario y sus vali
 - **Herramienta utilizada:** Asistente de IA (Codex).
 - **Qué se revisó y adaptó:** Se añadieron calefacción, cocina, televisión, parking, piscina, jacuzzi, ascensor y balcón al enum de complementos, con etiquetas legibles en el formulario y las vistas. Se incorporó la subida de hasta cinco imágenes JPG, PNG o WebP por propiedad, el almacenamiento local de los archivos y la persistencia ordenada de sus rutas. Las imágenes se muestran en las vistas de inicio, catálogo, lista de deseos y panel del propietario.
 - **Verificación:** Pasaron `PropertyImageStorageServiceTest` y `PropertyImagePersistenceTest`. `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS`. Se probó manualmente la publicación y visualización local de inmuebles con imágenes.
+## Borrado de notificaciones (Issue #105)
+
+- **Tarea:** Añadir el borrado individual de notificaciones con confirmación.
+- **Herramienta:** Codex.
+- **Revisión:** Se añadió un botón de papelera con etiqueta accesible y confirmación. El servicio busca la notificación por identificador y destinatario para impedir que una cuenta borre notificaciones de otra. Se documentó la ruta de borrado y se añadieron sus estilos.
+- **Verificación:** `git diff --check` terminó correctamente. No se añadieron ni ejecutaron pruebas, de acuerdo con la decisión de verificación del Hito 2.
+
+## Concurrencia y solicitudes por habitación (Issue #112)
+
+- **Tarea:** Evitar que aprobaciones concurrentes acepten solicitudes incompatibles, distinguir solicitudes duplicadas por habitación, retirar métodos de repositorio sin uso y marcar consultas de lectura como `readOnly`.
+- **Herramienta utilizada:** Codex.
+- **Qué se revisó y adaptó:** Se añadió un bloqueo pesimista sobre el inmueble antes de comprobar conflictos al aprobar. El control de duplicados ahora incluye el identificador de habitación. Se retiraron métodos de `RentalRequestRepository` sin llamadas y se añadieron transacciones de solo lectura a las consultas indicadas. Se incorporaron pruebas de integración con H2 para aprobaciones concurrentes y solicitudes en habitaciones distintas.
+- **Verificación:** `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS`: 30 pruebas, 0 fallos, 0 errores y 0 omitidas. Las pruebas nuevas de habitaciones distintas y aprobaciones concurrentes pasaron con H2.
+
+## Validación de entradas y documentación de seguridad
+
+- **Tarea:** Evitar errores al recibir valores nulos o vacíos en soporte, recuperación de contraseñas y actualización de credenciales; reflejar en la documentación la configuración de seguridad y el ciclo de vida de la clave HMAC.
+- **Herramienta utilizada:** Codex.
+- **Qué se revisó y adaptó:** Se añadieron validaciones antes de recortar cadenas, se protege la actualización del hash de contraseña, se incorporaron comprobaciones con MockMvc y de dominio, y se actualizaron README.md y docs/technical/README.md. La referencia de soporte se genera internamente y no es una entrada de sendRequest.
+- **Verificación:** `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS`: 30 pruebas, 0 fallos, 0 errores y 0 omitidas. `AccountFlowTest` ejecutó 14 pruebas y `UserTest` cubrió hash nulo, vacío y en blanco.

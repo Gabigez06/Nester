@@ -80,9 +80,9 @@ La consola H2 se configura para desarrollo. No introducir credenciales reales ni
 
 ## Seguridad actual
 
-`SecurityConfig` deja que Spring Security permita las peticiones (`anyRequest().permitAll()`). El acceso a operaciones como publicar propiedades o gestionar alquileres se comprueba actualmente en los controladores mediante la sesión y el rol del usuario.
+`SecurityConfig` permite explícitamente las rutas públicas de inicio, registro, recuperación, recursos estáticos y detalle de notificaciones, además de la consola H2. Las rutas de propietario (`/propiedades/nueva`, `/propietario/**`) y de inquilino (`/alquileres/**`, `/inquilino/**`, `/lista-deseos/**`) requieren su rol correspondiente. Pagos, notificaciones y cierre de sesión requieren autenticación; las demás rutas también requieren autenticación (`anyRequest().authenticated()`).
 
-Al describir la seguridad, distinguir estas comprobaciones manuales de una política de autorización centralizada de Spring Security. Revisar este diseño antes de presentar la aplicación como preparada para producción.
+Al describir la seguridad, distinguir estas reglas de Spring Security de las comprobaciones adicionales que realizan los controladores y servicios.
 ```sql
 SELECT * FROM USERS;
 ```
@@ -101,13 +101,15 @@ Nester comprueba la contraseña mediante BCrypt y envía un código de seis cifr
 | `POST /login/reenviar` | Envía un código nuevo y sustituye el anterior. Se permite un envío por minuto por cuenta durante la verificación. |
 | `POST /logout` | Invalida la sesión. |
 
-El código caduca a los cinco minutos. Tras cinco intentos fallidos hay que volver a introducir el correo y la contraseña. El reenvío conserva los intentos restantes. El servicio `EmailLoginService` guarda un HMAC del código en la tabla `email_login_challenges` y mantiene la clave en la memoria del proceso.
+El código caduca a los cinco minutos. Tras cinco intentos fallidos hay que volver a introducir el correo y la contraseña. El reenvío conserva los intentos restantes. El servicio `EmailLoginService` guarda un HMAC del código en la tabla `email_login_challenges` y mantiene la clave en la memoria del proceso. Por ello, tras reiniciar la aplicación la clave cambia y los desafíos de autenticación pendientes quedan invalidados; el usuario debe iniciar sesión de nuevo.
 
 ## Detalle de notificaciones
 
 El enlace **Ver notificación en Nester** del correo abre `GET /notificaciones/{notificationId}`. Spring Security permite que esa petición llegue al controlador antes de iniciar sesión. Si el usuario aún no ha entrado, el controlador guarda el identificador de la notificación en la sesión y redirige a `/login`. Al validar el código de correo, se consume el identificador y se vuelve al detalle. Si no había una notificación pendiente, se vuelve al inicio.
 
 El servicio busca la notificación por identificador y destinatario. El controlador devuelve un 404 si no existe o pertenece a otra cuenta. Cuando la encuentra, el servicio guarda el estado de lectura en la misma transacción y la vista muestra **Leída** con el contador de la cabecera actualizado. El listado y el formulario para marcar como leída requieren una sesión autenticada.
+
+Desde el listado, cada notificación también se puede borrar mediante el botón con el icono de papelera. La vista pide confirmación antes de enviar el formulario `POST /notificaciones/{notificationId}/borrar`. El servicio busca la notificación por identificador y destinatario autenticado y elimina solo esa notificación; si no existe o pertenece a otra cuenta, no se borra.
 
 Para comprobar el recorrido en local, crea una solicitud de alquiler con una cuenta de inquilino y abre el correo que recibe el propietario. Sigue el enlace en una ventana sin sesión, introduce las credenciales del propietario y verifica el código recibido en esa misma ventana. Comprueba que ves el mensaje de la solicitud, que figura como **Leída** y que ese estado se conserva al volver al listado.
 

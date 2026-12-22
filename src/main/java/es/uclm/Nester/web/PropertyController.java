@@ -74,7 +74,7 @@ public class PropertyController {
         model.addAttribute("modosReserva", Property.BookingMode.values());
         model.addAttribute(
                 "politicasCancelacion",
-                Property.PoliticaCancelacion.values());
+                Property.PoliticaCancelacion.forNewPublications());
 
         return "publicar";
     }

@@ -29,5 +29,8 @@ replay_pid*
 # carpeta creada por visual
 .vscode
 
-#imagenes
+# imagenes
 /uploads/
+
+# evidencias generadas por el testing
+/src/test/evidencias/

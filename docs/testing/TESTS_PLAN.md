@@ -208,7 +208,7 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 - **Resultado** `.\mvnw.cmd clean verify` terminó con `BUILD SUCCESS`. Surefire registró 17 pruebas, con 0 fallos, 0 errores y 0 omitidas.
 - **Regresión del issue #108** Antes de la corrección, CP-05 detectó que el contador seguía en uno y CP-06 que la sesión no conservaba el identificador pendiente. Tras la corrección, los tres casos pasaron. El caso de inicio de sesión existente sigue comprobando el retorno a `/` cuando no hay una notificación pendiente.
 - **Cobertura** JaCoCo registró 46 de 46 instrucciones y 2 de 2 ramas ejecutadas en `showNotification`, y 12 de 12 instrucciones en `openForRecipient`. Las aserciones de MockMvc y H2 comprueban el contenido, la redirección y el estado guardado.
-- **Evidencias del issue #108** La captura del detalle y los informes de esta ejecución se guardan en [src/test/evidencias](../../src/test/evidencias/).
+- **Evidencias del issue #108** La captura del detalle y los informes de esa ejecución se pueden consultar en [el commit de la #108](https://github.com/Gabigez06/Nester/tree/882efb024cf8e98b8a2d2cbfa942984532b0a358/src/test/evidencias). Los informes nuevos se generan en `target/surefire-reports/` y `target/site/jacoco/`.
 - **Selenium (característica 123)** `mvn.cmd clean verify` terminó con `BUILD SUCCESS`: 34 pruebas, 0 fallos, 0 errores y 0 omitidas. Las dos pruebas de `SeleniumPageSmokeTest` abrieron Chrome headless mediante Selenium Manager y comprobaron login, registro y recuperación.
 
 ---

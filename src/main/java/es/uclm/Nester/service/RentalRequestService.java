@@ -1,6 +1,7 @@
 package es.uclm.Nester.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -383,23 +384,35 @@ public class RentalRequestService {
                     "Solo se pueden cancelar solicitudes pendientes o reservas confirmadas.");
         }
 
-        if (!request.getCheckIn().isAfter(LocalDate.now())) {
-            throw new IllegalArgumentException(
-                    "Solo se puede cancelar antes del día de entrada.");
-        }
+    if (!request.getCheckIn().isAfter(LocalDate.now())) {
+        throw new IllegalArgumentException(
+                "Solo se puede cancelar antes del día de entrada.");
+    }
 
-        Payment refundedPayment = null;
+            BigDecimal refundAmount = BigDecimal.ZERO;
+
         if (requestStatus == Status.SOLICITADA
                 || requestStatus == Status.CONFIRMADA) {
-            refundedPayment = paymentRepository.findByRentalRequestId(requestId)
+            Payment payment = paymentRepository.findByRentalRequestId(requestId)
                     .orElseThrow(() -> new IllegalArgumentException(
                             "No se ha encontrado el pago de esta reserva."));
-            if (refundedPayment.getStatus() != Payment.Status.COMPLETADO) {
+
+            if (payment.getStatus() != Payment.Status.COMPLETADO) {
                 throw new IllegalArgumentException(
                         "Solo se puede reembolsar un pago completado.");
             }
-            refundedPayment.refund();
-            paymentRepository.save(refundedPayment);
+
+            int refundPercentage = request.getProperty().getPoliticaCancelacion()
+                    .getRefundPercentage();
+            refundAmount = payment.getAmount()
+                    .multiply(BigDecimal.valueOf(refundPercentage, 2))
+                    .setScale(2, RoundingMode.HALF_UP);
+
+            if (refundAmount.signum() > 0) {
+                payment.refund(refundAmount);
+                paymentRepository.save(payment);
+            }
+
             if (requestStatus == Status.CONFIRMADA) {
                 request.cancelAfterPayment();
             } else {
@@ -407,6 +420,12 @@ public class RentalRequestService {
             }
         } else {
             request.cancelBeforePayment();
+        }
+
+        RentalRequest savedRequest = rentalRequestRepository.save(request);
+        userNotificationService.notifyOwnerOfCancellation(savedRequest);
+        if (refundAmount.signum() > 0) {
+            userNotificationService.notifyTenantOfRefund(savedRequest, refundAmount);
         }
 
         RentalRequest savedRequest = rentalRequestRepository.save(request);

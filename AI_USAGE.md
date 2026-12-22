@@ -57,7 +57,7 @@ Este documento recoge los usos relevantes de inteligencia artificial realizados 
 - **Herramienta** Codex.
 - **Revisión** El usuario aprobó la propuesta antes de editar. Se comprobó que el controlador ya resolvía la sesión y que `verifyLogin` ya devolvía al inicio cuando no había una notificación pendiente. Se ajustó la regla de acceso para que el controlador pueda guardar el identificador y se limitó la lectura al destinatario.
 - **Verificación** Dos pruebas reprodujeron los defectos antes del cambio. Después, `.\mvnw.cmd clean verify` terminó con 17 pruebas correctas. [Plan de pruebas](docs/testing/TESTS_PLAN.md#9-ejecución-reproducible-del-conjunto-de-pruebas).
-- **Evidencia en navegador** Con cuentas ficticias y un servidor SMTP local, Edge abrió el enlace del correo, completó la verificación y mostró el detalle como **Leída**. La captura y los informes de la ejecución están en [src/test/evidencias](src/test/evidencias/).
+- **Evidencia en navegador** Con cuentas ficticias y un servidor SMTP local, Edge abrió el enlace del correo, completó la verificación y mostró el detalle como **Leída**. La captura y los informes de esa ejecución se pueden consultar en [el commit de la #108](https://github.com/Gabigez06/Nester/tree/882efb024cf8e98b8a2d2cbfa942984532b0a358/src/test/evidencias).
 
 ## Implementación del Panel «Mis propiedades» del propietario (Issue #109)
 

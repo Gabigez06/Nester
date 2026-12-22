@@ -1,19 +1,35 @@
 package es.uclm.Nester.service;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 
+import jakarta.persistence.EntityManager;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.uclm.Nester.config.AuthenticatedUserSession;
 import es.uclm.Nester.domain.Payment;
 import es.uclm.Nester.domain.Property;
+import es.uclm.Nester.domain.Property.PoliticaCancelacion;
 import es.uclm.Nester.domain.RentalRequest;
 import es.uclm.Nester.domain.User;
 import es.uclm.Nester.domain.UserNotification;
@@ -24,6 +40,7 @@ import es.uclm.Nester.repository.UserNotificationRepository;
 import es.uclm.Nester.repository.UserRepository;
 
 @SpringBootTest
+@AutoConfigureMockMvc
 @Transactional
 class PaymentServiceIntegrationTest {
 
@@ -32,6 +49,12 @@ class PaymentServiceIntegrationTest {
 
     @Autowired
     private RentalRequestService rentalRequestService;
+
+    @Autowired
+    private EntityManager entityManager;
+
+    @Autowired
+    private MockMvc mvc;
 
     @Autowired
     private UserRepository userRepository;
@@ -152,7 +175,7 @@ class PaymentServiceIntegrationTest {
                         UserNotification.Type.REEMBOLSO_REALIZADO));
     }
 
-    @Test
+        @Test
     void directReservationApprovedPaymentConfirmsAndNotifiesEachRecipientOnce() {
         Reservation reservation = createReservation(Property.BookingMode.DIRECT);
 
@@ -166,15 +189,92 @@ class PaymentServiceIntegrationTest {
                         .getStatus());
         assertEquals(
                 1L,
-                countNotifications(reservation.owner(), reservation.request().getId(),
+                countNotifications(
+                        reservation.owner(),
+                        reservation.request().getId(),
                         UserNotification.Type.RESERVA_CONFIRMADA));
         assertEquals(
                 1L,
-                countNotifications(reservation.tenant(), reservation.request().getId(),
+                countNotifications(
+                        reservation.tenant(),
+                        reservation.request().getId(),
                         UserNotification.Type.RESERVA_CONFIRMADA));
     }
 
-    private Reservation createReservation(Property.BookingMode bookingMode) {
+    @ParameterizedTest
+    @CsvSource({
+        "REEMBOLSABLE, 100.01",
+        "REEMBOLSABLE_50_PER, 50.01",
+        "NO_REEMBOLSABLE, 0.00",
+        "REEMBOLSABLE_90_PER, 90.01"
+    })
+    void cancellationAppliesAndRecordsTheAnnouncedRefund(
+            PoliticaCancelacion policy,
+            BigDecimal expectedRefund) {
+        BigDecimal originalAmount = new BigDecimal("100.01");
+        Reservation reservation = createReservation(policy, originalAmount);
+        Long requestId = reservation.request().getId();
+        pay(reservation, "aprobado@nester.test");
+
+        rentalRequestService.cancelRental(requestId, reservation.tenant());
+        entityManager.flush();
+        entityManager.clear();
+
+        RentalRequest cancelled = rentalRequestRepository.findById(requestId).orElseThrow();
+        Payment payment = paymentRepository.findByRentalRequestId(requestId).orElseThrow();
+        boolean shouldRefund = expectedRefund.signum() > 0;
+
+        assertEquals(RentalRequest.Status.CANCELADA, cancelled.getStatus());
+        assertEquals(originalAmount, payment.getAmount());
+
+        List<UserNotification> refunds = notifications(
+                reservation.tenant(),
+                requestId,
+                UserNotification.Type.REEMBOLSO_REALIZADO);
+
+        if (shouldRefund) {
+            assertEquals(Payment.Status.REEMBOLSADO, payment.getStatus());
+            assertEquals(expectedRefund, payment.getRefundedAmount());
+            assertEquals(1, refunds.size());
+            assertTrue(refunds.get(0).getMessage().contains(expectedRefund + " €"));
+        } else {
+            assertEquals(Payment.Status.COMPLETADO, payment.getStatus());
+            assertNull(payment.getRefundedAmount());
+            assertTrue(refunds.isEmpty());
+        }
+
+        assertEquals(
+                1,
+                notifications(
+                        reservation.owner(),
+                        requestId,
+                        UserNotification.Type.RESERVA_CANCELADA).size());
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> rentalRequestService.cancelRental(requestId, reservation.tenant()));
+    }
+
+    @Test
+    void paymentPageShowsTheCancellationPolicyBeforePayment() throws Exception {
+        Reservation reservation = createReservation(
+                PoliticaCancelacion.REEMBOLSABLE_50_PER,
+                new BigDecimal("100.00"));
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(
+                "usuarioLogueado",
+                AuthenticatedUserSession.from(reservation.tenant()));
+
+        mvc.perform(get("/pagos/{requestId}", reservation.request().getId()).session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Reembolsable al 50 %")))
+                .andExpect(content().string(containsString(">Pagar</button>")));
+    }
+
+    private Reservation createReservation() {
+        return createReservation(PoliticaCancelacion.REEMBOLSABLE, new BigDecimal("100.00"));
+    }
+
+    private Reservation createReservation(PoliticaCancelacion policy, BigDecimal nightlyPrice) {
         User tenant = userRepository.save(new User(
                 "Inquilina",
                 "Prueba",
@@ -203,18 +303,21 @@ class PaymentServiceIntegrationTest {
                 2,
                 Set.of(),
                 "Descripción de prueba",
-                new BigDecimal("50.00"),
+                nightlyPrice,
                 owner,
-                bookingMode));
+                Property.BookingMode.REQUEST,
+                policy));
 
         LocalDate checkIn = LocalDate.now().plusDays(10);
         RentalRequest request = rentalRequestService.requestRental(
                 property.getId(),
                 null,
                 tenant,
-                checkIn,
-                checkIn.plusDays(2),
-                1);
+                LocalDate.now().plusDays(10),
+                LocalDate.now().plusDays(11),
+                1,
+                nightlyPrice);
+        request.startPaymentPeriod();
 
         return new Reservation(tenant, owner, request);
     }
@@ -231,16 +334,24 @@ class PaymentServiceIntegrationTest {
                 paypalEmail);
     }
 
-    private long countNotifications(
+        private long countNotifications(
+            User recipient,
+            Long requestId,
+            UserNotification.Type type) {
+        return notifications(recipient, requestId, type).size();
+    }
+
+    private List<UserNotification> notifications(
             User recipient,
             Long requestId,
             UserNotification.Type type) {
         return userNotificationRepository
                 .findByRecipientIdOrderByCreatedAtDesc(recipient.getId())
                 .stream()
-                .filter(notification -> notification.getRentalRequest().getId().equals(requestId))
+                .filter(notification ->
+                        notification.getRentalRequest().getId().equals(requestId))
                 .filter(notification -> notification.getType() == type)
-                .count();
+                .toList();
     }
 
     private record Reservation(

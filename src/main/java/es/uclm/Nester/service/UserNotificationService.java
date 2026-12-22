@@ -1,6 +1,7 @@
 package es.uclm.Nester.service;
 
 import java.math.BigDecimal;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -19,6 +20,9 @@ import es.uclm.Nester.service.RentalNotificationEmailService.Notice;
 
 @Service
 public class UserNotificationService {
+
+    private static final DateTimeFormatter PAYMENT_DEADLINE_FORMAT =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final UserNotificationRepository notificationRepository;
     private final ApplicationEventPublisher events;
@@ -73,6 +77,25 @@ public class UserNotificationService {
         } else {
             notificationRepository.save(notification);
         }
+    }
+
+    public void notifyTenantOfApproval(RentalRequest request) {
+        String deadline = request.getPaymentDeadline().format(PAYMENT_DEADLINE_FORMAT);
+        String message = "El propietario ha aprobado tu solicitud para "
+                + getRequestedUnit(request)
+                + " de "
+                + request.getProperty().getTitle()
+                + ". Completa el pago antes del "
+                + deadline
+                + ".";
+
+        saveAndSend(
+                new UserNotification(
+                        request.getTenant(),
+                        request,
+                        Type.SOLICITUD_APROBADA,
+                        message),
+                "Solicitud aprobada: completa el pago");
     }
 
     public void notifyOfConfirmation(RentalRequest request) {

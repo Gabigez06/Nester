@@ -178,7 +178,7 @@ En `home.html`, las fechas y los huéspedes se muestran en la barra principal y 
 - `GET /propietario/propiedades` muestra las propiedades del propietario autenticado y ofrece las acciones de crear y editar.
 - `GET` y `POST /propietario/propiedades/{propertyId}/editar` cargan y actualizan una propiedad propia. Tanto el controlador como el servicio comprueban el rol y la pertenencia de la propiedad.
 - El formulario de publicación y edición vuelve a `/propietario/propiedades`. Las solicitudes de alquiler y los cambios de lista de deseos iniciados desde la portada vuelven a `/` cuando no hay un pago pendiente.
-- Al crear una solicitud de alquiler, `RentalRequestService` comprueba los conflictos y construye la solicitud con su requisito de aprobación. Tanto las solicitudes como las reservas directas inician el periodo de pago en ese flujo.
+- Al crear una solicitud de alquiler, `RentalRequestService` comprueba los conflictos y construye la solicitud con su requisito de aprobación. Las solicitudes que requieren aprobación se notifican al propietario; el periodo de pago empieza cuando este las aprueba. Las reservas directas inician el pago al crearse.
 
 En edición, el propietario puede marcar imágenes concretas para eliminarlas y añadir otras. Las imágenes no seleccionadas se conservan; el total final debe ser como máximo cinco. Solo se aceptan rutas que ya pertenecen a la propiedad. Los archivos nuevos se eliminan si falla la actualización y los archivos retirados se borran después de guardar.
 
@@ -220,18 +220,18 @@ Hemos añadido en el AGENTS.md la skill para que el asistente de IA entienda que
 
 # Mantenimiento de reservas, pagos e inmuebles
 
-- **Flujo de solicitudes y reservas (3.1 y 3.2).** Las rutas `POST /alquileres/solicitar` y `POST /alquileres/reservar` crean la solicitud en `PENDIENTE_PAGO`, inician el plazo de tres días y llevan a `/pagos/{id}`. En las solicitudes que requieren aprobación, el pago aprobado cambia el estado a `SOLICITADA` para que el propietario pueda aprobar o rechazarla. En una reserva directa, el pago aprobado confirma la reserva.
+- **Flujo de solicitudes y reservas (3.1 y 3.2).** `POST /alquileres/solicitar` deja las solicitudes que requieren aprobación en `SOLICITADA`, avisa al propietario y vuelve a la portada. Al aprobar, el propietario inicia el plazo de pago y se notifica al inquilino. El inquilino dispone de hasta tres días desde la aprobación y el plazo vence 24 horas antes de la entrada si ese límite llega antes. Si el límite ya pasó, no se puede aprobar la solicitud. `POST /alquileres/reservar` y las solicitudes sin aprobación inician el pago al crearse y llevan a `/pagos/{id}`. El pago completado confirma la reserva.
 - **Consultas sin uso (3.3 y 3.4).** Se retiran `getPendingRequestsForOwner`, su consulta de repositorio y la sobrecarga `getOccupiedPeriods(Long)`. El panel del propietario usa `getRequestsForOwner` y la consulta de disponibilidad acepta un identificador de habitación opcional.
-- **Transición de estado (3.5).** `RentalRequestService` usa `RentalRequest.startPaymentPeriod()` al crear una solicitud o reserva. La operación exige el estado `SOLICITADA`, fija el plazo de tres días y cambia el estado a `PENDIENTE_PAGO`. Después de un pago aprobado, `PaymentService.pay` confirma una reserva directa o devuelve una solicitud que requiere aprobación al estado `SOLICITADA`.
-- **Persistencia de pagos (3.6).** `PaymentService.pay` guarda una vez el resultado de cada intento procesado por la pasarela simulada. Si el pago se aprueba, JPA persiste en la misma transacción la confirmación de la reserva directa o el cambio de la solicitud al estado `SOLICITADA`, pendiente de la decisión del propietario. Si falla, la solicitud permanece pendiente de pago y se puede reintentar dentro del plazo.
+- **Transición de estado (3.5).** `RentalRequestService` usa `RentalRequest.startPaymentPeriod()` al crear una reserva inmediata o al aprobar una solicitud. La operación exige el estado `SOLICITADA`, fija el vencimiento como el menor entre tres días desde el inicio del pago y 24 horas antes de la entrada, y cambia el estado a `PENDIENTE_PAGO`. `PaymentService.pay` confirma la reserva al completar el pago.
+- **Persistencia de pagos (3.6).** `PaymentService.pay` guarda una vez el resultado de cada intento procesado por la pasarela simulada. Si el pago se aprueba, JPA persiste en la misma transacción la confirmación de la reserva. Si falla, la solicitud permanece pendiente de pago y se puede reintentar dentro del plazo.
 - **Colección de habitaciones (3.7 y 3.8).** `getRooms()` devuelve una vista de solo lectura y las altas y bajas se realizan con `addRoom` y `removeRoom`. JPA gestiona la eliminación de huérfanos sobre la colección original.
 - **Datos de ejemplo (3.9).** `DemoDataLoader` declara `BookingMode.BOTH` explícitamente, el mismo modo que antes expresaba con `true`. El constructor con booleano sigue disponible por compatibilidad.
 
 ## Comprobaciones de regresión
 
 - Desde la portada, usar «Reservar directamente» y comprobar que el pago conserva la vivienda o habitación seleccionada y que se puede continuar desde «Mis reservas».
-- Enviar una solicitud para un inmueble `REQUEST`, completar el pago y después aprobarla o rechazarla como propietario. Comprobar que el plazo de pago empieza al crearla y consultar las fechas ocupadas de la vivienda completa y de una habitación.
-- Simular un pago fallido y reintentarlo con un pago aprobado. Comprobar que se conserva un solo registro de pago, que la solicitud sigue pendiente de pago tras el fallo y que, tras aprobarse el pago, queda pendiente de la decisión del propietario o confirmada si era una reserva directa.
+- Enviar una solicitud para un inmueble `REQUEST` y comprobar que el propietario recibe la notificación sin que el inquilino pase por el pago. Aprobarla y comprobar que el inquilino recibe el enlace de pago; al pagar, la reserva queda confirmada. Rechazar otra solicitud y comprobar que no se requiere un reembolso. Consultar también las fechas ocupadas de la vivienda completa y de una habitación.
+- Simular un pago fallido y reintentarlo con un pago aprobado. Comprobar que se conserva un solo registro de pago, que la reserva permanece pendiente de pago tras el fallo y que, tras aprobarse el pago, queda confirmada.
 - Añadir y retirar una habitación sin reservas asociadas. Comprobar que la publicación muestra las habitaciones restantes y que JPA elimina la habitación retirada.
 
 ## Encapsulación del dominio y refactorización de servicios 

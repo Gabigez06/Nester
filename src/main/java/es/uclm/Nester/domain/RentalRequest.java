@@ -206,7 +206,11 @@ public class RentalRequest {
 
     public void startPaymentPeriod() {
         requireStatus(Status.SOLICITADA);
-        this.paymentDeadline = LocalDateTime.now().plusDays(PAYMENT_DEADLINE_DAYS);
+        LocalDateTime deadline = LocalDateTime.now().plusDays(PAYMENT_DEADLINE_DAYS);
+        LocalDateTime checkInDeadline = checkIn.atStartOfDay().minusHours(24);
+        this.paymentDeadline = checkInDeadline.isBefore(deadline)
+                ? checkInDeadline
+                : deadline;
         this.status = Status.PENDIENTE_PAGO;
     }
 

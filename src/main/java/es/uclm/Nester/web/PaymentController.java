@@ -92,7 +92,7 @@ public class PaymentController {
             if (payment.getStatus() == Payment.Status.FALLIDO) {
                 model.addAttribute(
                         ERROR_ATTRIBUTE,
-                        "La pasarela simulada ha rechazado el pago. Puedes revisar los datos e intentarlo de nuevo.");
+                        "No se ha podido completar el pago. Revisa los datos e inténtalo de nuevo.");
                 populatePaymentPage(requestId, tenant, model, form);
                 return "pago";
             }

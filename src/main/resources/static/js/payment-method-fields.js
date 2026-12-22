@@ -26,6 +26,12 @@
     methodSelect.addEventListener("change", updatePaymentFields);
     updatePaymentFields();
 
+    const cardNumberInput = document.querySelector("#cardNumber");
+    cardNumberInput?.addEventListener("input", () => {
+        const digits = cardNumberInput.value.replace(/\D/g, "").slice(0, 16);
+        cardNumberInput.value = digits.match(/.{1,4}/g)?.join(" ") ?? "";
+    });
+
     const expiryInput = document.querySelector("#cardExpiry");
     expiryInput?.addEventListener("input", () => {
         const digits = expiryInput.value.replace(/\D/g, "").slice(0, 4);

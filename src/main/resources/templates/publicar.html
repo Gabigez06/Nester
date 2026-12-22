@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="es"
-      th:with="esEdicion=${edicion != null and edicion}">
+      th:with="esEdicion=${edicion != null and edicion},
+               porHabitaciones=${inmueble != null and inmueble.type.name() == 'HABITACION'}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,7 +37,9 @@
 
             <label>
                 Código postal
-                <input type="text" name="postalCode" th:value="${inmueble != null ? inmueble.postalCode : ''}" required>
+                <input type="text" name="postalCode" inputmode="numeric" pattern="[0-9]+"
+                       title="Introduce solo números"
+                       th:value="${inmueble != null ? inmueble.postalCode : ''}" required>
             </label>
 
             <label>
@@ -47,7 +50,7 @@
             <label>
                 Tipo
                 <select name="type" required>
-                    <option value="" disabled selected>Selecciona un tipo</option>
+                    <option value="" disabled th:selected="${inmueble == null}">Selecciona un tipo</option>
                     <option th:each="tipo : ${tipos}"
                             th:value="${tipo}"
                             th:selected="${inmueble != null and inmueble.type == tipo}"
@@ -121,50 +124,43 @@
                           required></textarea>
             </label>
 
-            <label>
+            <label id="precioVivienda" th:hidden="${porHabitaciones}">
                 Precio por noche (€)
                 <input type="number"
                        name="pricePerNight"
                        min="0.01"
                        step="0.01"
-                       th:value="${inmueble != null ? inmueble.pricePerNight : ''}"
-                       required>
+                       th:value="${inmueble != null and !porHabitaciones ? inmueble.pricePerNight : ''}"
+                       th:disabled="${porHabitaciones}"
+                       th:required="${!porHabitaciones}">
             </label>
 
-            <fieldset>
-                <legend>Oferta por habitaciones</legend>
+            <fieldset id="configuracionHabitaciones"
+                      th:hidden="${!porHabitaciones}"
+                      th:disabled="${!porHabitaciones}">
+                <legend>Alquilar habitaciones</legend>
                 <label>
-                    <input type="checkbox"
-                           id="ofertarHabitaciones"
-                           th:checked="${inmueble != null and !#lists.isEmpty(inmueble.rooms)}">
-                    Ofertar también habitaciones por separado
+                    Número de habitaciones ofertadas
+                    <input type="number"
+                           id="numeroHabitaciones"
+                           min="1" step="1" required
+                           aria-describedby="errorNumeroHabitaciones"
+                           th:value="${!#lists.isEmpty(habitaciones) ? #lists.size(habitaciones) : 1}">
                 </label>
-
-                <div id="configuracionHabitaciones"
-                     th:attr="hidden=${inmueble == null or #lists.isEmpty(inmueble.rooms)} ? 'hidden' : null">
-                    <label>
-                        Número de habitaciones ofertadas
-                        <input type="number"
-                               id="numeroHabitaciones"
-                               min="1"
-                               th:value="${inmueble != null and !#lists.isEmpty(inmueble.rooms) ? #lists.size(inmueble.rooms) : 1}"
-                               th:disabled="${inmueble == null or #lists.isEmpty(inmueble.rooms)}"
-                               th:required="${inmueble != null and !#lists.isEmpty(inmueble.rooms)}">
-                    </label>
-                    <div id="camposHabitaciones">
-                        <fieldset th:each="habitacion, iterStat : ${habitaciones}">
-                            <legend th:text="|Habitación ${iterStat.count}|">Habitación</legend>
-                            <label>Nombre
-                                <input type="text" name="roomNames" th:value="${habitacion.name}" required>
-                            </label>
-                            <label>Capacidad de huéspedes
-                                <input type="number" name="roomCapacities" min="1" th:value="${habitacion.guestCapacity}" required>
-                            </label>
-                            <label>Precio por noche (€)
-                                <input type="number" name="roomPrices" min="0.01" step="0.01" th:value="${habitacion.pricePerNight}" required>
-                            </label>
-                        </fieldset>
-                    </div>
+                <p id="errorNumeroHabitaciones" class="error" aria-live="polite" hidden></p>
+                <div id="camposHabitaciones">
+                    <fieldset th:each="habitacion, iterStat : ${habitaciones}">
+                        <legend th:text="|Habitación ${iterStat.count}|">Habitación</legend>
+                        <label>Nombre
+                            <input type="text" name="roomNames" th:value="${habitacion.name}" required>
+                        </label>
+                        <label>Capacidad de huéspedes
+                            <input type="number" name="roomCapacities" min="1" th:value="${habitacion.guestCapacity}" required>
+                        </label>
+                        <label>Precio por noche (€)
+                            <input type="number" name="roomPrices" min="0.01" step="0.01" th:value="${habitacion.pricePerNight}" required>
+                        </label>
+                    </fieldset>
                 </div>
             </fieldset>
             <label>

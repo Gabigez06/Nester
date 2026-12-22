@@ -1,6 +1,7 @@
 package es.uclm.Nester.domain;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -64,6 +65,16 @@ public class PropertyRoom {
 
     public BigDecimal getPricePerNight() {
         return pricePerNight;
+    }
+
+    public boolean hasSameName(PropertyRoom other) {
+        return name.toLowerCase(Locale.ROOT).equals(other.name.toLowerCase(Locale.ROOT));
+    }
+
+    void updateDetails(PropertyRoom updatedRoom) {
+        name = updatedRoom.name;
+        guestCapacity = updatedRoom.guestCapacity;
+        pricePerNight = updatedRoom.pricePerNight;
     }
 
     @Override

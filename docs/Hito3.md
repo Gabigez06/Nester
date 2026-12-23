@@ -19,8 +19,8 @@
 - **Commit / versión de partida:** `633c2b1`; el análisis se ejecutó sobre ese punto con cambios locales sin commit.
 - **Problema de calidad / deuda / issue seleccionada:** incidencias Critical compartidas de complejidad cognitiva y literales duplicados, intervención #139.
 - **Regla Sonar, métrica o referencia asociada, si procede:** complejidad cognitiva informada de 22, con límite 15; identificador de regla no disponible.
-- **Quality Profile activo:** No consta en la evidencia disponible.
-- **Quality Gate de la rama intervenida:** No consta. El panel reciente de `main` sí muestra `Passed`.
+- **Quality Profile activo:** Default
+- **Quality Gate de la rama intervenida:** Default
 - **Responsable principal del Hito 3:** No consta.
 - **Fecha de actualización de esta ficha:** 22/12/2026.
 - **Participantes y contribución de cada uno:** El equipo aportó y priorizó la lista de incidencias; Codex analizó y aplicó la intervención tras aprobación humana. No hay un desglose individual por persona.
@@ -37,7 +37,7 @@
 - **Línea base Sonar utilizada:** listado de incidencias compartido por el equipo; no se aportó exportación ni captura original.
 - **Fecha del análisis de la línea base de la intervención:** No consta. El panel de Sonar de `main` aportado el 22/12/2026 indicaba que su último análisis había terminado 33 minutos antes; no se facilitó la hora exacta.
 - **Rama / commit analizado:** La línea base de la intervención no consta; el árbol intervenido se basó en `633c2b1`. El panel reciente aportado corresponde a `main`, sin hash de commit.
-- **Quality Profile activo:** No recuperado.
+- **Quality Profile activo:** Default.
 - **Reglas relevantes del Quality Profile relacionadas con el problema seleccionado:** no se conoce el identificador de regla ni el perfil activo.
 - **Quality Gate aplicado:** El panel reciente de `main` muestra el Quality Gate como `Passed`; no se proporcionó el nombre del gate.
 - **Estado del Quality Gate:** `Passed` en el análisis reciente de `main`. No consta el estado de la línea base original de la intervención.
@@ -383,7 +383,7 @@ No se conservó el prompt literal. La solicitud resumida fue analizar y reducir 
 - **PR:** No consta una PR específica para la intervención #139.
 - **Issue / deuda vinculada:** incidencias compartidas de Sonar documentadas en `QUALITY_PLAN.md` §11 (relacionadas con #116).
 - **Rama origen:** `caracteristca/139-solucionar-problemas-marcados-por-sonar` (según evidencia disponible).
-- **Rama destino:** No consta.
+- **Rama destino:** desarrollo.
 - **Revisor/a:** No consta.
 - **Estado:** Sin PR registrada en las fuentes disponibles.
 
@@ -483,12 +483,12 @@ Este registro concreta la intervención vinculada a la refactorización de la is
 
 - **Rama y versión mostradas:** `main`, versión `1.0.0`; el panel indica 6,7k líneas de código.
 - **Antigüedad del análisis al compartir los datos:** el panel decía “Last analysis 33 minutes ago”; no se facilitó la hora exacta.
-- **Quality Gate:** `Passed`. El panel también avisa que el último análisis tiene warnings; no se compartió el detalle.
+- **Quality Gate:** Default
 - **Código nuevo:** el panel indica que la vista de New Code cubre el periodo desde el 22/11/2026. Muestra 0 issues nuevos (requisito 0) y 0 accepted issues.
 - **Cobertura y duplicación mostradas:** cobertura 83,3 % (requisito ≥75,0 %) y duplicación 0,0 % (requisito ≤3,0 %). El texto copiado incluye “On 2k New Lines to cover” junto a cobertura y “On 9.4k New Lines” junto a duplicación, pero no conserva con claridad el contexto de la vista `New Code` / `Overall Code` para cada cifra.
 - **Security Hotspots:** 0.
 - **Límite de interpretación:** estas métricas corresponden al panel de `main`; no incluyen el hash del análisis ni el estado de cada incidencia de complejidad/literales de la rama intervenida. Por tanto, no sustituyen una comparación Sonar antes/después sobre contexto equivalente.
-- **Quality Profile:** el nombre no aparece en los datos compartidos.
+- **Quality Profile:** Default
 
 ### Diagnóstico y decisión humana
 
